@@ -103,6 +103,7 @@ id = "reflexologie"
 nom = "Réflexologie"
 prof = "Virginie"
 image = "c-reflexologie.webp"
+affiche = true  # image avec du texte : affichée en entier
 alt = "Réflexologie avec Virginie"
 texte = '''
 À travers la réflexologie plantaire, Virginie transmet des outils simples et accessibles pour que chaque femme devienne actrice de son bien-être hormonal, à l'écoute de son corps et de ses besoins. L'atelier t'aide à mieux comprendre ton cycle et à prendre soin de toi en douceur et en conscience.
@@ -125,6 +126,7 @@ id = "respiration"
 nom = "Respiration guidée"
 prof = "Charlène"
 image = "c-respiration.webp"
+affiche = true  # image avec du texte : affichée en entier
 alt = "Respiration guidée avec Charlène"
 texte = '''
 Une heure où la seule chose à faire est de respirer. L'accueil se fait en silence, puis le souffle, guidé — un thème différent chaque semaine. Ici, il n'y a rien à comprendre, rien à raconter : se laisser recevoir.
@@ -137,6 +139,7 @@ id = "pilates"
 nom = "Mat Pilates"
 prof = "Romina"
 image = "c-pilates.webp"
+affiche = true  # image avec du texte : affichée en entier
 alt = "Mat Pilates avec Romina"
 texte = '''
 Les cours de pilates de Romina visent à développer l'apprentissage de la conscience corporelle, afin de ressentir et intégrer chaque mouvement pour mieux les contrôler. Le renforcement profond des muscles est recherché afin de soutenir correctement vos mouvements et votre posture. La méthode pilates mobilise l'entièreté du corps ce qui vous permettra de gagner en force, mobilité et souplesse ! Les exercices proposés sont adaptés à tous les niveaux et au rythme de chacun-e. Que vous soyez débutant-e ou un-e sportif-ve aguerri-e, plusieurs variantes seront réfléchies pour varier vos challenges ! Un travail sur la respiration est fondamentalement intégré dans chaque mouvement. À la fin du cours, vous vous sentirez à la fois plus léger-ère, tonique et aligné-e. Le pilates est également un apprentissage du mouvement qui se transfère dans la vie quotidienne !
@@ -147,6 +150,7 @@ id = "danse"
 nom = "Danse-thérapie"
 prof = "Naomé"
 image = "c-danse.webp"
+affiche = true  # image avec du texte : affichée en entier
 alt = "Danse-thérapie avec Naomé"
 texte = '''
 Ce cours propose, au travers de différents outils, de se reconnecter avec la sagesse de son corps. Au fil des séances, c'est une rencontre intime et profonde avec sa chair qui se crée — une reconnexion avec la créativité, les clés et les réponses que nous portons déjà en nous et qui demandent parfois à être entendues autrement.

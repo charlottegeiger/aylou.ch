@@ -72,7 +72,7 @@
 </section>
 
 {% for d in data.cours.detail %}
-{{ o.fiche_debut(d.id, d.image, d.alt) }}
+{{ o.fiche_debut(d.id, d.image, d.alt, classe="affiche" if d.affiche else "") }}
   <div class="fiche-texte">
     <h2 id="{{ d.id }}-titre">{{ d.nom }}</h2>
     <p class="qui">avec {{ d.prof }}</p>
