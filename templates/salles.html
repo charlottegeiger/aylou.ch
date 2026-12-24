@@ -14,9 +14,8 @@
   {% endfor %}
   </div>
   <div class="salle-texte">
-    <p class="surface">{{ s.surface }}</p>
     <h2>{{ s.nom }}</h2>
-    <p class="qui">{{ s.usage }}</p>
+    <p class="qui">{{ s.surface }} · {{ s.usage }}</p>
     <p>{{ s.texte }}</p>
     {% if s.disponibilites %}
     <h3>Disponibilité</h3>

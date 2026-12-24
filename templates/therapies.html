@@ -13,9 +13,8 @@
     <article class="therapeute" data-jours="{{ t.jours|join(' ') }}">
       <div class="portrait">{{ o.photo(t.image, t.nom, cadrage=t.cadrage or "") }}</div>
       <div>
-        <p class="quand">{{ t.quand }}</p>
         <h2>{{ t.soin }}</h2>
-        <p class="qui">{{ t.nom }}</p>
+        <p class="qui">{{ t.nom }} · {{ t.quand|lower }}</p>
         <p>{{ t.texte }}</p>
         <a class="suite" href="{{ t.lien }}" aria-label="Réserver avec {{ t.nom }}">Réserver</a>
       </div>

@@ -9,16 +9,16 @@
       {% for c in jour.cours %}
       {% if c.fiche %}
       <button class="creneau" type="button" popovertarget="{{ c.fiche }}">
-        <span class="heure">{{ c.heure }}</span>
+        <span>{{ c.heure }}</span>
         <strong>{{ c.nom }}</strong>
-        <span class="prof">{% if c.ponctuel %}Ponctuel · {% endif %}{{ c.prof }}</span>
+        <span>{% if c.ponctuel %}Ponctuel · {% endif %}{{ c.prof }}</span>
         <span class="suite">S’inscrire</span>
       </button>
       {% else %}
       <a class="creneau" href="#pratiques-dimanche">
-        <span class="heure">{{ c.heure }}</span>
+        <span>{{ c.heure }}</span>
         <strong>{{ c.nom }}</strong>
-        <span class="prof">{{ c.prof }}</span>
+        <span>{{ c.prof }}</span>
         <span class="suite">Découvrir les pratiques</span>
       </a>
       {% endif %}
@@ -39,6 +39,13 @@
       <span>avec {{ d.prof }}{% for j in data.cours.jour %}{% for c in j.cours if c.fiche and c.fiche == d.id %} · {{ "session ponctuelle" if c.ponctuel else (j.nom|lower ~ " " ~ (c.heure|split(" – ")|list)[0]) }}{% endfor %}{% endfor %}</span>
     </button>
   {% endfor %}
+  {% for j in data.cours.jour %}{% for c in j.cours if not c.fiche %}
+    <a class="tuile" href="#pratiques-dimanche">
+      <span class="etoffe"><span class="mot"></span></span>
+      <strong>{{ c.nom }}</strong>
+      <span>{{ c.prof }} · {{ (c.heure|split(" – ")|list)[0] }}</span>
+    </a>
+  {% endfor %}{% endfor %}
   </div>
 </section>
 
@@ -52,7 +59,7 @@
         <h3>{{ p.titre }}</h3>
         <ul>
         {% for d in p.dates %}
-          <li><button type="button" popovertarget="{{ d.pratique }}"><span class="grand">{{ d.jour }}</span><span class="mois">{{ d.mois }}</span><strong>{{ d.nom }}</strong></button></li>
+          <li><button type="button" popovertarget="{{ d.pratique }}"><strong>{{ d.jour }} {{ d.mois }}</strong>{{ d.nom }}</button></li>
         {% endfor %}
         </ul>
       </div>
@@ -79,7 +86,7 @@
     {% for j in data.cours.jour %}{% for c in j.cours if c.fiche and c.fiche == d.id %}
     {% set quand = "session ponctuelle" if c.ponctuel else (j.nom|lower ~ " " ~ (c.heure|replace(" – ", "-"))) %}
     <div class="seance">
-      <p><strong>{% if c.ponctuel %}Session ponctuelle{% else %}{{ j.nom }} {{ c.heure }}{% endif %}</strong>{% if c.nom != d.nom %}{{ c.nom }}{% endif %}</p>
+      <p>{% if c.nom != d.nom %}{{ c.nom }}<br>{% endif %}{% if c.ponctuel %}Session ponctuelle{% else %}{{ j.nom }} {{ c.heure }}{% endif %}</p>
       {{ o.inscription(c, "Inscription — " ~ c.nom ~ " · Espace Aylou", "Bonjour, je m'inscris au cours de " ~ c.nom ~ " (" ~ quand ~ ") avec " ~ c.prof ~ ". Merci, [Prénom et Nom].") }}
     </div>
     {% endfor %}{% endfor %}
@@ -94,7 +101,7 @@
     <h2 id="{{ p.id }}-titre">{{ p.nom }}</h2>
     <p class="qui">{{ p.meta }}</p>
     <div class="seance">
-      <p><strong>Dimanche 19:00 – 20:00</strong></p>
+      <p>Dimanche 19:00 – 20:00</p>
       {{ o.inscription(p, "Inscription — " ~ p.nom ~ " · Espace Aylou", "Bonjour, je m'inscris à la pratique du dimanche soir « " ~ p.nom ~ " » avec " ~ p.prof ~ ". Merci, [Prénom et Nom].") }}
     </div>
     {{ p.texte|markdown }}

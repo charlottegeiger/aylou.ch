@@ -65,8 +65,8 @@
 
 {% macro coordonnees(site) %}
 <div class="coordonnees">
-  <div><h3>Adresse</h3><p><a href="{{ site.carte }}">{{ site.adresse }}<br>{{ site.ville }}</a></p></div>
-  <div><h3>E-mail</h3><p><a href="mailto:{{ site.email }}">{{ site.email }}</a></p></div>
-  <div><h3>Téléphone</h3><p><a href="tel:{{ site.telephone|tel }}">{{ site.telephone }}</a></p></div>
+  <div><p>Adresse</p><p class="valeur"><a href="{{ site.carte }}">{{ site.adresse }}<br>{{ site.ville }}</a></p></div>
+  <div><p>E-mail</p><p class="valeur"><a href="mailto:{{ site.email }}">{{ site.email }}</a></p></div>
+  <div><p>Téléphone</p><p class="valeur"><a href="tel:{{ site.telephone|tel }}">{{ site.telephone }}</a></p></div>
 </div>
 {% endmacro %}

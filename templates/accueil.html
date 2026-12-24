@@ -3,7 +3,7 @@
 <section class="hero">
   <div class="large hero-grille">
     <div class="hero-texte">
-      <h1>Un espace pour prendre soin de&nbsp;<em>soi</em></h1>
+      <h1>Un espace pour prendre soin de&nbsp;soi</h1>
       <p class="chapo">Thérapies, ateliers, cours hebdomadaires à Vevey</p>
       <p class="actions">
         <a class="bouton clair" href="{{ url('/cours/') }}">Réserver un cours</a>
@@ -50,7 +50,7 @@
         <h3>{{ jour.nom }}</h3>
         <ul>
         {% for c in jour.cours %}
-          <li><span class="heure">{{ c.heure }}</span><strong>{{ c.nom }}</strong>{% if c.tel %}<span class="prof">{{ c.prof }}{% if c.ponctuel %} · ponctuel{% endif %}</span>{% endif %}</li>
+          <li>{{ c.heure }}<strong>{{ c.nom }}</strong>{% if c.tel %}{{ c.prof }}{% if c.ponctuel %} · ponctuel{% endif %}{% endif %}</li>
         {% endfor %}
         </ul>
       </div>
@@ -62,7 +62,7 @@
 <section class="cocon">
   {{ o.photo("cocon.webp", "Lucie et Charlotte assises parmi des bougies et des plantes à l’Espace Aylou") }}
   <div class="cocon-texte">
-    <h2>Un lieu pensé comme un <em>cocon</em></h2>
+    <h2>Un lieu pensé comme un cocon</h2>
     <p>Deux amies d’enfance réunies par leur passion de l’Ayurvéda et du Yoga ont imaginé un espace de partage et de bien-être, ouvert à toutes celles et ceux qui souhaitent prendre soin d’eux.</p>
     <p>Situé à quelques pas de la gare de Vevey, Espace Aylou accueille les personnes de Vevey et de la Riviera vaudoise pour des séances individuelles, des cours et des ateliers autour du corps, du mouvement et du bien-être.</p>
     <a class="bouton" href="{{ url('/a-propos/') }}">Notre vision</a>
@@ -78,7 +78,8 @@
   {% for s in data.salles.salle %}
     <a href="{{ url('/salles/') }}#{{ s.id }}">
       {{ o.photo(s.images[0], "") }}
-      <span class="lieu-nom">{{ s.nom }}</span><span class="lieu-taille">{{ s.surface }}</span>
+      <h3>{{ s.nom }}</h3>
+      <p>{{ s.surface }} · {{ s.usage }}</p>
     </a>
   {% endfor %}
   </div>

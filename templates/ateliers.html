@@ -10,7 +10,7 @@
     <p>{{ a.texte }}</p>
     <ul class="agenda">
     {% for m in data.ateliers.mois %}{% for d in m.dates if d.atelier == a.id %}
-      <li><span class="grand">{{ d.jour }}</span><span>{{ m.nom }}</span><span class="heure">{{ d.heure }}</span></li>
+      <li><strong>{{ d.jour }} {{ m.nom|lower }}</strong>{{ d.heure }}</li>
     {% endfor %}{% endfor %}
     </ul>
     <a class="bouton" href="{{ a.lien }}">Réserver</a>
