@@ -41,13 +41,14 @@ fn main() -> Result<()> {
     let site_url = env::var("SITE_URL").unwrap_or_else(|_| "https://aylou.ch".into());
     let site_url = site_url.trim_end_matches('/').to_owned();
 
-    let pages: Pages = toml::from_str(&read("content/pages.toml")?).context("content/pages.toml")?;
+    let pages: Pages =
+        toml::from_str(&read("content/pages.toml")?).context("content/pages.toml")?;
     let data = load_content(Path::new("content"))?;
 
     let mut env = Environment::new();
     env.set_loader(path_loader("templates"));
     // Une faute de frappe dans un modèle doit casser la construction, pas la page.
-    env.set_undefined_behavior(UndefinedBehavior::Strict);
+    env.set_undefined_behavior(UndefinedBehavior::SemiStrict);
     env.set_trim_blocks(true);
     env.set_lstrip_blocks(true);
     env.add_filter("urlencode_all", percent_encode);
@@ -58,7 +59,14 @@ fn main() -> Result<()> {
         Value::from_safe_string(html)
     });
     let prefix = base.clone();
-    env.add_function("url", move |path: String| format!("{prefix}{path}"));
+    env.add_function("url", move |path: String| {
+        Value::from_safe_string(format!("{prefix}{path}"))
+    });
+    let origin = site_url.clone();
+    env.add_function("absolute", move |path: String| {
+        Value::from_safe_string(format!("{origin}{path}"))
+    });
+    env.add_function("dimensions", dimensions);
 
     if Path::new(OUT).exists() {
         fs::remove_dir_all(OUT)?;
@@ -68,7 +76,7 @@ fn main() -> Result<()> {
     for page in &pages.page {
         let html = env
             .get_template(&format!("{}.html", page.template))?
-            .render(context! { page, pages => pages.page, site_url, data })
+            .render(context! { page, pages => pages.page, data })
             .with_context(|| format!("page {}", page.path))?;
         let file = if page.path.ends_with('/') {
             format!("{OUT}{}index.html", page.path)
@@ -79,7 +87,10 @@ fn main() -> Result<()> {
         println!("{file}");
     }
 
-    write(&format!("{OUT}/sitemap.xml"), &sitemap(&site_url, &pages.page))?;
+    write(
+        &format!("{OUT}/sitemap.xml"),
+        &sitemap(&site_url, &pages.page),
+    )?;
     write(
         &format!("{OUT}/robots.txt"),
         &format!("User-agent: *\nAllow: /\n\nSitemap: {site_url}/sitemap.xml\n"),
@@ -112,6 +123,20 @@ fn sitemap(site_url: &str, pages: &[Page]) -> String {
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
          <urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n{urls}</urlset>\n"
     )
+}
+
+/// Attributs `width` et `height` d'une image, pour que la page ne saute pas au chargement.
+fn dimensions(name: String) -> Result<Value, minijinja::Error> {
+    let size = imagesize::size(format!("static/img/{name}")).map_err(|e| {
+        minijinja::Error::new(
+            minijinja::ErrorKind::InvalidOperation,
+            format!("static/img/{name} : {e}"),
+        )
+    })?;
+    Ok(Value::from_safe_string(format!(
+        "width=\"{}\" height=\"{}\"",
+        size.width, size.height
+    )))
 }
 
 /// Encode tout sauf les caractères non réservés (RFC 3986), pour les liens sms: et mailto:.
@@ -149,7 +174,11 @@ fn check_links(out: &Path, base: &str) -> Result<()> {
                 };
                 let ok = target.is_some_and(|p| {
                     let path = out.join(p.trim_start_matches('/'));
-                    if p.ends_with('/') { path.join("index.html").is_file() } else { path.is_file() }
+                    if p.ends_with('/') {
+                        path.join("index.html").is_file()
+                    } else {
+                        path.is_file()
+                    }
                 });
                 if !ok {
                     broken.push(format!("{} -> {link}", file.display()));

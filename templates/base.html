@@ -1,0 +1,71 @@
+{% import "outils.html" as o %}
+{% set site = data.site %}
+<!DOCTYPE html>
+<html lang="fr-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }}</title>
+<meta name="description" content="{{ page.description }}">
+{% if page.hidden %}
+<meta name="robots" content="noindex">
+{% else %}
+<link rel="canonical" href="{{ absolute(page.path) }}">
+{% endif %}
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_CH">
+<meta property="og:site_name" content="Espace Aylou">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ page.description }}">
+<meta property="og:url" content="{{ absolute(page.path) }}">
+<meta property="og:image" content="{{ absolute('/img/partage.jpg') }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#7f5524">
+<link rel="icon" href="{{ url('/favicon.svg') }}" type="image/svg+xml">
+<link rel="preload" href="{{ url('/fonts/cormorant-garamond-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ url('/fonts/lora-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url('/style.css') }}">
+<script>document.documentElement.classList.add('js')</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"HealthClub","name":"Espace Aylou","url":"{{ absolute('/') }}","email":"{{ site.email }}","telephone":"{{ site.telephone }}","image":"{{ absolute('/img/partage.jpg') }}","address":{"@type":"PostalAddress","streetAddress":"{{ site.adresse }}","postalCode":"1800","addressLocality":"Vevey","addressCountry":"CH"},"geo":{"@type":"GeoCoordinates","latitude":46.468205,"longitude":6.8425446},"openingHours":"Mo-Su 08:00-21:00"}
+</script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+<header class="entete">
+  <div class="bandeau">
+    <a href="{{ url('/') }}"><img src="{{ url('/img/logo.webp') }}" alt="Aylou, thérapies et bien-être" {{ dimensions('logo.webp') }}></a>
+    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+  <nav id="menu" class="menu" aria-label="Menu principal">
+    <ul>
+    {% for p in pages if p.menu %}
+      <li><a href="{{ url(p.path) }}"{% if p.path == page.path %} aria-current="page"{% endif %}>{{ p.menu }}</a></li>
+    {% endfor %}
+    </ul>
+  </nav>
+</header>
+<main id="contenu">
+{% block contenu %}{% endblock %}
+</main>
+<footer class="pied">
+  <p class="pied-nom">Espace Aylou</p>
+  <p>{{ site.adresse }}, {{ site.ville }}</p>
+  <ul class="reseaux">
+    <li><a href="{{ site.carte }}" aria-label="Voir sur la carte">{{ o.icone('lieu') }}</a></li>
+    <li><a href="{{ site.instagram }}" aria-label="Instagram">{{ o.icone('instagram') }}</a></li>
+    <li><a href="{{ site.facebook }}" aria-label="Facebook">{{ o.icone('facebook') }}</a></li>
+    <li><a href="mailto:{{ site.email }}" aria-label="Écrire un e-mail">{{ o.icone('mail') }}</a></li>
+    <li><a href="tel:{{ site.telephone|tel }}" aria-label="Téléphoner">{{ o.icone('tel') }}</a></li>
+  </ul>
+  <p class="droits">Espace Aylou © {{ site.annee }}. Tous droits réservés</p>
+</footer>
+<script>
+const burger = document.querySelector('.burger');
+burger.addEventListener('click', () => {
+  const ouvert = burger.getAttribute('aria-expanded') === 'true';
+  burger.setAttribute('aria-expanded', !ouvert);
+});
+</script>
+</body>
+</html>

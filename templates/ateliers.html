@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block contenu %}
+<section class="titre">
+  <h1>Ateliers</h1>
+  <p class="chapo">« Des moments à part pour explorer, ressentir et prendre soin de soi, ensemble. »</p>
+</section>
+<section class="moyen agenda">
+{% for m in data.ateliers.mois %}
+  <h2>{{ m.nom }}</h2>
+  <ul>
+  {% for d in m.dates %}
+    <li><a href="#{{ d.atelier }}"><strong>{{ d.jour }}</strong><span>{{ d.nom }}</span><em>{{ d.heure }}</em></a></li>
+  {% endfor %}
+  </ul>
+{% endfor %}
+</section>
+<section class="moyen">
+{% for a in data.ateliers.atelier %}
+  <article class="carte atelier" id="{{ a.id }}">
+    {{ o.photo(a.image, "Affiche : " ~ a.nom) }}
+    <div>
+      <p class="surtitre">{{ a.quand }}</p>
+      <h2>{{ a.nom }}</h2>
+      <p class="surtitre">{{ a.qui }}</p>
+      <p>{{ a.texte }}</p>
+      <p><a class="bouton" href="{{ a.lien }}">Réserver</a></p>
+    </div>
+  </article>
+{% endfor %}
+</section>
+{% endblock %}

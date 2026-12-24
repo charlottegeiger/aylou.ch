@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block contenu %}
+<section class="titre">
+  <p class="surtitre">Vevey · Sur rendez-vous</p>
+  <h1>Thérapies & Bien-être</h1>
+  <p class="chapo">Des praticien·ne·s de la région, réuni·e·s en un lieu, pour prendre soin de vous en profondeur — du corps à l’esprit.</p>
+</section>
+<section class="large cartes">
+{% for t in data.therapies.therapeute %}
+  <article class="carte therapeute">
+    <p class="surtitre">{{ t.quand }}</p>
+    {{ o.photo(t.image, t.nom, classe="portrait") }}
+    <h2>{{ t.soin }}</h2>
+    <p class="surtitre">{{ t.nom }}</p>
+    <p>{{ t.texte }}</p>
+    <a class="bouton" href="{{ t.lien }}" aria-label="Réserver avec {{ t.nom }}">Réserver</a>
+  </article>
+{% endfor %}
+</section>
+{% endblock %}

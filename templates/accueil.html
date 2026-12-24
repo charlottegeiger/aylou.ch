@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block contenu %}
+<section class="large hero">
+  <div>
+    <h1>Un espace pour prendre soin de&nbsp;soi</h1>
+    <p class="chapo">Thérapies, ateliers, cours hebdomadaires à Vevey</p>
+    <p><a class="bouton-ligne" href="{{ url('/salles/') }}">Découvrir le lieu</a></p>
+  </div>
+  {{ o.photo("accueil.webp", "Une table ronde, des plantes et une lanterne de papier dans une pièce de l’Espace Aylou", lazy=false) }}
+</section>
+
+<section class="large">
+  <h2>Cours hebdomadaires</h2>
+  <div class="semaine">
+  {% for jour in data.cours.jour %}
+    <div class="semaine-jour">
+      <h3>{{ jour.nom }}</h3>
+      <ul>
+      {% for c in jour.cours %}
+        <li><strong>{{ c.heure }}</strong><span>{{ c.nom }}</span>{% if c.tel %}<em>{{ c.prof }}{% if c.ponctuel %} · ponctuel{% endif %}</em>{% endif %}</li>
+      {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+  </div>
+  <p class="centre"><a class="bouton" href="{{ url('/cours/') }}">Réserver un cours</a></p>
+</section>
+
+<section class="large">
+  <h2>Trois façons de prendre soin de vous</h2>
+  <div class="trio">
+    <a class="carte" href="{{ url('/home-2/') }}">
+      <h3>Thérapies</h3>
+      <p>Massages, technique TBT, suivi psychologique, etc. sur rendez-vous</p>
+      <span class="suite">En savoir plus</span>
+    </a>
+    <a class="carte" href="{{ url('/cours/') }}">
+      <h3>Cours réguliers</h3>
+      <p>Pilates, yoga, respirations, méditation, etc. réservables en ligne</p>
+      <span class="suite">Voir le planning</span>
+    </a>
+    <a class="carte" href="{{ url('/atelier/') }}">
+      <h3>Ateliers</h3>
+      <p>Breathwork, cercle de femmes & cercle d’hommes, huiles essentielles, danse…</p>
+      <span class="suite">Prochains ateliers</span>
+    </a>
+  </div>
+</section>
+
+<section class="cocon">
+  <div class="large">
+    {{ o.photo("cocon.webp", "Lucie et Charlotte assises parmi des bougies et des plantes à l’Espace Aylou") }}
+    <div>
+      <h2>Un lieu pensé comme un cocon</h2>
+      <p>Deux amies d’enfance réunies par leur passion de l’Ayurvéda et du Yoga ont imaginé un espace de partage et de bien-être, ouvert à toutes celles et ceux qui souhaitent prendre soin d’eux.</p>
+      <p>Situé à quelques pas de la gare de Vevey, Espace Aylou accueille les personnes de Vevey et de la Riviera vaudoise pour des séances individuelles, des cours et des ateliers autour du corps, du mouvement et du bien-être.</p>
+      <p><a class="bouton" href="{{ url('/a-propos/') }}">Notre vision</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="etroit">
+  <h2>Contactez-nous</h2>
+  {{ o.form_contact(data.site.email) }}
+</section>
+
+<section class="etroit newsletter">
+  <h2>Newsletter</h2>
+  {{ o.form_debut(data.site.email, "Nouvelle inscription à la newsletter Aylou") }}
+  <input type="hidden" name="_next" value="{{ absolute('/') }}">
+  {{ o.champ("Email", "Adresse mail", type="email", exemple="vous@email.ch", requis=true, auto="email") }}
+  <button class="bouton" type="submit">Je m’inscris à la newsletter</button>
+  </form>
+</section>
+{% endblock %}

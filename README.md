@@ -1,0 +1,26 @@
+# aylou.ch
+
+Le site de l'Espace Aylou, en pages statiques, généré par un petit programme Rust et publié par GitHub Pages.
+
+## Modifier le site
+
+Les informations qui changent sont dans `content/` :
+
+| Fichier | Contenu |
+|---|---|
+| `cours.toml` | Horaires et présentations des cours (page Cours **et** planning de l'accueil) |
+| `dimanches.toml` | Pratiques du dimanche soir et leurs dates |
+| `ateliers.toml` | Ateliers ponctuels |
+| `therapies.toml` | Thérapeutes |
+| `salles.toml` | Salles, tarifs, disponibilités |
+| `site.toml` | Adresse, téléphone, réseaux |
+| `pages.toml` | Titres et descriptions pour Google |
+
+Les textes de l'accueil et de la page « À propos » sont dans `templates/`, les images dans `static/img/`.
+
+Chaque modification enregistrée sur la branche `main` met le site à jour en une à deux minutes. Une erreur (fichier mal formé, lien cassé, image manquante) bloque la publication, et le site en ligne reste tel quel.
+
+## Voir le site sur son ordinateur
+
+    cargo run
+    python3 -m http.server -d dist

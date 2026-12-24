@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block contenu %}
+{% set site = data.site %}
+<section class="titre"><h1>Contact</h1></section>
+<section class="large contact">
+  <div class="coordonnees">
+    <h2>Adresse</h2>
+    <p>{{ site.adresse }}<br>{{ site.ville }}</p>
+    <h2>E-mail</h2>
+    <p><a href="mailto:{{ site.email }}">{{ site.email }}</a></p>
+    <h2>Téléphone</h2>
+    <p><a href="tel:{{ site.telephone|tel }}">{{ site.telephone }}</a></p>
+    <ul class="reseaux">
+      <li><a href="{{ site.instagram }}" aria-label="Instagram">{{ o.icone('instagram') }}</a></li>
+      <li><a href="{{ site.facebook }}" aria-label="Facebook">{{ o.icone('facebook') }}</a></li>
+    </ul>
+  </div>
+  {{ o.form_contact(site.email) }}
+</section>
+<section class="large">
+  <iframe class="plan" loading="lazy" title="Plan : avenue de Corsier 23, 1800 Vevey" src="https://maps.google.com/maps?q=avenue%20de%20corsier%2023%2C%201800%20Vevey&amp;t=m&amp;z=14&amp;output=embed&amp;iwloc=near"></iframe>
+</section>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% macro photo(nom, alt, classe="", lazy=true) %}
+<img src="{{ url('/img/' ~ nom) }}" alt="{{ alt }}"{% if classe %} class="{{ classe }}"{% endif %} {{ dimensions(nom) }}{% if lazy %} loading="lazy"{% endif %} decoding="async">
+{%- endmacro %}
+
+{# SMS sur téléphone, e-mail sur ordinateur, comme sur le site d'origine. #}
+{% macro inscription(c, sujet, message, classe="bouton-rond") %}
+<p class="inscription">
+  <a class="{{ classe }} par-sms" href="sms:{{ c.tel|tel }}?&amp;body={{ message|urlencode_all }}">S’inscrire</a>
+  <a class="{{ classe }} par-mail" href="mailto:{{ c.email }}?subject={{ sujet|urlencode_all }}&amp;body={{ message|urlencode_all }}">S’inscrire</a>
+  <a class="numero" href="tel:{{ c.tel|tel }}">{{ c.tel }}</a>
+</p>
+{% endmacro %}
+
+{% macro champ(nom, libelle, type="text", exemple="", requis=false, auto="") %}
+<label>{{ libelle }}<input type="{{ type }}" name="{{ nom }}" placeholder="{{ exemple }}"{% if auto %} autocomplete="{{ auto }}"{% endif %}{% if requis %} required{% endif %}></label>
+{% endmacro %}
+
+{% macro form_debut(email, sujet) %}
+<form class="formulaire" action="https://formsubmit.co/{{ email }}" method="POST">
+<input type="hidden" name="_subject" value="{{ sujet }}">
+<input type="hidden" name="_captcha" value="false">
+<input class="piege" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+{% endmacro %}
+
+{% macro form_contact(email) %}
+{{ form_debut(email, "Nouveau message depuis aylou.ch") }}
+{{ champ("Nom", "Prénom & nom", exemple="Votre nom", requis=true, auto="name") }}
+{{ champ("Email", "Email", type="email", exemple="vous@email.ch", requis=true, auto="email") }}
+{{ champ("Telephone", "Téléphone", type="tel", exemple="Facultatif", auto="tel") }}
+<label>Votre demande concerne
+<select name="Demande"><option>Un cours</option><option>Une thérapie / un soin</option><option>La location d’une salle</option><option>Un atelier</option><option>Autre</option></select></label>
+<label>Message<textarea name="Message" rows="4" placeholder="Dites-nous tout…"></textarea></label>
+<button class="bouton" type="submit">Envoyer mon message ♡</button>
+</form>
+{% endmacro %}
+
+{% macro icone(nom) %}
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if nom == "lieu" %}<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>
+{%- elif nom == "instagram" %}<rect x="3.500" y="3.500" width="17" height="17" rx="4.500"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>
+{%- elif nom == "facebook" %}<path d="M14 21v-8h3l.5-3.500H14V7.500c0-1 .5-2 2-2h1.500v-3S16.500 2.300 15.300 2.300c-2.700 0-4.300 1.600-4.300 4.500v2.700H8V13h3v8"/>
+{%- elif nom == "mail" %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 6.500 8.500 7 8.500-7"/>
+{%- elif nom == "tel" %}<path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/>
+{%- endif %}</svg>
+{%- endmacro %}
