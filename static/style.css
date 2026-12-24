@@ -53,7 +53,7 @@ main>section{margin-block:var(--vide)}
 /* Barre du haut */
 .barre{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:1.4rem var(--marge);color:var(--creme);transition:background .4s,color .4s,padding .4s}
 .barre.posee{background:rgb(251 246 238/.96);color:var(--brun);padding-block:.85rem;box-shadow:0 1px 0 var(--trait)}
-.mot{color:inherit;width:8.6rem;aspect-ratio:320/71;background:currentColor;-webkit-mask:url(img/mot.webp) center/contain no-repeat;mask:url(img/mot.webp) center/contain no-repeat}
+.mot{color:inherit;width:8.6rem;aspect-ratio:1674/380;background:currentColor;-webkit-mask:url(img/mot.svg) center/contain no-repeat;mask:url(img/mot.svg) center/contain no-repeat}
 .menu ul{display:flex;align-items:center;gap:clamp(1.1rem,2.4vw,2.3rem)}
 .menu a{color:inherit;text-decoration:none;padding:.4rem 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s var(--glisse)}
 .menu a:hover,.menu [aria-current]{background-size:100% 1px}
