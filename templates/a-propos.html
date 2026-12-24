@@ -1,36 +1,33 @@
 {% extends "base.html" %}
 {% block contenu %}
-<section class="moyen">
-  {{ o.photo("histoire.webp", "Lucie et Charlotte dos à dos, assises parmi des bougies", classe="pleine", lazy=false) }}
-</section>
-<section class="titre">
-  <p class="surtitre">Espace Aylou – Vevey</p>
-  <h1>Notre histoire</h1>
-  <p class="chapo">Deux amies, un rêve partagé, et l’envie de créer un lieu vivant où chacun·e peut venir se déposer.</p>
-</section>
-<section class="texte">
-  <p class="surtitre">Le concept</p>
-  <h2>Un véritable centre thérapeutique</h2>
+{{ o.entete("Notre histoire", "Deux amies, un rêve partagé, et l’envie de créer un lieu vivant où chacun·e peut venir se déposer.", "Espace Aylou – Vevey") }}
+<div class="large chevauche">
+  {{ o.photo("histoire.webp", "Lucie et Charlotte dos à dos, assises parmi des bougies", classe="voute", lazy=false) }}
+</div>
+<section class="large chapitre">
+  <header><p class="surtitre">Le concept</p><h2>Un véritable centre thérapeutique</h2></header>
+  <div>
   <p>Très vite, une évidence s’est dessinée : nous ne voulions pas seulement un espace de pratique individuelle, mais un lieu vivant, habité par différentes approches et porté par une vision commune du soin.</p>
   <p>Le cœur du projet, c’est la présence de thérapeutes aux pratiques variées. Chacun·e arrive avec son identité et ses outils, mais une intention partagée : accompagner la personne vers plus de conscience, d’équilibre et de bien-être.</p>
   <p>Nous croyons à la complémentarité des approches. Le corps, la parole, l’énergétique, la créativité, le mouvement : autant de portes d’entrée. Explorer plusieurs chemins, à différents moments de sa vie, soutient une transformation plus profonde.</p>
-  <blockquote>« Il n’existe pas de parcours unique, mais une multitude de chemins possibles pour se rencontrer soi-même. »</blockquote>
+  </div>
 </section>
-<section class="sable">
-  <div class="texte">
-    <p class="surtitre">La petite histoire</p>
-    <h2>Comment Aylou est né</h2>
+<section class="lin"><blockquote class="large">« Il n’existe pas de parcours unique, mais une multitude de chemins possibles pour se rencontrer soi-même. »</blockquote></section>
+<section class="large chapitre">
+  <header><p class="surtitre">La petite histoire</p><h2>Comment Aylou est né</h2></header>
+  <div>
     <p>Depuis longtemps, nous partagions un rêve discret mais ancré : créer ensemble un lieu dédié au bien-être. Puis un jour, Lucie apprend que le bail de son cabinet de massage arrive à échéance. Elle en parle à Charlotte, et l’envie commune se ravive aussitôt.</p>
     <p>Nous avons imaginé l’atmosphère, les rencontres, les pratiques que nous pourrions accueillir. Le moment n’était peut-être pas celui que nous avions prévu… mais il semblait juste. Nous avons déposé notre candidature pour le bail.</p>
     <p>Entre enthousiasme, doutes et nuits d’interrogations, la confiance a fini par prendre toute la place. Le jour où les locaux nous ont été attribués, l’aventure est devenue réelle : premières peintures, rénovations, et nos proches rassemblés autour du projet. Il n’était plus question de revenir en arrière.</p>
   </div>
 </section>
-<section class="texte">
-  <p class="surtitre">Et pourquoi « Aylou » ?</p>
-  <h2>Un nom qui nous ressemble</h2>
+<section class="large chapitre">
+  <header><p class="surtitre">Et pourquoi « Aylou » ?</p><h2>Un nom qui nous ressemble</h2></header>
+  <div>
   <p>Restait une question à la fois simple et essentielle : comment nommer ce lieu ? Nous voulions un nom qui raconte quelque chose de notre histoire et de notre lien.</p>
   <p>Nous avons d’abord joué avec nos prénoms — ChaLU, Lucotte… De quoi nous faire sourire, sans jamais vraiment résonner. Alors nous avons élargi le jeu, exploré d’autres sonorités. Le deuxième prénom de Charlotte, Heidi, s’est invité : HEI… LU…</p>
   <p>De ces essais, de ces sons et de cette complicité, un nom a fini par émerger — doux, léger, à notre image.</p>
+  </div>
 </section>
 <section class="sable final">
   <p class="signature">Aylou</p>

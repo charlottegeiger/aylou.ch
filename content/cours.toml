@@ -1,5 +1,7 @@
 # Horaires et présentations des cours.
 # Cette liste alimente la page « Cours » ET le planning de la page d'accueil.
+#
+# `fiche` relie un horaire à sa présentation (`id`, plus bas).
 
 prix = "30 CHF le cours · Paiement anticipé et annulation au plus tard 24h à l'avance."
 
@@ -9,6 +11,7 @@ nom = "Lundi"
 [[jour.cours]]
 heure = "18:00 – 19:00"
 nom = "Réflexologie"
+fiche = "reflexologie"
 prof = "Virginie"
 tel = "+41 79 878 89 70"
 email = "v.edo@outlook.com"
@@ -19,6 +22,7 @@ nom = "Mardi"
 [[jour.cours]]
 heure = "08:15 – 09:15"
 nom = "Respiration guidée"
+fiche = "respiration"
 prof = "Charlène"
 tel = "+41 79 891 98 40"
 email = "eyokis.c@gmail.com"
@@ -26,6 +30,7 @@ email = "eyokis.c@gmail.com"
 [[jour.cours]]
 heure = "18:00 – 19:00"
 nom = "Vinyasa Yoga"
+fiche = "vinyasa"
 prof = "Amélie"
 tel = "+41 78 329 48 58"
 email = "amelie.buttin@gmail.com"
@@ -33,6 +38,7 @@ email = "amelie.buttin@gmail.com"
 [[jour.cours]]
 heure = "19:15 – 20:15"
 nom = "Mat Pilates"
+fiche = "pilates"
 prof = "Romina"
 tel = "+41 78 698 84 71"
 email = "penedo.romina2@gmail.com"
@@ -40,6 +46,7 @@ email = "penedo.romina2@gmail.com"
 [[jour.cours]]
 heure = "20:30 – 21:30"
 nom = "Danse-thérapie"
+fiche = "danse"
 prof = "Naomé"
 tel = "+41 79 945 60 95"
 email = "schalpbach.n@gmail.com"
@@ -50,6 +57,7 @@ nom = "Mercredi"
 [[jour.cours]]
 heure = "18:00 – 19:00"
 nom = "Hatha Vinyasa Yoga"
+fiche = "megan"
 prof = "Megan"
 tel = "+41 78 300 39 62"
 email = "megan@meganmarcelleyoga.com"
@@ -57,6 +65,7 @@ email = "megan@meganmarcelleyoga.com"
 [[jour.cours]]
 heure = "19:15 – 20:15"
 nom = "Yin Yoga"
+fiche = "megan"
 prof = "Megan"
 tel = "+41 78 300 39 62"
 email = "megan@meganmarcelleyoga.com"
@@ -67,6 +76,7 @@ nom = "Vendredi"
 [[jour.cours]]
 heure = "09:30 – 10:30"
 nom = "Mat Pilates"
+fiche = "pilates"
 prof = "Romina"
 tel = "+41 78 698 84 71"
 email = "penedo.romina2@gmail.com"
@@ -74,6 +84,7 @@ email = "penedo.romina2@gmail.com"
 [[jour.cours]]
 heure = "09:30 – 10:30"
 nom = "Yogilates"
+fiche = "yogilates"
 prof = "Claire"
 ponctuel = true
 tel = "+41 78 644 84 34"
@@ -88,8 +99,9 @@ nom = "Tournus de pratiques"
 prof = "Chaque dimanche"
 
 [[detail]]
+id = "reflexologie"
 nom = "Réflexologie"
-meta = "avec Virginie · lundi 18:00"
+prof = "Virginie"
 image = "c-reflexologie.webp"
 alt = "Réflexologie avec Virginie"
 texte = '''
@@ -109,8 +121,9 @@ Idéalement, un suivi de 5 séances pour intégrer la pratique. Merci de signale
 '''
 
 [[detail]]
+id = "respiration"
 nom = "Respiration guidée"
-meta = "avec Charlène · mardi 08:15"
+prof = "Charlène"
 image = "c-respiration.webp"
 alt = "Respiration guidée avec Charlène"
 texte = '''
@@ -120,8 +133,9 @@ Tu ressors apaisé·e, plus léger·ère, plus centré·e. Et la semaine peut re
 '''
 
 [[detail]]
+id = "pilates"
 nom = "Mat Pilates"
-meta = "avec Romina · mardi 19:15 & vendredi 09:30"
+prof = "Romina"
 image = "c-pilates.webp"
 alt = "Mat Pilates avec Romina"
 texte = '''
@@ -129,8 +143,9 @@ Les cours de pilates de Romina visent à développer l'apprentissage de la consc
 '''
 
 [[detail]]
+id = "danse"
 nom = "Danse-thérapie"
-meta = "avec Naomé · mardi 20:30"
+prof = "Naomé"
 image = "c-danse.webp"
 alt = "Danse-thérapie avec Naomé"
 texte = '''
@@ -140,8 +155,9 @@ Danse, mouvement, création, jeux, plantes médicinales, disciplines somatiques,
 '''
 
 [[detail]]
+id = "vinyasa"
 nom = "Vinyasa Yoga"
-meta = "avec Amélie · mardi 18:00"
+prof = "Amélie"
 image = "c-vinyasa.webp"
 alt = "Vinyasa Yoga avec Amélie"
 texte = '''
@@ -162,8 +178,9 @@ Nul besoin d'avoir déjà pratiqué le yoga : les débutant·es sont les bienven
 '''
 
 [[detail]]
+id = "megan"
 nom = "Yoga avec Megan"
-meta = "Hatha Vinyasa Yoga · Yin Yoga · mercredi"
+prof = "Megan"
 image = "c-megan.webp"
 alt = "Yoga avec Megan"
 texte = '''
@@ -201,9 +218,8 @@ You will be offered tools to help manage stress and anxiety, while cultivating g
 '''
 
 [[detail]]
+id = "yogilates"
 nom = "Yogilates"
-meta = "avec Claire"
+prof = "Claire"
 image = "c-yogilates.webp"
 alt = "Yogilates avec Claire"
-tel = "+41 78 644 84 34"
-email = "claire.mizutani@gmail.com"

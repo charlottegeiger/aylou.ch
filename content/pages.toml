@@ -9,17 +9,10 @@ description = "Espace Aylou est un espace de thérapies et de bien-être à Veve
 
 [[page]]
 template = "therapies"
-path = "/home-2/"
+path = "/therapies/"
 menu = "Thérapies"
 title = "Thérapies & Massages à Vevey – Espace Aylou"
 description = "Découvrez les thérapeutes d'Espace Aylou à Vevey : massage ayurvédique, ostéopathie, massages, suivi psychologique et autres approches du corps et de l'esprit."
-
-[[page]]
-template = "ateliers"
-path = "/atelier/"
-menu = "Ateliers"
-title = "Ateliers bien-être à Vevey – Breathwork, Cercles & Pratiques"
-description = "Découvrez des ateliers pour le bien-être, la santé, le yoga, pilates, danse libre, breathwork à Vevey"
 
 [[page]]
 template = "cours"
@@ -27,6 +20,13 @@ path = "/cours/"
 menu = "Cours"
 title = "Cours de yoga, Pilates & bien-être à Vevey – Espace Aylou"
 description = "Yoga, Pilates, respiration, danse-thérapie et pratiques corporelles à Vevey. Découvrez le planning hebdomadaire d'Espace Aylou et réservez votre cours."
+
+[[page]]
+template = "ateliers"
+path = "/ateliers/"
+menu = "Ateliers"
+title = "Ateliers bien-être à Vevey – Breathwork, Cercles & Pratiques"
+description = "Découvrez des ateliers pour le bien-être, la santé, le yoga, pilates, danse libre, breathwork à Vevey"
 
 [[page]]
 template = "salles"
@@ -55,3 +55,20 @@ path = "/404.html"
 title = "Page introuvable – Espace Aylou"
 description = "Cette page n'existe pas."
 hidden = true
+
+# Anciennes adresses du site WordPress, redirigées pour que les liens existants marchent encore.
+[[redirection]]
+de = "/home-2/"
+vers = "/therapies/"
+
+[[redirection]]
+de = "/therapie-bien-etre/"
+vers = "/therapies/"
+
+[[redirection]]
+de = "/atelier/"
+vers = "/ateliers/"
+
+[[redirection]]
+de = "/evenements/"
+vers = "/ateliers/"

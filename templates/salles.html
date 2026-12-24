@@ -1,25 +1,22 @@
 {% extends "base.html" %}
 {% block contenu %}
-<section class="titre">
-  <p class="surtitre">Location de salles à Vevey</p>
-  <h1>Pour thérapeutes, ateliers et cours</h1>
-  <p class="chapo">Trois espaces thérapeutiques entièrement aménagés, dans une ambiance chaleureuse, pensés pour les praticien·ne·s.</p>
-  <ul class="atouts">
-  {% for a in data.salles.atouts %}
-    <li>{{ a|markdown }}</li>
-  {% endfor %}
-  </ul>
-</section>
+{{ o.entete("Location de salles pour thérapeutes, ateliers et cours", "Trois espaces thérapeutiques entièrement aménagés, dans une ambiance chaleureuse, pensés pour les praticien·ne·s.") }}
+<ul class="large atouts">
+{% for a in data.salles.atouts %}
+  <li>{{ a|markdown }}</li>
+{% endfor %}
+</ul>
 {% for s in data.salles.salle %}
-<section class="large salle">
-  <div class="salle-photos">
+<section class="large salle" id="{{ s.id }}">
+  <div class="salle-photos{% if s.images|length > 1 %} duo{% endif %}">
   {% for i in s.images %}
     {{ o.photo(i, s.nom) }}
   {% endfor %}
   </div>
-  <div>
-    <p class="surtitre">{{ s.surface }} · {{ s.usage }}</p>
+  <div class="salle-texte">
+    <p class="surface">{{ s.surface }}</p>
     <h2>{{ s.nom }}</h2>
+    <p class="qui">{{ s.usage }}</p>
     <p>{{ s.texte }}</p>
     {% if s.disponibilites %}
     <h3>Disponibilité</h3>
@@ -35,20 +32,26 @@
       <div><dt>{{ t[0] }}</dt><dd>{{ t[1] }}</dd></div>
     {% endfor %}
     </dl>
+    <a class="bouton" href="#reserver" data-salle="{{ s.nom }}">Réserver cette salle</a>
   </div>
 </section>
 {% endfor %}
-<section class="etroit">
-  <h2>Tu souhaites réserver une de nos salles ?</h2>
-  {{ o.form_debut(data.site.email, "Nouvelle demande de salle depuis aylou.ch") }}
-  {{ o.champ("Nom", "Prénom & nom", exemple="Votre nom", requis=true, auto="name") }}
-  {{ o.champ("Email", "Email", type="email", exemple="vous@email.ch", requis=true, auto="email") }}
-  {{ o.champ("Telephone", "Téléphone", type="tel", exemple="Facultatif", auto="tel") }}
-  {{ o.champ("Activite", "Activité", exemple="Votre activité") }}
-  <label>Salle souhaitée
-  <select name="Salle" required><option value="">Choisissez une salle</option>{% for s in data.salles.salle %}<option>{{ s.nom }}</option>{% endfor %}</select></label>
-  <label>Message<textarea name="Message" rows="4" placeholder="Dites-nous tout…"></textarea></label>
-  <button class="bouton" type="submit">Envoyer ma demande ♡</button>
-  </form>
+<section class="sable" id="reserver">
+  <div class="large contact">
+    <div>
+      <h2>Tu souhaites réserver une de nos salles ?</h2>
+      {{ o.coordonnees(data.site) }}
+    </div>
+    {{ o.form_debut(data.site.email, "Nouvelle demande de salle depuis aylou.ch") }}
+    {{ o.champ("Nom", "Prénom & nom", exemple="Votre nom", requis=true, auto="name") }}
+    {{ o.champ("Email", "Email", type="email", exemple="vous@email.ch", requis=true, auto="email") }}
+    {{ o.champ("Telephone", "Téléphone", type="tel", exemple="Facultatif", auto="tel") }}
+    {{ o.champ("Activite", "Activité", exemple="Votre activité") }}
+    <label>Salle souhaitée
+    <select name="Salle" required><option value="">Choisissez une salle</option>{% for s in data.salles.salle %}<option>{{ s.nom }}</option>{% endfor %}</select></label>
+    <label>Message<textarea name="Message" rows="4" placeholder="Dites-nous tout…"></textarea></label>
+    <button class="bouton" type="submit">Envoyer ma demande ♡</button>
+    </form>
+  </div>
 </section>
 {% endblock %}

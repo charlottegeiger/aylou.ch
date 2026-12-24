@@ -22,50 +22,68 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#7f5524">
 <link rel="icon" href="{{ url('/favicon.svg') }}" type="image/svg+xml">
-<link rel="preload" href="{{ url('/fonts/cormorant-garamond-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ url('/fonts/cormorant-garamond-latin-300-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ url('/fonts/lora-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url('/style.css') }}">
 <script>document.documentElement.classList.add('js')</script>
+<script src="{{ url('/site.js') }}" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"HealthClub","name":"Espace Aylou","url":"{{ absolute('/') }}","email":"{{ site.email }}","telephone":"{{ site.telephone }}","image":"{{ absolute('/img/partage.jpg') }}","address":{"@type":"PostalAddress","streetAddress":"{{ site.adresse }}","postalCode":"1800","addressLocality":"Vevey","addressCountry":"CH"},"geo":{"@type":"GeoCoordinates","latitude":46.468205,"longitude":6.8425446},"openingHours":"Mo-Su 08:00-21:00"}
 </script>
 </head>
-<body>
+<body class="page-{{ page.template }}">
 <a class="evitement" href="#contenu">Aller au contenu</a>
-<header class="entete">
-  <div class="bandeau">
-    <a href="{{ url('/') }}"><img src="{{ url('/img/logo.webp') }}" alt="Aylou, thérapies et bien-être" {{ dimensions('logo.webp') }}></a>
-    <button class="burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><span></span><span></span><span></span></button>
-  </div>
-  <nav id="menu" class="menu" aria-label="Menu principal">
+<header class="barre">
+  <a class="mot" href="{{ url('/') }}" aria-label="Aylou, accueil"></a>
+  <nav class="menu" aria-label="Menu principal">
     <ul>
     {% for p in pages if p.menu %}
       <li><a href="{{ url(p.path) }}"{% if p.path == page.path %} aria-current="page"{% endif %}>{{ p.menu }}</a></li>
     {% endfor %}
     </ul>
   </nav>
+  <button class="burger" type="button" popovertarget="menu-mobile" aria-label="Ouvrir le menu"><i></i><i></i></button>
 </header>
+<nav class="menu-mobile" id="menu-mobile" popover aria-label="Menu">
+  <button class="fermer" type="button" popovertarget="menu-mobile" popovertargetaction="hide" aria-label="Fermer le menu">{{ o.icone('fermer') }}</button>
+  <ul>
+    <li><a href="{{ url('/') }}"{% if page.path == "/" %} aria-current="page"{% endif %}>Accueil</a></li>
+  {% for p in pages if p.menu %}
+    <li><a href="{{ url(p.path) }}"{% if p.path == page.path %} aria-current="page"{% endif %}>{{ p.menu }}</a></li>
+  {% endfor %}
+  </ul>
+</nav>
 <main id="contenu">
 {% block contenu %}{% endblock %}
 </main>
 <footer class="pied">
-  <p class="pied-nom">Espace Aylou</p>
-  <p>{{ site.adresse }}, {{ site.ville }}</p>
-  <ul class="reseaux">
-    <li><a href="{{ site.carte }}" aria-label="Voir sur la carte">{{ o.icone('lieu') }}</a></li>
-    <li><a href="{{ site.instagram }}" aria-label="Instagram">{{ o.icone('instagram') }}</a></li>
-    <li><a href="{{ site.facebook }}" aria-label="Facebook">{{ o.icone('facebook') }}</a></li>
-    <li><a href="mailto:{{ site.email }}" aria-label="Écrire un e-mail">{{ o.icone('mail') }}</a></li>
-    <li><a href="tel:{{ site.telephone|tel }}" aria-label="Téléphoner">{{ o.icone('tel') }}</a></li>
-  </ul>
+  <div class="large pied-grille">
+    <div>
+      <img class="pied-logo" src="{{ url('/img/logo.webp') }}" alt="Aylou, thérapies et bien-être" {{ dimensions('logo.webp') }} loading="lazy">
+      <p>{{ site.adresse }}<br>{{ site.ville }}</p>
+      <ul class="reseaux">
+        <li><a href="{{ site.carte }}" aria-label="Voir sur la carte">{{ o.icone('lieu') }}</a></li>
+        <li><a href="{{ site.instagram }}" aria-label="Instagram">{{ o.icone('instagram') }}</a></li>
+        <li><a href="{{ site.facebook }}" aria-label="Facebook">{{ o.icone('facebook') }}</a></li>
+        <li><a href="mailto:{{ site.email }}" aria-label="Écrire un e-mail">{{ o.icone('mail') }}</a></li>
+        <li><a href="tel:{{ site.telephone|tel }}" aria-label="Téléphoner">{{ o.icone('tel') }}</a></li>
+      </ul>
+    </div>
+    <ul class="pied-menu">
+    {% for p in pages if p.menu %}
+      <li><a href="{{ url(p.path) }}">{{ p.menu }}</a></li>
+    {% endfor %}
+    </ul>
+    <div class="newsletter">
+      <h2>Newsletter</h2>
+      {{ o.form_debut(site.email, "Nouvelle inscription à la newsletter Aylou") }}
+      <input type="hidden" name="_next" value="{{ absolute('/') }}">
+      {{ o.champ("Email", "Adresse mail", type="email", exemple="vous@email.ch", requis=true, auto="email") }}
+      <button class="bouton clair" type="submit">Je m’inscris à la newsletter</button>
+      </form>
+    </div>
+  </div>
   <p class="droits">Espace Aylou © {{ site.annee }}. Tous droits réservés</p>
 </footer>
-<script>
-const burger = document.querySelector('.burger');
-burger.addEventListener('click', () => {
-  const ouvert = burger.getAttribute('aria-expanded') === 'true';
-  burger.setAttribute('aria-expanded', !ouvert);
-});
-</script>
 </body>
 </html>

@@ -7,16 +7,16 @@ intro = "Chaque dimanche de 19h à 20h, une pratique différente. Aucun prérequ
 titre = "Prochainement"
 en_avant = true
 dates = [
-  { date = "Dim 22 nov", nom = "Récits en mouvement", pratique = "p-recits" },
-  { date = "Dim 29 nov", nom = "Herboristerie", pratique = "p-nature" },
+  { jour = "22", mois = "nov", nom = "Récits en mouvement", pratique = "p-recits" },
+  { jour = "29", mois = "nov", nom = "Herboristerie", pratique = "p-nature" },
 ]
 
 [[periode]]
 titre = "En décembre"
 dates = [
-  { date = "Dim 6 déc", nom = "Éveil aromatique", pratique = "p-eveil" },
-  { date = "Dim 13 déc", nom = "Récits en mouvement", pratique = "p-recits" },
-  { date = "Dim 20 déc", nom = "Cacao sacré & Kundalini Kriya", pratique = "p-cacao" },
+  { jour = "6", mois = "déc", nom = "Éveil aromatique", pratique = "p-eveil" },
+  { jour = "13", mois = "déc", nom = "Récits en mouvement", pratique = "p-recits" },
+  { jour = "20", mois = "déc", nom = "Cacao sacré & Kundalini Kriya", pratique = "p-cacao" },
 ]
 
 [[pratique]]
@@ -25,6 +25,7 @@ meta = "avec Charlène — by Eyokis"
 image = "p-recits.webp"
 alt = "Récits en mouvement"
 id = "p-recits"
+prof = "Charlène"
 tel = "+41 79 891 98 40"
 email = "eyokis.c@gmail.com"
 texte = '''
@@ -45,6 +46,7 @@ meta = "avec Naomé · L'herboristerie au service des sens et de nos corps"
 image = "p-nature.webp"
 alt = "Nature et sens"
 id = "p-nature"
+prof = "Naomé"
 tel = "+41 79 945 60 95"
 email = "schalpbach.n@gmail.com"
 texte = '''
@@ -61,6 +63,7 @@ meta = "Huiles essentielles & hydrolats · avec Cindy (The Botanic Oil)"
 image = "p-eveil.webp"
 alt = "Éveil aromatique"
 id = "p-eveil"
+prof = "Cindy"
 tel = "+41 79 670 00 63"
 email = "the.botanic.oil@protonmail.com"
 texte = '''
@@ -84,6 +87,7 @@ meta = "avec Lola"
 image = "p-cacao.webp"
 alt = "Cacao sacré & Kundalini Kriya"
 id = "p-cacao"
+prof = "Lola"
 tel = "+41 79 255 02 66"
 email = "dachtler.lola@gmail.com"
 texte = '''

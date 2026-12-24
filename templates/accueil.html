@@ -1,45 +1,36 @@
 {% extends "base.html" %}
 {% block contenu %}
-<section class="large hero">
-  <div>
-    <h1>Un espace pour prendre soin de&nbsp;soi</h1>
-    <p class="chapo">Thérapies, ateliers, cours hebdomadaires à Vevey</p>
-    <p><a class="bouton-ligne" href="{{ url('/salles/') }}">Découvrir le lieu</a></p>
-  </div>
-  {{ o.photo("accueil.webp", "Une table ronde, des plantes et une lanterne de papier dans une pièce de l’Espace Aylou", lazy=false) }}
-</section>
-
-<section class="large">
-  <h2>Cours hebdomadaires</h2>
-  <div class="semaine">
-  {% for jour in data.cours.jour %}
-    <div class="semaine-jour">
-      <h3>{{ jour.nom }}</h3>
-      <ul>
-      {% for c in jour.cours %}
-        <li><strong>{{ c.heure }}</strong><span>{{ c.nom }}</span>{% if c.tel %}<em>{{ c.prof }}{% if c.ponctuel %} · ponctuel{% endif %}</em>{% endif %}</li>
-      {% endfor %}
-      </ul>
+<section class="hero">
+  <div class="large hero-grille">
+    <div class="hero-texte">
+      <h1>Un espace pour prendre soin de&nbsp;<em>soi</em></h1>
+      <p class="chapo">Thérapies, ateliers, cours hebdomadaires à Vevey</p>
+      <p class="actions">
+        <a class="bouton clair" href="{{ url('/cours/') }}">Réserver un cours</a>
+        <a class="bouton contour" href="{{ url('/salles/') }}">Découvrir le lieu</a>
+      </p>
     </div>
-  {% endfor %}
+    {{ o.photo("accueil.webp", "Une table ronde, des plantes et une lanterne de papier dans une pièce de l’Espace Aylou", classe="oeuf", lazy=false) }}
   </div>
-  <p class="centre"><a class="bouton" href="{{ url('/cours/') }}">Réserver un cours</a></p>
 </section>
 
-<section class="large">
-  <h2>Trois façons de prendre soin de vous</h2>
-  <div class="trio">
-    <a class="carte" href="{{ url('/home-2/') }}">
+<section class="large facons">
+  <h2>Trois façons de prendre soin de&nbsp;vous</h2>
+  <div class="arches">
+    <a class="arche" href="{{ url('/therapies/') }}">
+      <span class="arche-photo">{{ o.photo("t-lucie.webp", "") }}</span>
       <h3>Thérapies</h3>
       <p>Massages, technique TBT, suivi psychologique, etc. sur rendez-vous</p>
       <span class="suite">En savoir plus</span>
     </a>
-    <a class="carte" href="{{ url('/cours/') }}">
+    <a class="arche" href="{{ url('/cours/') }}">
+      <span class="arche-photo">{{ o.photo("c-megan.webp", "") }}</span>
       <h3>Cours réguliers</h3>
       <p>Pilates, yoga, respirations, méditation, etc. réservables en ligne</p>
       <span class="suite">Voir le planning</span>
     </a>
-    <a class="carte" href="{{ url('/atelier/') }}">
+    <a class="arche" href="{{ url('/ateliers/') }}">
+      <span class="arche-photo">{{ o.photo("salle-mouvement.webp", "", cadrage="70% center") }}</span>
       <h3>Ateliers</h3>
       <p>Breathwork, cercle de femmes & cercle d’hommes, huiles essentielles, danse…</p>
       <span class="suite">Prochains ateliers</span>
@@ -47,29 +38,59 @@
   </div>
 </section>
 
-<section class="cocon">
+<section class="brun">
   <div class="large">
-    {{ o.photo("cocon.webp", "Lucie et Charlotte assises parmi des bougies et des plantes à l’Espace Aylou") }}
-    <div>
-      <h2>Un lieu pensé comme un cocon</h2>
-      <p>Deux amies d’enfance réunies par leur passion de l’Ayurvéda et du Yoga ont imaginé un espace de partage et de bien-être, ouvert à toutes celles et ceux qui souhaitent prendre soin d’eux.</p>
-      <p>Situé à quelques pas de la gare de Vevey, Espace Aylou accueille les personnes de Vevey et de la Riviera vaudoise pour des séances individuelles, des cours et des ateliers autour du corps, du mouvement et du bien-être.</p>
-      <p><a class="bouton" href="{{ url('/a-propos/') }}">Notre vision</a></p>
+    <div class="tete">
+      <h2>Cours hebdomadaires</h2>
+      <a class="bouton clair" href="{{ url('/cours/') }}">Réserver un cours</a>
+    </div>
+    <div class="semaine">
+    {% for jour in data.cours.jour %}
+      <div class="semaine-jour" data-jour="{{ jour.nom|lower }}">
+        <h3>{{ jour.nom }}</h3>
+        <ul>
+        {% for c in jour.cours %}
+          <li><span class="heure">{{ c.heure }}</span><strong>{{ c.nom }}</strong>{% if c.tel %}<span class="prof">{{ c.prof }}{% if c.ponctuel %} · ponctuel{% endif %}</span>{% endif %}</li>
+        {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
     </div>
   </div>
 </section>
 
-<section class="etroit">
-  <h2>Contactez-nous</h2>
-  {{ o.form_contact(data.site.email) }}
+<section class="cocon">
+  {{ o.photo("cocon.webp", "Lucie et Charlotte assises parmi des bougies et des plantes à l’Espace Aylou") }}
+  <div class="cocon-texte">
+    <h2>Un lieu pensé comme un <em>cocon</em></h2>
+    <p>Deux amies d’enfance réunies par leur passion de l’Ayurvéda et du Yoga ont imaginé un espace de partage et de bien-être, ouvert à toutes celles et ceux qui souhaitent prendre soin d’eux.</p>
+    <p>Situé à quelques pas de la gare de Vevey, Espace Aylou accueille les personnes de Vevey et de la Riviera vaudoise pour des séances individuelles, des cours et des ateliers autour du corps, du mouvement et du bien-être.</p>
+    <a class="bouton" href="{{ url('/a-propos/') }}">Notre vision</a>
+  </div>
 </section>
 
-<section class="etroit newsletter">
-  <h2>Newsletter</h2>
-  {{ o.form_debut(data.site.email, "Nouvelle inscription à la newsletter Aylou") }}
-  <input type="hidden" name="_next" value="{{ absolute('/') }}">
-  {{ o.champ("Email", "Adresse mail", type="email", exemple="vous@email.ch", requis=true, auto="email") }}
-  <button class="bouton" type="submit">Je m’inscris à la newsletter</button>
-  </form>
+<section class="large lieux">
+  <div class="tete">
+    <h2>Trois espaces à louer</h2>
+    <a class="suite" href="{{ url('/salles/') }}">Voir les salles</a>
+  </div>
+  <div class="lieux-grille">
+  {% for s in data.salles.salle %}
+    <a href="{{ url('/salles/') }}#{{ s.id }}">
+      {{ o.photo(s.images[0], "") }}
+      <span class="lieu-nom">{{ s.nom }}</span><span class="lieu-taille">{{ s.surface }}</span>
+    </a>
+  {% endfor %}
+  </div>
+</section>
+
+<section class="sable">
+  <div class="large contact">
+    <div>
+      <h2>Contactez-nous</h2>
+      {{ o.coordonnees(data.site) }}
+    </div>
+    {{ o.form_contact(data.site.email) }}
+  </div>
 </section>
 {% endblock %}

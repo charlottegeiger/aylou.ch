@@ -1,72 +1,104 @@
 {% extends "base.html" %}
 {% block contenu %}
-<section class="titre">
-  <h1>Planning des cours</h1>
-  <p class="chapo">Inscription directe auprès de l’enseignant·e</p>
-  <p class="note">{{ data.cours.prix }}</p>
-</section>
-<section class="large planning">
-{% for jour in data.cours.jour %}
-  <div class="jour">
-    <h2>{{ jour.nom }}</h2>
-    {% for c in jour.cours %}
-    <article>
-      <p class="heure">{{ c.heure }}</p>
-      <h3>{{ c.nom }}</h3>
-      <p class="prof">{% if c.ponctuel %}Ponctuel · {% endif %}{{ c.prof }}</p>
-      {% if c.tel %}
-      {% set quand = "session ponctuelle" if c.ponctuel else (jour.nom|lower) ~ " " ~ (c.heure|replace(" – ", "-")) %}
-      {{ o.inscription(c, "Inscription — " ~ c.nom ~ " · Espace Aylou", "Bonjour, je m'inscris au cours de " ~ c.nom ~ " (" ~ quand ~ ") avec " ~ c.prof ~ ". Merci, [Prénom et Nom].") }}
+{{ o.entete("Planning des cours", "Inscription directe auprès de l’enseignant·e") }}
+<section class="large chevauche">
+  <div class="planning">
+  {% for jour in data.cours.jour %}
+    <div class="jour" data-jour="{{ jour.nom|lower }}">
+      <h2>{{ jour.nom }}</h2>
+      {% for c in jour.cours %}
+      {% if c.fiche %}
+      <button class="creneau" type="button" popovertarget="{{ c.fiche }}">
+        <span class="heure">{{ c.heure }}</span>
+        <strong>{{ c.nom }}</strong>
+        <span class="prof">{% if c.ponctuel %}Ponctuel · {% endif %}{{ c.prof }}</span>
+        <span class="suite">S’inscrire</span>
+      </button>
       {% else %}
-      <p class="inscription"><a class="bouton-rond" href="#pratiques-dimanche">Découvrir</a></p>
+      <a class="creneau" href="#pratiques-dimanche">
+        <span class="heure">{{ c.heure }}</span>
+        <strong>{{ c.nom }}</strong>
+        <span class="prof">{{ c.prof }}</span>
+        <span class="suite">Découvrir les pratiques</span>
+      </a>
       {% endif %}
-    </article>
-    {% endfor %}
+      {% endfor %}
+    </div>
+  {% endfor %}
   </div>
-{% endfor %}
+  <p class="note centre">{{ data.cours.prix }}</p>
 </section>
 
 <section class="large">
   <h2>En détails</h2>
-  <div class="cartes">
+  <div class="galerie">
   {% for d in data.cours.detail %}
-    <article class="carte fiche">
-      {{ o.photo(d.image, d.alt, classe="carree") }}
-      <h3>{{ d.nom }}</h3>
-      <p class="meta">{{ d.meta }}</p>
-      {% if d.texte %}
-      <details><summary>Plus</summary>{{ d.texte|markdown }}</details>
-      {% elif d.tel %}
-      <p class="meta">Session ponctuelle</p>
-      {{ o.inscription(d, "Inscription — " ~ d.nom ~ " · Espace Aylou", "Bonjour, je m'inscris au cours de " ~ d.nom ~ " (session ponctuelle) " ~ d.meta ~ ". Merci, [Prénom et Nom].") }}
-      {% endif %}
-    </article>
+    <button class="tuile" type="button" popovertarget="{{ d.id }}">
+      {{ o.photo(d.image, "") }}
+      <strong>{{ d.nom }}</strong>
+      <span>avec {{ d.prof }}{% for j in data.cours.jour %}{% for c in j.cours if c.fiche and c.fiche == d.id %} · {{ "session ponctuelle" if c.ponctuel else (j.nom|lower ~ " " ~ (c.heure|split(" – ")|list)[0]) }}{% endfor %}{% endfor %}</span>
+    </button>
   {% endfor %}
   </div>
 </section>
 
-<section class="large" id="pratiques-dimanche">
-  <h2>Les pratiques du dimanche soir</h2>
-  <p class="centre">{{ data.dimanches.intro }}</p>
-  <p class="centre note">Inscription directe auprès de l’enseignant·e · {{ data.cours.prix }}</p>
-  {% for p in data.dimanches.periode %}
-  <p class="surtitre centre">{{ p.titre }}</p>
-  <ul class="dates{% if p.en_avant %} en-avant{% endif %}">
-  {% for d in p.dates %}
-    <li><a href="#{{ d.pratique }}"><strong>{{ d.date }}</strong>{{ d.nom }}</a></li>
-  {% endfor %}
-  </ul>
-  {% endfor %}
-  <div class="cartes">
-  {% for p in data.dimanches.pratique %}
-    <article class="carte fiche" id="{{ p.id }}">
-      {{ o.photo(p.image, "Affiche : " ~ p.alt) }}
-      <h3>{{ p.nom }}</h3>
-      <p class="meta">{{ p.meta }}</p>
-      {{ o.inscription(p, "Inscription — " ~ p.nom ~ " · Espace Aylou", "Bonjour, je m'inscris à la pratique du dimanche soir « " ~ p.nom ~ " ». Merci, [Prénom et Nom].") }}
-      <details><summary>Plus</summary>{{ p.texte|markdown }}</details>
-    </article>
-  {% endfor %}
+<section class="brun" id="pratiques-dimanche">
+  <div class="large">
+    <h2>Les pratiques du dimanche soir</h2>
+    <p class="chapo">{{ data.dimanches.intro }}</p>
+    <div class="dates">
+    {% for p in data.dimanches.periode %}
+      <div>
+        <h3>{{ p.titre }}</h3>
+        <ul>
+        {% for d in p.dates %}
+          <li><button type="button" popovertarget="{{ d.pratique }}"><span class="grand">{{ d.jour }}</span><span class="mois">{{ d.mois }}</span><strong>{{ d.nom }}</strong></button></li>
+        {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+    </div>
+    <div class="affiches">
+    {% for p in data.dimanches.pratique %}
+      <button class="tuile" type="button" popovertarget="{{ p.id }}">
+        {{ o.photo(p.image, "") }}
+        <strong>{{ p.nom }}</strong>
+        <span>{{ p.meta }}</span>
+      </button>
+    {% endfor %}
+    </div>
+    <p class="note">Inscription directe auprès de l’enseignant·e · {{ data.cours.prix }}</p>
   </div>
 </section>
+
+{% for d in data.cours.detail %}
+{{ o.fiche_debut(d.id, d.image, d.alt) }}
+  <div class="fiche-texte">
+    <h2 id="{{ d.id }}-titre">{{ d.nom }}</h2>
+    <p class="qui">avec {{ d.prof }}</p>
+    {% for j in data.cours.jour %}{% for c in j.cours if c.fiche and c.fiche == d.id %}
+    {% set quand = "session ponctuelle" if c.ponctuel else (j.nom|lower ~ " " ~ (c.heure|replace(" – ", "-"))) %}
+    <div class="seance">
+      <p><strong>{% if c.ponctuel %}Session ponctuelle{% else %}{{ j.nom }} {{ c.heure }}{% endif %}</strong>{% if c.nom != d.nom %}{{ c.nom }}{% endif %}</p>
+      {{ o.inscription(c, "Inscription — " ~ c.nom ~ " · Espace Aylou", "Bonjour, je m'inscris au cours de " ~ c.nom ~ " (" ~ quand ~ ") avec " ~ c.prof ~ ". Merci, [Prénom et Nom].") }}
+    </div>
+    {% endfor %}{% endfor %}
+    <p class="note">{{ data.cours.prix }}</p>
+    {{ (d.texte or "")|markdown }}
+  </div>
+</div>
+{% endfor %}
+{% for p in data.dimanches.pratique %}
+{{ o.fiche_debut(p.id, p.image, "Affiche : " ~ p.alt, classe="affiche") }}
+  <div class="fiche-texte">
+    <h2 id="{{ p.id }}-titre">{{ p.nom }}</h2>
+    <p class="qui">{{ p.meta }}</p>
+    <div class="seance">
+      <p><strong>Dimanche 19:00 – 20:00</strong></p>
+      {{ o.inscription(p, "Inscription — " ~ p.nom ~ " · Espace Aylou", "Bonjour, je m'inscris à la pratique du dimanche soir « " ~ p.nom ~ " » avec " ~ p.prof ~ ". Merci, [Prénom et Nom].") }}
+    </div>
+    {{ p.texte|markdown }}
+  </div>
+</div>
+{% endfor %}
 {% endblock %}

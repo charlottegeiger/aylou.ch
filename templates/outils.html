@@ -1,9 +1,9 @@
-{% macro photo(nom, alt, classe="", lazy=true) %}
-<img src="{{ url('/img/' ~ nom) }}" alt="{{ alt }}"{% if classe %} class="{{ classe }}"{% endif %} {{ dimensions(nom) }}{% if lazy %} loading="lazy"{% endif %} decoding="async">
+{% macro photo(nom, alt, classe="", lazy=true, cadrage="") %}
+<img src="{{ url('/img/' ~ nom) }}" alt="{{ alt }}"{% if classe %} class="{{ classe }}"{% endif %}{% if cadrage %} style="object-position:{{ cadrage }}"{% endif %} {{ dimensions(nom) }}{% if lazy %} loading="lazy"{% endif %} decoding="async">
 {%- endmacro %}
 
 {# SMS sur téléphone, e-mail sur ordinateur, comme sur le site d'origine. #}
-{% macro inscription(c, sujet, message, classe="bouton-rond") %}
+{% macro inscription(c, sujet, message, classe="bouton petit") %}
 <p class="inscription">
   <a class="{{ classe }} par-sms" href="sms:{{ c.tel|tel }}?&amp;body={{ message|urlencode_all }}">S’inscrire</a>
   <a class="{{ classe }} par-mail" href="mailto:{{ c.email }}?subject={{ sujet|urlencode_all }}&amp;body={{ message|urlencode_all }}">S’inscrire</a>
@@ -36,10 +36,37 @@
 
 {% macro icone(nom) %}
 <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-{%- if nom == "lieu" %}<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>
-{%- elif nom == "instagram" %}<rect x="3.500" y="3.500" width="17" height="17" rx="4.500"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>
-{%- elif nom == "facebook" %}<path d="M14 21v-8h3l.5-3.500H14V7.500c0-1 .5-2 2-2h1.500v-3S16.500 2.300 15.300 2.300c-2.700 0-4.300 1.600-4.300 4.500v2.700H8V13h3v8"/>
-{%- elif nom == "mail" %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.500 6.500 8.500 7 8.500-7"/>
-{%- elif nom == "tel" %}<path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200z"/>
+{%- if nom == "lieu" %}<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>
+{%- elif nom == "instagram" %}<rect x="3.5" y="3.5" width="17" height="17" rx="4.5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/>
+{%- elif nom == "facebook" %}<path d="M14 21v-8h3l.5-3.5H14V7.5c0-1 .5-2 2-2h1.5v-3S16.5 2.3 15.3 2.3c-2.7 0-4.3 1.6-4.3 4.5v2.7H8V13h3v8"/>
+{%- elif nom == "mail" %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/>
+{%- elif nom == "fermer" %}<path d="m5 5 14 14M19 5 5 19"/>
+{%- elif nom == "tel" %}<path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>
 {%- endif %}</svg>
 {%- endmacro %}
+
+{# Bandeau de lin en haut des pages intérieures. #}
+{% macro entete(titre, chapo="", surtitre="") %}
+<section class="entete">
+  <div class="large">
+    {% if surtitre %}<p class="surtitre">{{ surtitre }}</p>{% endif %}
+    <h1>{{ titre }}</h1>
+    {% if chapo %}<p class="chapo">{{ chapo }}</p>{% endif %}
+  </div>
+</section>
+{% endmacro %}
+
+{# Fiche qui s’ouvre par-dessus la page. #}
+{% macro fiche_debut(id, image, alt, classe="") %}
+<div class="fiche {{ classe }}" id="{{ id }}" popover role="dialog" aria-labelledby="{{ id }}-titre">
+  <button class="fermer" type="button" popovertarget="{{ id }}" popovertargetaction="hide" aria-label="Fermer">{{ icone('fermer') }}</button>
+  <div class="fiche-photo">{{ photo(image, alt) }}</div>
+{% endmacro %}
+
+{% macro coordonnees(site) %}
+<div class="coordonnees">
+  <div><h3>Adresse</h3><p><a href="{{ site.carte }}">{{ site.adresse }}<br>{{ site.ville }}</a></p></div>
+  <div><h3>E-mail</h3><p><a href="mailto:{{ site.email }}">{{ site.email }}</a></p></div>
+  <div><h3>Téléphone</h3><p><a href="tel:{{ site.telephone|tel }}">{{ site.telephone }}</a></p></div>
+</div>
+{% endmacro %}

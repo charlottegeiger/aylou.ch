@@ -1,31 +1,27 @@
 {% extends "base.html" %}
 {% block contenu %}
-<section class="titre">
-  <h1>Ateliers</h1>
-  <p class="chapo">« Des moments à part pour explorer, ressentir et prendre soin de soi, ensemble. »</p>
-</section>
-<section class="moyen agenda">
-{% for m in data.ateliers.mois %}
-  <h2>{{ m.nom }}</h2>
-  <ul>
-  {% for d in m.dates %}
-    <li><a href="#{{ d.atelier }}"><strong>{{ d.jour }}</strong><span>{{ d.nom }}</span><em>{{ d.heure }}</em></a></li>
-  {% endfor %}
-  </ul>
-{% endfor %}
-</section>
-<section class="moyen">
+{{ o.entete("Ateliers", "« Des moments à part pour explorer, ressentir et prendre soin de soi, ensemble. »") }}
 {% for a in data.ateliers.atelier %}
-  <article class="carte atelier" id="{{ a.id }}">
-    {{ o.photo(a.image, "Affiche : " ~ a.nom) }}
-    <div>
-      <p class="surtitre">{{ a.quand }}</p>
-      <h2>{{ a.nom }}</h2>
-      <p class="surtitre">{{ a.qui }}</p>
-      <p>{{ a.texte }}</p>
-      <p><a class="bouton" href="{{ a.lien }}">Réserver</a></p>
-    </div>
-  </article>
+<section class="large atelier" id="{{ a.id }}">
+  <div class="atelier-photo">{{ o.photo(a.image, "Affiche : " ~ a.nom, lazy=false) }}</div>
+  <div>
+    <h2>{{ a.nom }}</h2>
+    <p class="qui">{{ a.qui }}</p>
+    <p>{{ a.texte }}</p>
+    <ul class="agenda">
+    {% for m in data.ateliers.mois %}{% for d in m.dates if d.atelier == a.id %}
+      <li><span class="grand">{{ d.jour }}</span><span>{{ m.nom }}</span><span class="heure">{{ d.heure }}</span></li>
+    {% endfor %}{% endfor %}
+    </ul>
+    <a class="bouton" href="{{ a.lien }}">Réserver</a>
+  </div>
+</section>
 {% endfor %}
+<section class="lin">
+  <div class="large">
+    <h2>Les pratiques du dimanche soir</h2>
+    <p class="chapo">{{ data.dimanches.intro }}</p>
+    <a class="bouton clair" href="{{ url('/cours/') }}#pratiques-dimanche">Découvrir les pratiques</a>
+  </div>
 </section>
 {% endblock %}

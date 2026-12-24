@@ -1,7 +1,11 @@
 # Les thérapeutes, dans l'ordre d'affichage.
+# `quand` est le texte affiché, `jours` sert au filtre par jour.
+
+semaine = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
 
 [[therapeute]]
 quand = "Lun mar mer"
+jours = ["lundi", "mardi", "mercredi"]
 soin = "Ostéopathie"
 nom = "Stephanie Marco"
 image = "t-stephanie.webp"
@@ -10,6 +14,7 @@ lien = "https://www.onedoc.ch/fr/osteopathe/vevey/pc3yr/stephanie-marco"
 
 [[therapeute]]
 quand = "Mardi a-p & jeudi"
+jours = ["mardi", "jeudi"]
 soin = "Massage Ayurvédique"
 nom = "Lucie Gabriel"
 image = "t-lucie.webp"
@@ -18,6 +23,7 @@ lien = "https://www.la-luz.ch/book-online"
 
 [[therapeute]]
 quand = "Mar matin & vendredi"
+jours = ["mardi", "vendredi"]
 soin = "Suivi psychologique"
 nom = "Eve Allemand"
 image = "t-eve.webp"
@@ -26,6 +32,7 @@ lien = "https://chemindeleveil.ch/"
 
 [[therapeute]]
 quand = "Samedi"
+jours = ["samedi"]
 soin = "Massage classique, Lomi Lomi & Thaï"
 nom = "Julia Joye"
 image = "t-julia.webp"
@@ -34,14 +41,17 @@ lien = "https://www.juliajoye.com/"
 
 [[therapeute]]
 quand = "Jeudi"
+jours = ["jeudi"]
 soin = "Technique TBT"
 nom = "Christiane Cosandier"
 image = "t-christiane.webp"
+cadrage = "12% center"
 texte = "Par des tapotements d’acupression, la TBT apaise les traumatismes isolés et aide à réguler les émotions, souvent en quelques séances."
 lien = "https://www.chris-harmonie-mentale.ch/"
 
 [[therapeute]]
 quand = "Mercredi"
+jours = ["mercredi"]
 soin = "Massage classique & ventouses"
 nom = "Margaux Delalex"
 image = "t-margaux.webp"
@@ -50,6 +60,7 @@ lien = "https://www.acorpsder.ch/"
 
 [[therapeute]]
 quand = "Lundi"
+jours = ["lundi"]
 soin = "Réflexologie"
 nom = "Andreia"
 image = "t-andreia.webp"

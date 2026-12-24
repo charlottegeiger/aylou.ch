@@ -33,6 +33,15 @@ struct Page {
 #[derive(Deserialize)]
 struct Pages {
     page: Vec<Page>,
+    #[serde(default)]
+    redirection: Vec<Redirect>,
+}
+
+/// GitHub Pages ne sait pas rediriger : on publie une page qui le fait.
+#[derive(Deserialize)]
+struct Redirect {
+    de: String,
+    vers: String,
 }
 
 fn main() -> Result<()> {
@@ -78,6 +87,7 @@ fn main() -> Result<()> {
             .get_template(&format!("{}.html", page.template))?
             .render(context! { page, pages => pages.page, data })
             .with_context(|| format!("page {}", page.path))?;
+        let html = french_spacing(&html);
         let file = if page.path.ends_with('/') {
             format!("{OUT}{}index.html", page.path)
         } else {
@@ -85,6 +95,19 @@ fn main() -> Result<()> {
         };
         write(&file, &html)?;
         println!("{file}");
+    }
+
+    for r in &pages.redirection {
+        write(
+            &format!("{OUT}{}index.html", r.de),
+            &format!(
+                "<!DOCTYPE html>\n<html lang=\"fr\"><meta charset=\"utf-8\"><title>Espace Aylou</title>\n\
+                 <link rel=\"canonical\" href=\"{site_url}{to}\">\n\
+                 <meta http-equiv=\"refresh\" content=\"0; url={base}{to}\">\n\
+                 <a href=\"{base}{to}\">Cette page a déménagé</a></html>\n",
+                to = r.vers
+            ),
+        )?;
     }
 
     write(
@@ -125,6 +148,31 @@ fn sitemap(site_url: &str, pages: &[Page]) -> String {
     )
 }
 
+/// Espaces insécables du français (« mot », mot ?), dans le texte seulement :
+/// ni dans les balises, ni dans les scripts.
+fn french_spacing(html: &str) -> String {
+    let mut out = String::with_capacity(html.len() + 1024);
+    let mut rest = html;
+    let mut script = false;
+    while !rest.is_empty() {
+        let (text, tail) = rest.split_at(rest.find('<').unwrap_or(rest.len()));
+        if script {
+            out.push_str(text);
+        } else {
+            let mut text = text.replace("« ", "«\u{a0}");
+            for mark in ["»", ":", ";", "?", "!", "♡", "–", "—"] {
+                text = text.replace(&format!(" {mark}"), &format!("\u{a0}{mark}"));
+            }
+            out.push_str(&text);
+        }
+        let (tag, tail) = tail.split_at(tail.find('>').map_or(tail.len(), |i| i + 1));
+        script = tag.starts_with("<script");
+        out.push_str(tag);
+        rest = tail;
+    }
+    out
+}
+
 /// Attributs `width` et `height` d'une image, pour que la page ne saute pas au chargement.
 fn dimensions(name: String) -> Result<Value, minijinja::Error> {
     let size = imagesize::size(format!("static/img/{name}")).map_err(|e| {
@@ -158,10 +206,15 @@ fn check_links(out: &Path, base: &str) -> Result<()> {
     let mut broken = Vec::new();
     for file in &files {
         let html = fs::read_to_string(file)?;
-        for attr in ["href=\"", "src=\""] {
+        for attr in ["href=\"", "src=\"", "popovertarget=\""] {
             for chunk in html.split(attr).skip(1) {
                 let link = chunk.split('"').next().unwrap_or_default();
-                let target = if let Some(id) = link.strip_prefix('#') {
+                let anchor = if attr.starts_with("popover") {
+                    Some(link)
+                } else {
+                    link.strip_prefix('#')
+                };
+                let target = if let Some(id) = anchor {
                     if id.is_empty() || html.contains(&format!("id=\"{id}\"")) {
                         continue;
                     }
@@ -228,4 +281,22 @@ fn write(path: &str, content: &str) -> Result<()> {
         fs::create_dir_all(dir)?;
     }
     fs::write(path, content).with_context(|| path.to_owned())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn insecables_dans_le_texte_seulement() {
+        assert_eq!(
+            french_spacing("<a title=\"a ?\">« Oui ? »</a><script>a ? b : c</script> fin !"),
+            "<a title=\"a ?\">«\u{a0}Oui\u{a0}?\u{a0}»</a><script>a ? b : c</script> fin\u{a0}!"
+        );
+    }
+
+    #[test]
+    fn encodage_des_liens() {
+        assert_eq!(percent_encode("é [a]".into()), "%C3%A9%20%5Ba%5D");
+    }
 }
