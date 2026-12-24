@@ -24,3 +24,9 @@ Chaque modification enregistrée sur la branche `main` met le site à jour en un
 
     cargo run
     python3 -m http.server -d dist
+
+## Mise en page
+
+- **Accueil** : une longue présentation animée au défilement, pour les personnes qui découvrent Aylou.
+- **Autres pages** : pratiques et directes, sans animation superflue.
+- **Texte** : trois styles seulement, définis en haut de `static/style.css` (`--grand-titre`, `--petit-titre`, `--texte`). Ne pas en ajouter d'autre.

@@ -1,10 +1,84 @@
 // Petits conforts : sans JavaScript, tout le contenu reste accessible.
 
-// La barre du haut devient claire dès qu'on descend.
+const borne = (x) => Math.min(1, Math.max(0, x));
+const anime = document.documentElement.classList.contains('anime');
+
+// Les phrases [data-eclaire] s'allument mot à mot pendant la lecture.
+const phrases = anime ? [...document.querySelectorAll('[data-eclaire]')] : [];
+phrases.forEach((phrase) => {
+  const mots = phrase.textContent.split(/ +/);
+  phrase.style.setProperty('--n', mots.length);
+  phrase.replaceChildren(...mots.flatMap((mot, i) => {
+    const span = document.createElement('span');
+    span.textContent = mot;
+    span.style.setProperty('--i', i);
+    return i ? [' ', span] : [span];
+  }));
+});
+
+// Les scènes de l'accueil avancent avec le défilement : --p va de 0 à 1.
+const scenes = anime ? [...document.querySelectorAll('.scene')] : [];
+const panneaux = anime ? [...document.querySelectorAll('.panneau')] : [];
 const barre = document.querySelector('.barre');
-const surDefilement = () => barre.classList.toggle('posee', scrollY > 30);
+let avant = scrollY;
+const dessiner = () => {
+  attente = 0;
+  scenes.forEach((scene) => {
+    const p = borne(-scene.getBoundingClientRect().top / (scene.offsetHeight - scene.firstElementChild.offsetHeight));
+    scene.style.setProperty('--p', p.toFixed(4));
+    scene.dataset.etape = Math.min(scene.dataset.etapes - 1, Math.floor(p * scene.dataset.etapes));
+  });
+  phrases.forEach((phrase) => {
+    const { top, height } = phrase.getBoundingClientRect();
+    phrase.style.setProperty('--p', borne((innerHeight * 0.8 - top) / (height + innerHeight * 0.3)).toFixed(4));
+  });
+  panneaux.forEach((panneau) => {
+    panneau.style.setProperty('--p', borne(1 - panneau.getBoundingClientRect().top / innerHeight).toFixed(4));
+  });
+  // Sur l'accueil, la barre du haut s'efface quand on descend et revient dès qu'on remonte.
+  barre.classList.toggle('posee', scrollY > 30);
+  if (Math.abs(scrollY - avant) > 6 || scrollY < 30) {
+    barre.classList.toggle('cachee', scenes.length > 0 && scrollY > avant && scrollY > 120);
+    avant = scrollY;
+  }
+};
+let attente = 0;
+const surDefilement = () => { attente ||= requestAnimationFrame(dessiner); };
 addEventListener('scroll', surDefilement, { passive: true });
-surDefilement();
+addEventListener('resize', surDefilement);
+dessiner();
+
+// Sur l'accueil, le reste apparaît en douceur en entrant dans l'écran.
+// Les autres pages sont là pour servir vite : rien n'y bouge.
+if (scenes.length) {
+  const guet = new IntersectionObserver((entrees) => entrees.forEach(({ isIntersecting, target }) => {
+    if (!isIntersecting) return;
+    target.classList.add('vu');
+    guet.unobserve(target);
+  }), { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.facons>h2,.panneau-texte>*,.tete>*,.semaine-jour,.final .large>*').forEach((element) => {
+    if (element.getBoundingClientRect().top < innerHeight * 0.9) return;
+    element.style.setProperty('--rang', [...element.parentElement.children].indexOf(element) % 4);
+    element.classList.add('monte');
+    guet.observe(element);
+  });
+}
+
+// Les flèches font défiler les jours de cours.
+document.querySelectorAll('[data-defile]').forEach((fleche) => {
+  const piste = fleche.closest('section').querySelector('.semaine');
+  const etat = () => {
+    const reste = fleche.dataset.defile > 0 ? piste.scrollWidth - piste.clientWidth - piste.scrollLeft : piste.scrollLeft;
+    fleche.disabled = reste < 8;
+  };
+  fleche.addEventListener('click', () => piste.scrollBy({
+    left: fleche.dataset.defile * (piste.children[1].offsetLeft - piste.children[0].offsetLeft),
+    behavior: anime ? 'smooth' : 'auto',
+  }));
+  piste.addEventListener('scroll', etat, { passive: true });
+  addEventListener('resize', etat);
+  etat();
+});
 
 // Le jour d'aujourd'hui est mis en avant dans les plannings.
 const aujourdhui = new Intl.DateTimeFormat('fr', { weekday: 'long', timeZone: 'Europe/Zurich' }).format(new Date());

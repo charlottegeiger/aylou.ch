@@ -25,7 +25,7 @@
 <link rel="preload" href="{{ url('/fonts/cormorant-garamond-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ url('/fonts/lora-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url('/style.css') }}">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js',...(matchMedia('(prefers-reduced-motion:reduce)').matches?[]:['anime']))</script>
 <script src="{{ url('/site.js') }}" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"HealthClub","name":"Espace Aylou","url":"{{ absolute('/') }}","email":"{{ site.email }}","telephone":"{{ site.telephone }}","image":"{{ absolute('/img/partage.jpg') }}","address":{"@type":"PostalAddress","streetAddress":"{{ site.adresse }}","postalCode":"1800","addressLocality":"Vevey","addressCountry":"CH"},"geo":{"@type":"GeoCoordinates","latitude":46.468205,"longitude":6.8425446},"openingHours":"Mo-Su 08:00-21:00"}

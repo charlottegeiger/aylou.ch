@@ -4,7 +4,7 @@
 semaine = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"]
 
 [[therapeute]]
-quand = "Lun mar mer"
+quand = "Lundi, mardi & mercredi"
 jours = ["lundi", "mardi", "mercredi"]
 soin = "Ostéopathie"
 nom = "Stephanie Marco"
@@ -13,7 +13,7 @@ texte = "Ostéopathe diplômée de l’ESO, reconnue CDS-GDK et affiliée FSO-SV
 lien = "https://www.onedoc.ch/fr/osteopathe/vevey/pc3yr/stephanie-marco"
 
 [[therapeute]]
-quand = "Mardi a-p & jeudi"
+quand = "Mardi après-midi & jeudi"
 jours = ["mardi", "jeudi"]
 soin = "Massage Ayurvédique"
 nom = "Lucie Gabriel"
@@ -22,7 +22,7 @@ texte = "Une médecine ancestrale et holistique. À l’huile chaude choisie sel
 lien = "https://www.la-luz.ch/book-online"
 
 [[therapeute]]
-quand = "Mar matin & vendredi"
+quand = "Mardi matin & vendredi"
 jours = ["mardi", "vendredi"]
 soin = "Suivi psychologique"
 nom = "Eve Allemand"

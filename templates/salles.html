@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 {% block contenu %}
 {{ o.entete("Location de salles pour thérapeutes, ateliers et cours", "Trois espaces thérapeutiques entièrement aménagés, dans une ambiance chaleureuse, pensés pour les praticien·ne·s.") }}
+<nav class="large raccourcis" aria-label="Aller à une salle">
+{% for s in data.salles.salle %}
+  <a href="#{{ s.id }}">{{ s.nom }}</a>
+{% endfor %}
+  <a href="#reserver">Réserver</a>
+</nav>
 <ul class="large atouts">
 {% for a in data.salles.atouts %}
   <li>{{ a|markdown }}</li>
