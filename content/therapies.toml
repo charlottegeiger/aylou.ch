@@ -1,0 +1,57 @@
+# Les thérapeutes, dans l'ordre d'affichage.
+
+[[therapeute]]
+quand = "Lun mar mer"
+soin = "Ostéopathie"
+nom = "Stephanie Marco"
+image = "t-stephanie.webp"
+texte = "Ostéopathe diplômée de l’ESO, reconnue CDS-GDK et affiliée FSO-SVO, RME et ASCA. Une prise en charge de qualité et sur mesure."
+lien = "https://www.onedoc.ch/fr/osteopathe/vevey/pc3yr/stephanie-marco"
+
+[[therapeute]]
+quand = "Mardi a-p & jeudi"
+soin = "Massage Ayurvédique"
+nom = "Lucie Gabriel"
+image = "t-lucie.webp"
+texte = "Une médecine ancestrale et holistique. À l’huile chaude choisie selon vos besoins, ce soin rééquilibre le corps et l’esprit. Agréé ASCA"
+lien = "https://www.la-luz.ch/book-online"
+
+[[therapeute]]
+quand = "Mar matin & vendredi"
+soin = "Suivi psychologique"
+nom = "Eve Allemand"
+image = "t-eve.webp"
+texte = "Une approche systémique et intégrative pour traverser une impasse ou une transition de vie, dans un espace bienveillant et sans jugement. En cabinet, en nature ou en ligne."
+lien = "https://chemindeleveil.ch/"
+
+[[therapeute]]
+quand = "Samedi"
+soin = "Massage classique, Lomi Lomi & Thaï"
+nom = "Julia Joye"
+image = "t-julia.webp"
+texte = "Un toucher personnalisé, nourri de techniques variées et d’une vraie présence. Passionnée par la santé des femmes. Agréée ASCA."
+lien = "https://www.juliajoye.com/"
+
+[[therapeute]]
+quand = "Jeudi"
+soin = "Technique TBT"
+nom = "Christiane Cosandier"
+image = "t-christiane.webp"
+texte = "Par des tapotements d’acupression, la TBT apaise les traumatismes isolés et aide à réguler les émotions, souvent en quelques séances."
+lien = "https://www.chris-harmonie-mentale.ch/"
+
+[[therapeute]]
+quand = "Mercredi"
+soin = "Massage classique & ventouses"
+nom = "Margaux Delalex"
+image = "t-margaux.webp"
+texte = "Un massage enveloppant pour libérer les blocages physiques et émotionnels, par un toucher fluide et personnalisé. Un moment de détente profonde, permettant de retrouver un juste équilibre. Agréée ASCA."
+lien = "https://www.acorpsder.ch/"
+
+[[therapeute]]
+quand = "Lundi"
+soin = "Réflexologie"
+nom = "Andreia"
+image = "t-andreia.webp"
+texte = "Massage thérapeutique personnalisé ciblant des zones spécifiques du pied, visant à stimuler les capacités naturelles du corps à s’autoréguler et à retrouver un meilleur équilibre. Cette approche offre également une détente profonde et apaise les tensions du corps et de l’esprit. Agréée ASCA."
+lien = "mailto:andreia.lazarim@protonmail.com"

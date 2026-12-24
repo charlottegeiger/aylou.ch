@@ -1,0 +1,57 @@
+# Les pages du site, dans l'ordre du menu.
+# `title` et `description` sont ce que Google affiche.
+
+[[page]]
+template = "accueil"
+path = "/"
+title = "Espace Aylou – Thérapies, Yoga & Bien-être à Vevey"
+description = "Espace Aylou est un espace de thérapies et de bien-être à Vevey. Massages, yoga, Pilates, ateliers, pratiques corporelles et accompagnements individuels à quelques pas de la gare."
+
+[[page]]
+template = "therapies"
+path = "/home-2/"
+menu = "Thérapies"
+title = "Thérapies & Massages à Vevey – Espace Aylou"
+description = "Découvrez les thérapeutes d'Espace Aylou à Vevey : massage ayurvédique, ostéopathie, massages, suivi psychologique et autres approches du corps et de l'esprit."
+
+[[page]]
+template = "ateliers"
+path = "/atelier/"
+menu = "Ateliers"
+title = "Ateliers bien-être à Vevey – Breathwork, Cercles & Pratiques"
+description = "Découvrez des ateliers pour le bien-être, la santé, le yoga, pilates, danse libre, breathwork à Vevey"
+
+[[page]]
+template = "cours"
+path = "/cours/"
+menu = "Cours"
+title = "Cours de yoga, Pilates & bien-être à Vevey – Espace Aylou"
+description = "Yoga, Pilates, respiration, danse-thérapie et pratiques corporelles à Vevey. Découvrez le planning hebdomadaire d'Espace Aylou et réservez votre cours."
+
+[[page]]
+template = "salles"
+path = "/salles/"
+menu = "Salles"
+title = "Location de salles pour thérapeutes à Vevey – Espace Aylou"
+description = "Trois salles chaleureuses à louer à Vevey pour thérapeutes, massages, yoga, ateliers et pratiques de groupe. À quelques pas de la gare de Vevey"
+
+[[page]]
+template = "a-propos"
+path = "/a-propos/"
+menu = "À propos"
+title = "À propos – Espace Aylou à Vevey"
+description = "Deux amies, un rêve partagé, et l'envie de créer un lieu vivant où chacun·e peut venir se déposer."
+
+[[page]]
+template = "contact"
+path = "/contact/"
+menu = "Contact"
+title = "Contact et rendez-vous | Espace Aylou à Vevey"
+description = "Contactez Espace Aylou à Vevey pour prendre rendez-vous, découvrir nos thérapies ou réserver une salle pour vos cours et ateliers de bien-être."
+
+[[page]]
+template = "404"
+path = "/404.html"
+title = "Page introuvable – Espace Aylou"
+description = "Cette page n'existe pas."
+hidden = true

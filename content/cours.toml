@@ -1,0 +1,209 @@
+# Horaires et présentations des cours.
+# Cette liste alimente la page « Cours » ET le planning de la page d'accueil.
+
+prix = "30 CHF le cours · Paiement anticipé et annulation au plus tard 24h à l'avance."
+
+[[jour]]
+nom = "Lundi"
+
+[[jour.cours]]
+heure = "18:00 – 19:00"
+nom = "Réflexologie"
+prof = "Virginie"
+tel = "+41 79 878 89 70"
+email = "v.edo@outlook.com"
+
+[[jour]]
+nom = "Mardi"
+
+[[jour.cours]]
+heure = "08:15 – 09:15"
+nom = "Respiration guidée"
+prof = "Charlène"
+tel = "+41 79 891 98 40"
+email = "eyokis.c@gmail.com"
+
+[[jour.cours]]
+heure = "18:00 – 19:00"
+nom = "Vinyasa Yoga"
+prof = "Amélie"
+tel = "+41 78 329 48 58"
+email = "amelie.buttin@gmail.com"
+
+[[jour.cours]]
+heure = "19:15 – 20:15"
+nom = "Mat Pilates"
+prof = "Romina"
+tel = "+41 78 698 84 71"
+email = "penedo.romina2@gmail.com"
+
+[[jour.cours]]
+heure = "20:30 – 21:30"
+nom = "Danse-thérapie"
+prof = "Naomé"
+tel = "+41 79 945 60 95"
+email = "schalpbach.n@gmail.com"
+
+[[jour]]
+nom = "Mercredi"
+
+[[jour.cours]]
+heure = "18:00 – 19:00"
+nom = "Hatha Vinyasa Yoga"
+prof = "Megan"
+tel = "+41 78 300 39 62"
+email = "megan@meganmarcelleyoga.com"
+
+[[jour.cours]]
+heure = "19:15 – 20:15"
+nom = "Yin Yoga"
+prof = "Megan"
+tel = "+41 78 300 39 62"
+email = "megan@meganmarcelleyoga.com"
+
+[[jour]]
+nom = "Vendredi"
+
+[[jour.cours]]
+heure = "09:30 – 10:30"
+nom = "Mat Pilates"
+prof = "Romina"
+tel = "+41 78 698 84 71"
+email = "penedo.romina2@gmail.com"
+
+[[jour.cours]]
+heure = "09:30 – 10:30"
+nom = "Yogilates"
+prof = "Claire"
+ponctuel = true
+tel = "+41 78 644 84 34"
+email = "claire.mizutani@gmail.com"
+
+[[jour]]
+nom = "Dimanche"
+
+[[jour.cours]]
+heure = "19:00 – 20:00"
+nom = "Tournus de pratiques"
+prof = "Chaque dimanche"
+
+[[detail]]
+nom = "Réflexologie"
+meta = "avec Virginie · lundi 18:00"
+image = "c-reflexologie.webp"
+alt = "Réflexologie avec Virginie"
+texte = '''
+À travers la réflexologie plantaire, Virginie transmet des outils simples et accessibles pour que chaque femme devienne actrice de son bien-être hormonal, à l'écoute de son corps et de ses besoins. L'atelier t'aide à mieux comprendre ton cycle et à prendre soin de toi en douceur et en conscience.
+
+Il peut t'intéresser si tu rencontres des problématiques de cycle :
+
+- absence de règles
+- endométriose
+- flux abondant
+- règles douloureuses
+- SPM chargé (émotions intenses, douleurs pelviennes, fringales, fatigue, troubles digestifs)
+
+…ou si tu souhaites te réaligner avec ton féminin après un accouchement, une opération pelvienne, une baisse de libido, une entrée en péri/ménopause ou un arrêt de contraception ; ou face à un dérèglement hormonal (acné hormonale, cycle irrégulier, SOPK).
+
+Idéalement, un suivi de 5 séances pour intégrer la pratique. Merci de signaler toute prise de médicaments ou pathologie.
+'''
+
+[[detail]]
+nom = "Respiration guidée"
+meta = "avec Charlène · mardi 08:15"
+image = "c-respiration.webp"
+alt = "Respiration guidée avec Charlène"
+texte = '''
+Une heure où la seule chose à faire est de respirer. L'accueil se fait en silence, puis le souffle, guidé — un thème différent chaque semaine. Ici, il n'y a rien à comprendre, rien à raconter : se laisser recevoir.
+
+Tu ressors apaisé·e, plus léger·ère, plus centré·e. Et la semaine peut reprendre son cours, avec un peu plus d'espace. Ce qu'on met entre parenthèses n'est jamais accessoire : c'est ce qu'on n'a pas su placer ailleurs.
+'''
+
+[[detail]]
+nom = "Mat Pilates"
+meta = "avec Romina · mardi 19:15 & vendredi 09:30"
+image = "c-pilates.webp"
+alt = "Mat Pilates avec Romina"
+texte = '''
+Les cours de pilates de Romina visent à développer l'apprentissage de la conscience corporelle, afin de ressentir et intégrer chaque mouvement pour mieux les contrôler. Le renforcement profond des muscles est recherché afin de soutenir correctement vos mouvements et votre posture. La méthode pilates mobilise l'entièreté du corps ce qui vous permettra de gagner en force, mobilité et souplesse ! Les exercices proposés sont adaptés à tous les niveaux et au rythme de chacun-e. Que vous soyez débutant-e ou un-e sportif-ve aguerri-e, plusieurs variantes seront réfléchies pour varier vos challenges ! Un travail sur la respiration est fondamentalement intégré dans chaque mouvement. À la fin du cours, vous vous sentirez à la fois plus léger-ère, tonique et aligné-e. Le pilates est également un apprentissage du mouvement qui se transfère dans la vie quotidienne !
+'''
+
+[[detail]]
+nom = "Danse-thérapie"
+meta = "avec Naomé · mardi 20:30"
+image = "c-danse.webp"
+alt = "Danse-thérapie avec Naomé"
+texte = '''
+Ce cours propose, au travers de différents outils, de se reconnecter avec la sagesse de son corps. Au fil des séances, c'est une rencontre intime et profonde avec sa chair qui se crée — une reconnexion avec la créativité, les clés et les réponses que nous portons déjà en nous et qui demandent parfois à être entendues autrement.
+
+Danse, mouvement, création, jeux, plantes médicinales, disciplines somatiques, arts et bien d'autres encore s'entremêlent, afin que chaque participant·e puisse incarner au mieux les différents aspects de sa vie.
+'''
+
+[[detail]]
+nom = "Vinyasa Yoga"
+meta = "avec Amélie · mardi 18:00"
+image = "c-vinyasa.webp"
+alt = "Vinyasa Yoga avec Amélie"
+texte = '''
+Le yoga vinyasa est la version moderne du yoga : une pratique dynamique guidée par le souffle, un enchaînement de postures qui mêlent force et souplesse, pratiquées en conscience. Le mouvement est initié par la respiration, avec des temps d'arrêt sur certaines postures pour ressentir chaque muscle de son corps.
+
+**Pour quoi ?**
+
+- ressentir son corps, la contraction et le relâchement des muscles
+- calmer les pensées avec la conscience du souffle
+- respirer et sentir son corps dans l'espace
+
+**Pour qui ?**
+
+- celles et ceux qui cherchent une pratique plus intense, tout en restant à l'écoute de leur corps
+- celles et ceux qui veulent gagner en souplesse et créer de l'espace dans le corps
+
+Nul besoin d'avoir déjà pratiqué le yoga : les débutant·es sont les bienvenu·es et chaque posture est adaptée. Aucune souplesse ni force requise — chacun·e à son rythme.
+'''
+
+[[detail]]
+nom = "Yoga avec Megan"
+meta = "Hatha Vinyasa Yoga · Yin Yoga · mercredi"
+image = "c-megan.webp"
+alt = "Yoga avec Megan"
+texte = '''
+Hatha Vinyasa Yoga · mercredi 18:00
+
+**Hatha Vinyasa au fil des saisons — trouver son rythme au milieu de la semaine.** Une pratique de Hatha Vinyasa nourrissante et inspirée des saisons, conçue pour vous aider à vous reconnecter à votre corps et à retrouver votre rythme naturel au fil des saisons. Chaque cours se construit progressivement autour d'un enchaînement conscient, créant un espace pour explorer et travailler une posture spécifique avec attention, force et curiosité.
+
+Chaque mois, la pratique met l'accent sur une zone différente du corps — les hanches, le dos ou les épaules — et relie ce thème au rythme et aux qualités de la saison. Un équilibre entre des postures de Hatha ancrantes, des mouvements fluides, la conscience du souffle et un alignement attentif.
+
+*Cours proposé en français et en anglais.*
+
+— In English —
+
+**Seasonal Hatha Vinyasa — Finding Your Midweek Flow.** A nourishing, seasonal Hatha Vinyasa practice designed to help you reconnect with your body and find your natural rhythm through the changing seasons. Each class gradually builds into a mindful flow, creating space to explore and work towards a particular posture with care, strength and curiosity.
+
+Each month, our practice will focus on a different area of the body, such as the hips, back or shoulders, and connect this theme with the rhythm and qualities of the season. Expect a balanced blend of grounding Hatha holds, fluid movement, breath awareness and thoughtful alignment. Suitable for those looking to move with intention and feel more at home in their body.
+
+Yin Yoga · mercredi 19:15
+
+**Pause et réinitialisation au milieu de la semaine.** Une parenthèse calme et profondément régénérante, pour se reposer, se recentrer et créer de l'espace dans le corps comme dans l'esprit. Grâce à des postures de Yin soutenues et maintenues plus longtemps, cette pratique aide à relâcher doucement les tensions et invite le système nerveux à ralentir.
+
+C'est aussi un excellent complément aux mouvements plus dynamiques (fitness, course à pied, pratiques de yoga plus intenses), en favorisant la récupération, la mobilité et une sensation de légèreté dans le corps.
+
+Vous découvrirez des outils pour mieux gérer le stress et l'anxiété, tout en cultivant davantage de calme et d'auto-compassion. Chaque cours se termine par une longue relaxation, permettant au corps de s'installer pleinement dans le repos. Ouvert à tous les niveaux, sans expérience préalable du Yin Yoga.
+
+*Cours principalement guidé en anglais.*
+
+— In English —
+
+**Yin Yoga — Midweek Rest & Reset.** A quiet, deeply restorative midweek pause to rest, reset and create space in both body and mind. Through supported, longer-held Yin postures, this practice gently releases areas of tension and invites the nervous system to slow down.
+
+It is also a wonderful complement to more active movement, including gym training, running and stronger yoga practices, supporting recovery, mobility and ease in the body.
+
+You will be offered tools to help manage stress and anxiety, while cultivating greater calm and self-compassion. Each class closes with an extended relaxation, allowing the body to fully settle and prepare for a nourishing night's rest. Open to all levels; no previous Yin experience is needed.
+'''
+
+[[detail]]
+nom = "Yogilates"
+meta = "avec Claire"
+image = "c-yogilates.webp"
+alt = "Yogilates avec Claire"
+tel = "+41 78 644 84 34"
+email = "claire.mizutani@gmail.com"

@@ -1,0 +1,37 @@
+# Les salles à louer.
+
+atouts = ["**À quelques pas** de la gare", "**Parking** gratuit", "Salle d’attente · WC · **Espace cuisine**"]
+
+[[salle]]
+surface = "28 m²"
+usage = "Petit groupe ou individuel"
+nom = "Salle du mouvement"
+images = ["salle-mouvement.webp"]
+texte = "Un cocon apaisant propice au recentrage et à la présence, idéal pour les ateliers et les pratiques douces, méditation, breathwork… Tout le matériel est fourni : tapis, coussins de méditation, couvertures, bolster, blocs, sangles, etc."
+disponibilites = []
+tarifs = [
+  ["1 heure", "30 CHF"],
+  ["2h30", "60 CHF"],
+  ["4h", "80 CHF"],
+  ["une journée", "150 CHF"],
+  ["un week-end", "280 CHF"],
+  ["Fixe : 1 jour / mois", "300 CHF"],
+]
+
+[[salle]]
+surface = "21 m²"
+usage = "Thérapie · Atelier · Formation"
+nom = "Salle de thérapie"
+images = ["salle-therapie-1.webp", "salle-therapie-2.webp"]
+texte = "Une grande salle modulable équipée d’une table de massage électrique, d’une table ronde extensible jusqu’à 10 places et d’un petit salon. Parfaite pour recevoir en individuel comme en groupe."
+disponibilites = ["Jeudi du 24.12.26 au 28.01.27", "Samedi"]
+tarifs = [["1 jour / mois", "300 CHF"]]
+
+[[salle]]
+surface = "11 m²"
+usage = "Soin individuel"
+nom = "Salle bien-être"
+images = ["salle-bien-etre.webp"]
+texte = "Un espace intime équipé d’une table de massage électrique, d’un petit bureau avec deux chaises, d’une étagère à linge et de rangement. Idéal pour des soins en individuel."
+disponibilites = ["Vendredi"]
+tarifs = [["1 jour / mois", "280 CHF"]]

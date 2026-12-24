@@ -1,0 +1,9 @@
+# Coordonnées, reprises sur toutes les pages.
+adresse = "Av. de Corsier 23"
+ville = "1800 Vevey"
+email = "info@aylou.ch"
+telephone = "+41 79 317 19 20"
+instagram = "https://www.instagram.com/espaceaylou/"
+facebook = "https://www.facebook.com/profile.php?id=61583795217477"
+carte = "https://www.google.com/maps/place/Espace+Aylou/@46.468205,6.8425446,581m/data=!3m2!1e3!4b1!4m6!3m5!1s0x478e83839b3680ff:0x4e446b7329b9c326!8m2!3d46.468205!4d6.8425446!16s%2Fg%2F11z666zlkd"
+annee = "2026"

@@ -1,0 +1,18 @@
+# Les ateliers ponctuels.
+
+[[mois]]
+nom = "Novembre"
+dates = [{ jour = "27", nom = "Respiration de l’utérus & Cacao", heure = "18h45 – 20h45", atelier = "respiration" }]
+
+[[mois]]
+nom = "Décembre"
+dates = [{ jour = "11", nom = "Respiration de l’utérus & Cacao", heure = "18h45 – 20h45", atelier = "respiration" }]
+
+[[atelier]]
+id = "respiration"
+quand = "27 nov & 11 déc · 18h45 – 20h45"
+nom = "Respiration de l’utérus & Cacao"
+qui = "Sasha Melina"
+image = "a-uterus.webp"
+texte = "Une respiration consciente et progressive vers un apaisement profond ou une libération émotionnelle. Sans prérequis."
+lien = "https://www.sasha-melina.com/pages/event"

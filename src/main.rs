@@ -1,0 +1,202 @@
+//! Générateur du site statique de l'Espace Aylou.
+//!
+//! `content/*.toml` (textes, horaires) + `templates/*.html` (mise en page)
+//! + `static/` (images, polices, CSS) => `dist/`, prêt à servir.
+//!
+//! Variables d'environnement :
+//! - `BASE_PATH` : préfixe des liens (`/aylou.ch` sur github.io, vide sur aylou.ch)
+//! - `SITE_URL`  : adresse publique, pour les balises de référencement
+
+use std::{collections::BTreeMap, env, fs, path::Path};
+
+use anyhow::{Context, Result, bail};
+use minijinja::{Environment, UndefinedBehavior, Value, context, path_loader};
+use serde::{Deserialize, Serialize};
+
+const OUT: &str = "dist";
+
+#[derive(Deserialize, Serialize)]
+struct Page {
+    /// Nom du modèle, sans extension.
+    template: String,
+    /// Chemin public, par exemple `/cours/`.
+    path: String,
+    title: String,
+    description: String,
+    /// Libellé dans le menu ; absent = pas dans le menu.
+    menu: Option<String>,
+    /// Exclut la page du plan du site (la page 404, par exemple).
+    #[serde(default)]
+    hidden: bool,
+}
+
+#[derive(Deserialize)]
+struct Pages {
+    page: Vec<Page>,
+}
+
+fn main() -> Result<()> {
+    let base = env::var("BASE_PATH").unwrap_or_default();
+    let base = base.trim_end_matches('/').to_owned();
+    let site_url = env::var("SITE_URL").unwrap_or_else(|_| "https://aylou.ch".into());
+    let site_url = site_url.trim_end_matches('/').to_owned();
+
+    let pages: Pages = toml::from_str(&read("content/pages.toml")?).context("content/pages.toml")?;
+    let data = load_content(Path::new("content"))?;
+
+    let mut env = Environment::new();
+    env.set_loader(path_loader("templates"));
+    // Une faute de frappe dans un modèle doit casser la construction, pas la page.
+    env.set_undefined_behavior(UndefinedBehavior::Strict);
+    env.set_trim_blocks(true);
+    env.set_lstrip_blocks(true);
+    env.add_filter("urlencode_all", percent_encode);
+    env.add_filter("tel", |s: String| s.replace(' ', ""));
+    env.add_filter("markdown", |s: String| {
+        let mut html = String::new();
+        pulldown_cmark::html::push_html(&mut html, pulldown_cmark::Parser::new(&s));
+        Value::from_safe_string(html)
+    });
+    let prefix = base.clone();
+    env.add_function("url", move |path: String| format!("{prefix}{path}"));
+
+    if Path::new(OUT).exists() {
+        fs::remove_dir_all(OUT)?;
+    }
+    copy_dir(Path::new("static"), Path::new(OUT))?;
+
+    for page in &pages.page {
+        let html = env
+            .get_template(&format!("{}.html", page.template))?
+            .render(context! { page, pages => pages.page, site_url, data })
+            .with_context(|| format!("page {}", page.path))?;
+        let file = if page.path.ends_with('/') {
+            format!("{OUT}{}index.html", page.path)
+        } else {
+            format!("{OUT}{}", page.path)
+        };
+        write(&file, &html)?;
+        println!("{file}");
+    }
+
+    write(&format!("{OUT}/sitemap.xml"), &sitemap(&site_url, &pages.page))?;
+    write(
+        &format!("{OUT}/robots.txt"),
+        &format!("User-agent: *\nAllow: /\n\nSitemap: {site_url}/sitemap.xml\n"),
+    )?;
+    check_links(Path::new(OUT), &base)
+}
+
+/// Charge chaque `content/<nom>.toml` sous la clé `<nom>`.
+fn load_content(dir: &Path) -> Result<BTreeMap<String, Value>> {
+    let mut data = BTreeMap::new();
+    for entry in fs::read_dir(dir)? {
+        let path = entry?.path();
+        if path.extension().is_some_and(|e| e == "toml") {
+            let name = path.file_stem().unwrap().to_string_lossy().into_owned();
+            let table: toml::Table = toml::from_str(&fs::read_to_string(&path)?)
+                .with_context(|| path.display().to_string())?;
+            data.insert(name, Value::from_serialize(table));
+        }
+    }
+    Ok(data)
+}
+
+fn sitemap(site_url: &str, pages: &[Page]) -> String {
+    let urls: String = pages
+        .iter()
+        .filter(|p| !p.hidden)
+        .map(|p| format!("  <url><loc>{site_url}{}</loc></url>\n", p.path))
+        .collect();
+    format!(
+        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n\
+         <urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n{urls}</urlset>\n"
+    )
+}
+
+/// Encode tout sauf les caractères non réservés (RFC 3986), pour les liens sms: et mailto:.
+fn percent_encode(s: String) -> String {
+    s.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                (b as char).to_string()
+            }
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// Refuse de publier si un lien ou une image interne pointe dans le vide.
+fn check_links(out: &Path, base: &str) -> Result<()> {
+    let mut files = Vec::new();
+    list_html(out, &mut files)?;
+    let mut broken = Vec::new();
+    for file in &files {
+        let html = fs::read_to_string(file)?;
+        for attr in ["href=\"", "src=\""] {
+            for chunk in html.split(attr).skip(1) {
+                let link = chunk.split('"').next().unwrap_or_default();
+                let target = if let Some(id) = link.strip_prefix('#') {
+                    if id.is_empty() || html.contains(&format!("id=\"{id}\"")) {
+                        continue;
+                    }
+                    None
+                } else if link.starts_with('/') {
+                    link.strip_prefix(base)
+                        .map(|p| p.split(['#', '?']).next().unwrap_or_default())
+                } else {
+                    continue; // lien externe, mailto:, tel:, sms:
+                };
+                let ok = target.is_some_and(|p| {
+                    let path = out.join(p.trim_start_matches('/'));
+                    if p.ends_with('/') { path.join("index.html").is_file() } else { path.is_file() }
+                });
+                if !ok {
+                    broken.push(format!("{} -> {link}", file.display()));
+                }
+            }
+        }
+    }
+    if !broken.is_empty() {
+        bail!("liens internes cassés :\n{}", broken.join("\n"));
+    }
+    println!("{} pages, aucun lien interne cassé", files.len());
+    Ok(())
+}
+
+fn list_html(dir: &Path, files: &mut Vec<std::path::PathBuf>) -> Result<()> {
+    for entry in fs::read_dir(dir)? {
+        let path = entry?.path();
+        if path.is_dir() {
+            list_html(&path, files)?;
+        } else if path.extension().is_some_and(|e| e == "html") {
+            files.push(path);
+        }
+    }
+    Ok(())
+}
+
+fn copy_dir(from: &Path, to: &Path) -> Result<()> {
+    fs::create_dir_all(to)?;
+    for entry in fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.path().is_dir() {
+            copy_dir(&entry.path(), &target)?;
+        } else {
+            fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
+}
+
+fn read(path: &str) -> Result<String> {
+    fs::read_to_string(path).with_context(|| path.to_owned())
+}
+
+fn write(path: &str, content: &str) -> Result<()> {
+    if let Some(dir) = Path::new(path).parent() {
+        fs::create_dir_all(dir)?;
+    }
+    fs::write(path, content).with_context(|| path.to_owned())
+}

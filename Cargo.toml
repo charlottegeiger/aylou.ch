@@ -1,0 +1,13 @@
+[package]
+name = "aylou-site"
+version = "0.1.0"
+edition = "2024"
+description = "Générateur du site statique de l'Espace Aylou"
+publish = false
+
+[dependencies]
+anyhow = "1"
+minijinja = { version = "2", features = ["loader"] }
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+serde = { version = "1", features = ["derive"] }
+toml = "0.9"

@@ -1,0 +1,93 @@
+# Les pratiques du dimanche soir, 19h – 20h.
+
+intro = "Chaque dimanche de 19h à 20h, une pratique différente. Aucun prérequis."
+
+# Dates : `pratique` reprend l'`id` d'une pratique plus bas.
+[[periode]]
+titre = "Prochainement"
+en_avant = true
+dates = [
+  { date = "Dim 22 nov", nom = "Récits en mouvement", pratique = "p-recits" },
+  { date = "Dim 29 nov", nom = "Herboristerie", pratique = "p-nature" },
+]
+
+[[periode]]
+titre = "En décembre"
+dates = [
+  { date = "Dim 6 déc", nom = "Éveil aromatique", pratique = "p-eveil" },
+  { date = "Dim 13 déc", nom = "Récits en mouvement", pratique = "p-recits" },
+  { date = "Dim 20 déc", nom = "Cacao sacré & Kundalini Kriya", pratique = "p-cacao" },
+]
+
+[[pratique]]
+nom = "Récits en mouvement"
+meta = "avec Charlène — by Eyokis"
+image = "p-recits.webp"
+alt = "Récits en mouvement"
+id = "p-recits"
+tel = "+41 79 891 98 40"
+email = "eyokis.c@gmail.com"
+texte = '''
+Se raconter autrement que par les mots.
+
+Un dimanche par mois, un cercle de femmes se réunit pour déposer ce qu'elles traversent. Tu peux choisir la voix ou le silence. Le corps comme réponse à ce qui est présent.
+
+Ici on ne danse pas, on se met en mouvement. (Enfin, si tu veux danser, tu peux !) Tu ne libères pas depuis ton histoire mais depuis celle du groupe.
+
+**Prochaines dates :** 22.11 · 13.12
+
+*Un dimanche par mois · pour les femmes.*
+'''
+
+[[pratique]]
+nom = "Nature et sens"
+meta = "avec Naomé · L'herboristerie au service des sens et de nos corps"
+image = "p-nature.webp"
+alt = "Nature et sens"
+id = "p-nature"
+tel = "+41 79 945 60 95"
+email = "schalpbach.n@gmail.com"
+texte = '''
+Au cœur du Vivant, les plantes nous chuchotent parfois de nouvelles façons d'habiter la terre, nos corps et nos sens. Cet atelier est une invitation à aller plus loin dans la relation que nous pouvons tisser avec le monde végétal, à sillonner des chemins sensibles et nouveaux, et parfois à questionner notre vision du monde.
+
+Au travers d'olfactions, de tisanes et de l'utilisation de certains hydrolats, huiles essentielles et huiles végétales, il ouvre une petite porte dans notre façon d'entrer en relation avec le monde végétal et notre corps.
+
+**Prochaine date :** dimanche 29 novembre
+'''
+
+[[pratique]]
+nom = "Éveil aromatique"
+meta = "Huiles essentielles & hydrolats · avec Cindy (The Botanic Oil)"
+image = "p-eveil.webp"
+alt = "Éveil aromatique"
+id = "p-eveil"
+tel = "+41 79 670 00 63"
+email = "the.botanic.oil@protonmail.com"
+texte = '''
+Une parenthèse mensuelle pour découvrir la sagesse des plantes.
+
+**À chaque rencontre**
+
+- **Sentir** — les essences et ce qu'elles éveillent
+- **Apprendre** — des connaissances et des astuces
+- **Expérimenter** — un rituel, une méditation…
+- **Emporter** — des recettes à reproduire chez soi
+
+**Prochaine rencontre**
+
+- **6 décembre** — Tes alliées de l'hiver : hydrolats. *Découvrir des gestes simples mais puissants.*
+'''
+
+[[pratique]]
+nom = "Cacao sacré & Kundalini Kriya"
+meta = "avec Lola"
+image = "p-cacao.webp"
+alt = "Cacao sacré & Kundalini Kriya"
+id = "p-cacao"
+tel = "+41 79 255 02 66"
+email = "dachtler.lola@gmail.com"
+texte = '''
+Un moment pour déposer le mental et revenir au cœur. Un instant de reconnexion à soi, au souffle, à la présence, à la douceur. Nous pratiquerons un kriya de Kundalini Yoga. Laisser le cœur s'ouvrir, simplement.
+
+**Prochaine date :** dimanche 20 décembre
+'''
