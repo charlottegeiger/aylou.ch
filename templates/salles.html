@@ -16,7 +16,7 @@
 <section class="large salle" id="{{ s.id }}">
   <div class="salle-photos{% if s.images|length > 1 %} duo{% endif %}">
   {% for i in s.images %}
-    {{ o.photo(i, s.nom) }}
+    {{ o.photo(i, s.nom, largeur="(max-width:56rem) 100vw, 42rem") }}
   {% endfor %}
   </div>
   <div class="salle-texte">

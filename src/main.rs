@@ -76,6 +76,10 @@ fn main() -> Result<()> {
         Value::from_safe_string(format!("{origin}{path}"))
     });
     env.add_function("dimensions", dimensions);
+    let prefix = base.clone();
+    env.add_function("srcset", move |name: String, sizes: String| {
+        srcset(&prefix, &name, &sizes)
+    });
 
     if Path::new(OUT).exists() {
         fs::remove_dir_all(OUT)?;
@@ -185,6 +189,19 @@ fn dimensions(name: String) -> Result<Value, minijinja::Error> {
         "width=\"{}\" height=\"{}\"",
         size.width, size.height
     )))
+}
+
+/// Attributs `srcset` et `sizes` quand une grande version existe dans `static/img/grand/` :
+/// le navigateur choisit alors la photo adaptée à l'écran.
+fn srcset(base: &str, name: &str, sizes: &str) -> Value {
+    let width = |path: &str| imagesize::size(format!("static/img/{path}")).map(|s| s.width);
+    let large = format!("grand/{name}");
+    match (width(name), width(&large)) {
+        (Ok(small_w), Ok(large_w)) => Value::from_safe_string(format!(
+            " srcset=\"{base}/img/{name} {small_w}w, {base}/img/{large} {large_w}w\" sizes=\"{sizes}\""
+        )),
+        _ => Value::from(""),
+    }
 }
 
 /// Encode tout sauf les caractères non réservés (RFC 3986), pour les liens sms: et mailto:.

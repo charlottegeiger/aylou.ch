@@ -18,8 +18,10 @@ phrases.forEach((phrase) => {
 
 // Les scènes de l'accueil avancent avec le défilement : --p va de 0 à 1.
 const scenes = anime ? [...document.querySelectorAll('.scene')] : [];
-const panneaux = anime ? [...document.querySelectorAll('.panneau')] : [];
+const entrees = anime ? [...document.querySelectorAll('[data-entre]')] : [];
 const barre = document.querySelector('.barre');
+// Position mesurée sans tenir compte de l'agrandissement en cours.
+const haut = (element) => { const r = element.getBoundingClientRect(); return (r.top + r.bottom - element.offsetHeight) / 2; };
 let avant = scrollY;
 const dessiner = () => {
   attente = 0;
@@ -32,8 +34,9 @@ const dessiner = () => {
     const { top, height } = phrase.getBoundingClientRect();
     phrase.style.setProperty('--p', borne((innerHeight * 0.8 - top) / (height + innerHeight * 0.3)).toFixed(4));
   });
-  panneaux.forEach((panneau) => {
-    panneau.style.setProperty('--p', borne(1 - panneau.getBoundingClientRect().top / innerHeight).toFixed(4));
+  // --e : arrivée d'un élément dans l'écran, de 0 (tout en bas) à 1 (en haut).
+  entrees.forEach((element) => {
+    element.style.setProperty('--e', borne(1 - haut(element) / innerHeight).toFixed(4));
   });
   // Sur l'accueil, la barre du haut s'efface quand on descend et revient dès qu'on remonte.
   barre.classList.toggle('posee', scrollY > 30);
@@ -56,7 +59,7 @@ if (scenes.length) {
     target.classList.add('vu');
     guet.unobserve(target);
   }), { rootMargin: '0px 0px -12% 0px' });
-  document.querySelectorAll('.facons>h2,.panneau-texte>*,.tete>*,.semaine-jour,.final .large>*').forEach((element) => {
+  document.querySelectorAll('.cocon>h2,.cocon>p,.phrase>a,.facons>h2,.panneau-texte,.tete>*,.semaine-jour,.final .large>*').forEach((element) => {
     if (element.getBoundingClientRect().top < innerHeight * 0.9) return;
     element.style.setProperty('--rang', [...element.parentElement.children].indexOf(element) % 4);
     element.classList.add('monte');

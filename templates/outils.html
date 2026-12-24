@@ -1,5 +1,5 @@
-{% macro photo(nom, alt, classe="", lazy=true, cadrage="") %}
-<img src="{{ url('/img/' ~ nom) }}" alt="{{ alt }}"{% if classe %} class="{{ classe }}"{% endif %}{% if cadrage %} style="object-position:{{ cadrage }}"{% endif %} {{ dimensions(nom) }}{% if lazy %} loading="lazy"{% endif %} decoding="async">
+{% macro photo(nom, alt, classe="", lazy=true, cadrage="", largeur="100vw") %}
+<img src="{{ url('/img/' ~ nom) }}" alt="{{ alt }}"{% if classe %} class="{{ classe }}"{% endif %}{% if cadrage %} style="object-position:{{ cadrage }}"{% endif %} {{ dimensions(nom) }}{{ srcset(nom, largeur) }}{% if lazy %} loading="lazy"{% endif %} decoding="async">
 {%- endmacro %}
 
 {# SMS sur téléphone, e-mail sur ordinateur, comme sur le site d'origine. #}
@@ -60,7 +60,7 @@
 {% macro fiche_debut(id, image, alt, classe="") %}
 <div class="fiche {{ classe }}" id="{{ id }}" popover role="dialog" aria-labelledby="{{ id }}-titre">
   <button class="fermer" type="button" popovertarget="{{ id }}" popovertargetaction="hide" aria-label="Fermer">{{ icone('fermer') }}</button>
-  <div class="fiche-photo">{{ photo(image, alt) }}</div>
+  <div class="fiche-photo">{{ photo(image, alt, largeur="(max-width:44rem) 100vw, 31rem") }}</div>
 {% endmacro %}
 
 {% macro coordonnees(site) %}

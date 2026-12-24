@@ -3,7 +3,7 @@
 {{ o.entete("Ateliers", "« Des moments à part pour explorer, ressentir et prendre soin de soi, ensemble. »") }}
 {% for a in data.ateliers.atelier %}
 <section class="large atelier" id="{{ a.id }}">
-  <div class="atelier-photo">{{ o.photo(a.image, "Affiche : " ~ a.nom, lazy=false) }}</div>
+  <div class="atelier-photo">{{ o.photo(a.image, "Affiche : " ~ a.nom, lazy=false, largeur="(max-width:56rem) 26rem, 32rem") }}</div>
   <div>
     <h2>{{ a.nom }}</h2>
     <p class="qui">{{ a.qui }}</p>

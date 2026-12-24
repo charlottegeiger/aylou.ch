@@ -34,7 +34,7 @@
   <div class="galerie">
   {% for d in data.cours.detail %}
     <button class="tuile" type="button" popovertarget="{{ d.id }}">
-      {{ o.photo(d.image, "") }}
+      {{ o.photo(d.image, "", largeur="(max-width:68rem) 48vw, 18rem") }}
       <strong>{{ d.nom }}</strong>
       <span>avec {{ d.prof }}{% for j in data.cours.jour %}{% for c in j.cours if c.fiche and c.fiche == d.id %} · {{ "session ponctuelle" if c.ponctuel else (j.nom|lower ~ " " ~ (c.heure|split(" – ")|list)[0]) }}{% endfor %}{% endfor %}</span>
     </button>
@@ -68,7 +68,7 @@
     <div class="affiches">
     {% for p in data.dimanches.pratique %}
       <button class="tuile" type="button" popovertarget="{{ p.id }}">
-        {{ o.photo(p.image, "") }}
+        {{ o.photo(p.image, "", largeur="(max-width:68rem) 48vw, 18rem") }}
         <strong>{{ p.nom }}</strong>
         <span>{{ p.meta }}</span>
       </button>
