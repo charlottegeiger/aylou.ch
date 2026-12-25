@@ -1,63 +1,40 @@
-# aylou.ch
+# Espace Aylou
 
-Le site de l'Espace Aylou, en pages statiques, généré par un petit programme Rust et publié par GitHub Pages.
+![Un drap de lin dans un rayon de soleil](static/img/lin-large.webp)
 
-## Modifier le site
+Le site d'un lieu de thérapies, de cours et d'ateliers à Vevey.
 
-Les informations qui changent sont dans `content/` :
+Derrière les pages, un drap de lin flotte dans la lumière. Ce n'est pas une vidéo : le tissu, l'air et la poussière sont simulés en direct, et le drap ne refait jamais deux fois le même mouvement. Touchez le gong, une flûte se met à jouer. Et pour qui cherche juste un horaire, tout est à deux clics.
 
-| Fichier | Contenu |
-|---|---|
-| `cours.toml` | Horaires et présentations des cours (page Cours **et** planning de l'accueil) |
-| `dimanches.toml` | Pratiques du dimanche soir et leurs dates |
-| `ateliers.toml` | Ateliers ponctuels |
-| `therapies.toml` | Thérapeutes |
-| `salles.toml` | Salles, tarifs, disponibilités |
-| `site.toml` | Adresse, téléphone, réseaux |
-| `pages.toml` | Titres et descriptions pour Google |
+## Changer un texte, un horaire, une date
 
-Les dates s'écrivent `année-mois-jour` (`2026-12-20`). Une fois passées, elles disparaissent du site d'elles-mêmes ; quand il n'en reste aucune, le site affiche « Prochaines dates bientôt annoncées ».
+Tout est dans [`content/`](content), un fichier par sujet : cours, ateliers, dimanches, thérapies, salles, adresse. Une modification enregistrée sur `main` est en ligne en une à deux minutes. Une erreur ne casse rien : le site reste comme il était.
 
-Les textes de l'accueil et de la page « À propos » sont dans `templates/`, les images dans `static/img/`.
+Les dates s'écrivent `2026-12-20`, et disparaissent toutes seules une fois passées.
 
-Chaque modification enregistrée sur la branche `main` met le site à jour en une à deux minutes. Une erreur (fichier mal formé, lien cassé, image manquante) bloque la publication, et le site en ligne reste tel quel.
+Les textes de l'accueil et de la page À propos sont dans [`templates/`](templates), les photos dans [`static/img/`](static/img) : environ 1000 px de large, plus une version de 2200 px du même nom dans `grand/` pour celles qu'on affiche en grand.
 
-## Voir le site sur son ordinateur
+## Voir le site chez soi
+
+Avec [Rust](https://rustup.rs) et Python :
 
     cargo run
     python3 -m http.server -d dist
 
-## Code propre
+Puis ouvrir <http://localhost:8000>.
 
-À faire une fois, pour qui modifie le code (`uv tool install pre-commit` pour l'obtenir) :
+## Dans les coulisses
 
-    pre-commit install
+Le lin, la musique et les plans sont faits maison, chacun par un petit programme (lancé avec [uv](https://docs.astral.sh/uv/) pour ceux en Python).
 
-Chaque commit met alors en forme et vérifie les fichiers modifiés : Rust (rustfmt, clippy), JavaScript et CSS (Biome), Python (Ruff). Si un outil corrige quelque chose, le commit s'arrête : ajouter la correction et recommencer.
+| | | Pour le refaire |
+|---|---|---|
+| **Le lin** | [`linen/`](linen) le simule en Rust, [`static/lin/`](static/lin) le dessine | `cargo run` |
+| **La lumière** | Des curseurs, dans `linen/tune.html` ; les réglages vont dans `static/lin/settings.js` | `uv run linen/still.py` refait l'image fixe |
+| **La toile** | Tissée fil par fil | `uv run linen/weave.py` |
+| **La flûte** | Composée note par note dans [`music/`](music) | `uv run music/flute.py static/son/flute.m4a` |
+| **Les plans** | Dessinés dans [`maps/`](maps) d'après OpenStreetMap, dont la mention est obligatoire | `uv run maps/draw.py` |
 
-## Mise en page
+Les curseurs s'ouvrent avec `python3 -m http.server` à la racine, sur <http://localhost:8000/linen/tune.html>.
 
-- **Accueil** : un lin animé, seul à l'arrivée, puis une présentation qui défile par-dessus, pour les personnes qui découvrent Aylou.
-- **Autres pages** : pratiques et directes. Le même lin apparaît tout en haut et tout en bas ; entre les deux, rien ne bouge.
-- **Texte** : trois styles seulement, définis en haut de `static/style.css` (`--grand-titre`, `--petit-titre`, `--texte`). Ne pas en ajouter d'autre.
-- **Photos** : environ 1000 px de large dans `static/img/`. Pour une photo affichée en grand, ajouter une version de 2200 px sous le même nom dans `static/img/grand/` : le site choisit tout seul.
-
-## Le lin animé
-
-Derrière les pages, un drap de lin est simulé dans l'air et la lumière. `linen/` contient la simulation, en Rust, que `cargo run` compile pour les navigateurs (WebAssembly) ; `static/lin/` la dessine, `static/toile.js` la pose dans la page et baisse le soleil quand un texte passe devant. Elle s'adapte à la machine, et se repose quand rien ne la montre. Une image fixe la remplace pour les personnes qui préfèrent moins de mouvement, et sur les navigateurs qui ne savent pas l'afficher. Les premières peuvent l'animer quand même, avec le bouton de la brise que l'accueil leur montre à côté du gong.
-
-Pour régler la lumière et la caméra, lancer `cargo run`, puis `python3 -m http.server` à la racine, et ouvrir `http://localhost:8000/linen/tune.html`. Les réglages retenus se copient dans `static/lin/settings.js`, puis `uv run linen/still.py` refait l'image fixe. `linen/weave.py` tisse l'image de la toile.
-
-## Les plans
-
-Les deux plans de la page Contact sont dessinés par un programme, à partir des vraies rues d'OpenStreetMap. Pour les changer, modifier `maps/draw.py`, où le chemin depuis la gare est écrit point par point, puis :
-
-    uv run maps/draw.py
-
-Les noms des lieux sont posés à la main dans `templates/contact.html`. La mention « © OpenStreetMap » est obligatoire.
-
-## La musique
-
-Sur l'accueil, un petit gong lance la musique (`static/gong.js`) : personne ne l'entend sans l'avoir demandé. Elle est composée et jouée par un programme, et n'appartient donc qu'à Aylou. Pour la changer, modifier `music/flute.py`, où les notes sont écrites en toutes lettres, puis :
-
-    uv run music/flute.py static/son/flute.m4a
+Avant de toucher au code, lancer une fois `pre-commit install` : chaque commit sera mis en forme et vérifié. Les idées qui guident le design sont dans [`AGENTS.md`](AGENTS.md).
