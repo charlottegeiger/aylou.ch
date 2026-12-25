@@ -1,5 +1,5 @@
 // One pass straight to the screen, in display colours: everything a pixel needs is known at the corners of the mesh,
-// or was drawn beforehand in a small image, the backdrop.
+// or was drawn beforehand in two small images, the haze and the backdrop.
 import { BEAM_RADIUS, BOUNCE_LEVEL, BOUNCE_SLOPE, DUST_SPILL, EYE_DISTANCE, HAZE_COLOR, SUN, SUN_COLOR, WALL_DISTANCE, frameOf, vec } from '../scenery.js';
 
 export const SUBDIVISION = 4;            // displayed facets per simulated cell
@@ -24,6 +24,8 @@ vec2 crossing(vec3 d, float far){
   return clamp(vec2(-B - D, -B + D) / A, 0., far);
 }
 float vignette(vec2 e){ float x = 1. + .055 * uFilm * dot(e, e * vec2(uFov.x * uFov.x / (uFov.y * uFov.y), 1)); return 1.25 / (x * x); }
+/** Haze between the lens and the cloth: what the beam scatters up to four depths, and in between by interpolation. */
+const vec4 DEPTHS = vec4(5.7, 6.2, 6.8, 7.3), GAPS = vec4(.5, .5, .6, .5); const float THICKEST = 4.; // m
 /** Film: a soft shoulder, then the curve of the screen. */
 vec3 develop(vec3 c){ return pow(c * (1. + c / 14.) / (1. + c), vec3(1. / 2.2)); }`;
 
@@ -51,15 +53,29 @@ export const SHADOW = [HEAD + SURFACE + `
 void main(){ vec3 P, U, V, bend; vec2 g; surface(P, U, V, bend, g); gl_Position = vec4(along(P) / ${SHADOW_EXTENT}, 1); }`, `#version 300 es
 precision mediump float; void main(){}`];
 
-/** Off-screen: the wall and the haze of the beam, with the shadow the cloth casts through it. */
-export const BACKDROP = [`#version 300 es
-out vec2 e; void main(){ e = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(e, 0, 1); }`, HEAD + `
+const FULLSCREEN = `#version 300 es
+out vec2 e; void main(){ e = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(e, 1, 1); }`;
+
+/** Off-screen: length of lit haze on each ray, up to each depth. In a square of 4 × 4 pixels, all take different samples. */
+export const HAZE = [FULLSCREEN, HEAD + `
 in vec2 e; out vec4 color;
 void main(){
-  vec3 d = vec3(e * uFov, -1); vec2 p = d.xy * ${WALL_DISTANCE.toFixed(1)} - vec2(1.0, -2.6), t = crossing(d, 12.); float lit = 0.;
-  for (int i = 0; i < STEPS; i++) { vec3 q = along(EYE + d * mix(t.x, t.y, (float(i) + .5) / float(STEPS))); lit += beam(q.xy) * texture(uShadow, mapped(q)); }
+  ivec2 i = ivec2(gl_FragCoord.xy) & 3, x = i ^ (i.yy * ivec2(1, 0)); // Bayer's order: bits of x ^ y and of y, interleaved and reversed
+  float shift = (float((x.x & 1) * 8 + (i.y & 1) * 4 + (x.x >> 1) * 2 + (i.y >> 1)) + .5) / 16.;
+  vec3 d = vec3(e * uFov, -1); vec2 t = crossing(d, 12.); float part = (t.y - t.x) / float(STEPS); vec4 lit = vec4(0);
+  for (int k = 0; k < STEPS; k++) { float at = t.x + (float(k) + shift) * part; vec3 q = along(EYE + d * at); lit += beam(q.xy) * texture(uShadow, mapped(q)) * vec4(lessThan(vec3(at), DEPTHS.xyz), 1); }
+  color = lit * part * length(d) / THICKEST;
+}`];
+
+/** Off-screen: the same haze, each pixel averaged with its neighbours so that every sample counts as much; and the developed image of the wall behind it. */
+export const BACKDROP = [FULLSCREEN, HEAD + `
+uniform sampler2D uRawHaze; in vec2 e; layout(location = 0) out vec4 haze; layout(location = 1) out vec4 color;
+void main(){
+  vec2 uv = e * .5 + .5, s = (4. / 3.) / vec2(textureSize(uRawHaze, 0)); haze = vec4(0); // weights ½ 1 1 1 ½ along each axis
+  for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) haze += texture(uRawHaze, uv + s * vec2(i, j)) * (i == 0 ? .25 : .375) * (j == 0 ? .25 : .375);
   // The clay brightens downwards, where the beam hits the sand out of frame.
-  vec3 c = mix(vec3(.042, .013, .007), vec3(.34, .115, .043), exp(-dot(p, p) / 9.)) * uAmbient * .93 + HAZE * lit / float(STEPS) * (t.y - t.x) * length(d) * uHaze * uBeam;
+  vec2 p = e * uFov * ${WALL_DISTANCE.toFixed(1)} - vec2(1.0, -2.6);
+  vec3 c = mix(vec3(.042, .013, .007), vec3(.34, .115, .043), exp(-dot(p, p) / 9.)) * uAmbient * .93 + HAZE * haze.a * THICKEST * uHaze * uBeam;
   color = vec4(develop(c * vignette(e)), 1);
 }`];
 
@@ -68,9 +84,8 @@ uniform sampler2D uGrain; uniform vec2 uGrainShift;
 /** Grain shows most in the mid tones. */
 vec3 grained(vec3 c){ float l = dot(c, vec3(.3, .6, .1)); return c + (texelFetch(uGrain, ivec2(gl_FragCoord.xy + uGrainShift) & 255, 0).rgb - .5) * uFilm * .17 * sqrt(max(l * (1.05 - l), .004)); }`;
 
-export const WALL = [`#version 300 es
-out vec2 uv; void main(){ vec2 e = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; uv = e * .5 + .5; gl_Position = vec4(e, 1, 1); }`, HEAD + GRAIN + `
-uniform sampler2D uBackdrop; in vec2 uv; out vec4 color; void main(){ color = vec4(grained(texture(uBackdrop, uv).rgb), 1); }`];
+export const WALL = [FULLSCREEN, HEAD + GRAIN + `
+uniform sampler2D uBackdrop; in vec2 e; out vec4 color; void main(){ color = vec4(grained(texture(uBackdrop, e * .5 + .5).rgb), 1); }`];
 
 const DEFOCUS = `
 uniform float uPupil, uFocus;
@@ -79,33 +94,41 @@ float defocus(float d){ return uPupil * (d - uFocus) / uFocus; }`;
 
 export const LINEN = [HEAD + SURFACE + DEFOCUS + `
 uniform mat4 uView; uniform vec2 uSize; uniform float uSpacing, uHeight;
-out vec3 vN, vV, vS; out vec2 vUV; out vec4 vLight; out float vBlur; // vLight: sunbeam, haze in front, exposure, hollow
+centroid out vec3 vN; out vec3 vV, vQ; out vec2 vUV, vE; out vec4 vLight; // vN: never beyond the edge of a facet; vQ: place in the beam; vE: in the image; vLight: sunbeam, depth, exposure, hollow
+out float vBlur;
 void main(){
-  vec3 P, U, V, bend; vec2 g; surface(P, U, V, bend, g); gl_Position = uView * vec4(P, 1); vec3 N = normalize(cross(V, U)), d = P - EYE; float far = length(d);
-  vN = N; vV = -d / far; vUV = g * uSpacing; vS = mapped(along(P + N * (dot(N, SUN) < 0. ? -.014 : .014)));
-  vec2 t = crossing(d / far, far); float haze = 0.; for (int i = 0; i < 6; i++) { vec3 q = along(EYE + d / far * mix(t.x, t.y, (float(i) + .5) / 6.)); haze += beam(q.xy) * textureLod(uShadow, mapped(q), 0.); }
-  vLight = vec4(beam(along(P).xy) * uBeam, haze / 6. * (t.y - t.x) * uHaze * uBeam, vignette(gl_Position.xy / gl_Position.w), dot(bend, N) / uSpacing);
-  vBlur = abs(defocus(-d.z)) / (-d.z * uFov.y) * uHeight * .5; // in pixels
+  vec3 P, U, V, bend; vec2 g; surface(P, U, V, bend, g); gl_Position = uView * vec4(P, 1); float d = EYE.z - P.z;
+  vN = normalize(cross(V, U)); vV = EYE - P; vUV = g * uSpacing; vQ = along(P); vE = P.xy / (d * uFov); vLight = vec4(beam(vQ.xy) * uBeam, d, vignette(vE), dot(bend, vN) / uSpacing);
+  vBlur = abs(defocus(d)) / (d * uFov.y) * uHeight * .5; // in pixels
 }`, HEAD + GRAIN + `
-uniform sampler2D uWeave; uniform vec2 uSize; uniform float uTile; in vec3 vN, vV, vS; in vec2 vUV; in vec4 vLight; in float vBlur; out vec4 color;
+uniform sampler2D uWeave, uSlices; uniform vec2 uSize; uniform float uTile; centroid in vec3 vN; in vec3 vV, vQ; in vec2 vUV, vE; in vec4 vLight; in float vBlur; out vec4 color;
+/** Share of the sun that reaches a place in the beam: a smooth average over 5 × 5 pixels of the shadow map. */
+float sunlit(vec3 q){
+  float n = float(textureSize(uShadow, 0).x); vec3 s = mapped(q); vec2 p = s.xy * n + .5, i = floor(p), f = p - i, base = (i - .5) / n;
+  vec3 wx = vec3(4. - 3. * f.x, 7, 1. + 3. * f.x), wy = vec3(4. - 3. * f.y, 7, 1. + 3. * f.y);
+  vec3 x = (vec3(3. - 2. * f.x, 3. + f.x, f.x) / wx + vec3(-2, 0, 2)) / n, y = (vec3(3. - 2. * f.y, 3. + f.y, f.y) / wy + vec3(-2, 0, 2)) / n; float v = 0.;
+  for (int k = 0; k < 3; k++) v += wy[k] * dot(wx, vec3(texture(uShadow, vec3(base + vec2(x.x, y[k]), s.z)), texture(uShadow, vec3(base + vec2(x.y, y[k]), s.z)), texture(uShadow, vec3(base + vec2(x.z, y[k]), s.z))));
+  return v / 144.;
+}
 void main(){
   vec3 N = normalize(vN), V = normalize(vV); float facing = dot(N, V), side = facing < 0. ? -1. : 1.; N *= side; facing *= side;
   // Out of focus the lens averages the weave, as a smaller copy of the image does.
   float thread = texture(uWeave, vUV / uTile, log2(1. + .8 * vBlur)).r / .57;
-  vec2 edge = min(vUV, uSize - vUV); float b = min(edge.x, edge.y), pixel = max(length(vec2(dFdx(b), dFdy(b))), 1e-6), wide = .0025 + pixel * (.5 + vBlur), hem = smoothstep(.0285 + wide, .0285 - wide, b), seam = .0025 / wide * smoothstep(wide, 0., abs(b - .029));
+  vec2 edge = min(vUV, uSize - vUV), pixels = max(vec2(length(vec2(dFdx(vUV.x), dFdy(vUV.x))), length(vec2(dFdx(vUV.y), dFdy(vUV.y)))), 1e-6);
+  float b = min(edge.x, edge.y), wide = .0025 + (edge.x < edge.y ? pixels.x : pixels.y) * (.5 + vBlur), hem = smoothstep(.0285 + wide, .0285 - wide, b), seam = .0025 / wide * smoothstep(wide, 0., abs(b - .029));
   vec3 linen = vec3(.262, .180, .118) * pow(vec3(max(thread, 0.)), vec3(1.45, 1.55, 1.75)) * (1. - .10 * hem - .28 * seam), through = vec3(.30, .165, .075) * .355 * (1. - .5 * hem);
   float fuzz = 1. - facing; fuzz *= fuzz * fuzz; float g = dot(N, SUN);
-  // The sun, softened by four samples of its shadow.
-  float v = .25 * (texture(uShadow, vS + vec3(.0034, .0012, -.002)) + texture(uShadow, vS + vec3(-.0012, .0034, -.002)) + texture(uShadow, vS + vec3(-.0034, -.0012, -.002)) + texture(uShadow, vS + vec3(.0012, -.0034, -.002)));
+  // Seen from the sun, the average must not reach the cloth it lights: it is taken off the surface, by its own radius.
+  float v = sunlit(vQ + along(N) * (g < 0. ? -1. : 1.) * (2.5 * ${(2 * SHADOW_EXTENT).toFixed(2)} / float(textureSize(uShadow, 0).x) + .004));
   vec3 sun = SUN_COLOR * vLight.x;
-  vec3 c = linen * sun * (v * (max(g, 0.) + .22 * fuzz * smoothstep(-.2, .3, g)) + 1.1 * linen * (1. - v) * max(g, 0.)) + through * sun * v * max(-g, 0.);
+  vec3 c = linen * sun * (v * (max(g, 0.) + .22 * fuzz * smoothstep(0., .3, g)) + 1.1 * linen * (1. - v) * max(g, 0.)) + through * sun * v * max(-g, 0.);
   // Bounced light: summed over all directions, a brightness that varies as a slope gives exactly a slope in N.y.
   vec3 level = ${vec(BOUNCE_LEVEL.map((x, i) => x + BOUNCE_SLOPE[i] / 2))} * uAmbient, slope = ${vec(BOUNCE_SLOPE.map((x) => x / 3))} * uAmbient * N.y; float open = clamp(.72 - .35 * vLight.w * side, .25, 1.);
   c += linen * (level - slope) * (open + 1.1 * linen * (1. - open) + .1 * fuzz) + through * (level + slope) * clamp(.72 + .35 * vLight.w * side, .25, 1.);
-  vec3 shown = grained(develop((c + HAZE * vLight.y) * vLight.z));
-  // Edges fade over the width of the blur, down to one half on the edge itself: borders of the cloth, and folds, whose outline is where the surface turns away.
-  float fold = .5 * facing / max(length(vec2(dFdx(facing), dFdy(facing))), 1e-4);
-  color = vec4(shown, min(.5 + .5 * min(b / pixel, fold) / max(vBlur, .5), 1.));
+  vec4 slices = texture(uSlices, vE * .5 + .5) * THICKEST; float haze = dot(slices - vec4(0, slices.xyz), clamp((vLight.y - DEPTHS + GAPS) / GAPS, 0., 1.));
+  // Out of focus, the borders of the cloth fade over the width of the blur.
+  vec2 cover = smoothstep(0., 1., edge / (pixels * (1. + 2. * vBlur)));
+  color = vec4(grained(develop((c + HAZE * haze * uHaze * uBeam) * vLight.z)), cover.x * cover.y);
 }`];
 
 export const DUST = [HEAD + DEFOCUS + `

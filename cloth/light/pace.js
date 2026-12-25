@@ -1,8 +1,8 @@
 // Keeps the scene a small guest on any machine: three levels of image, for one and the same simulation.
-const LEVELS = [
-  { fps: 30, pixels: 2.0e5, shadow: 256, backdrop: 54, steps: 8 },
-  { fps: 60, pixels: 5.0e5, shadow: 512, backdrop: 72, steps: 12 },
-  { fps: 60, pixels: 1.4e6, shadow: 512, backdrop: 108, steps: 16 },
+export const LEVELS = [
+  { fps: 30, pixels: 2.0e5, shadow: 512, backdrop: 54, steps: 8 },
+  { fps: 60, pixels: 5.0e5, shadow: 768, backdrop: 72, steps: 12 },
+  { fps: 60, pixels: 1.4e6, shadow: 1024, backdrop: 108, steps: 16 },
 ];
 const SHARE = 0.2;     // most of the machine's time that the image may take
 const WATCH = 90;      // images between two looks at their regularity
