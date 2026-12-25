@@ -96,8 +96,17 @@ main>.entete:has(+.chevauche){margin-bottom:0;padding-bottom:clamp(3.8rem,7vw,6r
 .brun{background:var(--brun);color:var(--creme);padding-block:var(--vide)}
 .brun :is(h2,h3,.suite,strong){color:inherit}
 
-/* Accueil : tout est posé sur la toile, fixe derrière la page. */
-.toile{position:fixed;inset:0 0 auto;height:100lvh;z-index:-1;background:#5a3520 url(img/lin-large.webp) center/cover;pointer-events:none}
+/* Accueil : tout est posé sur la toile, immobile derrière la page. Elle est collante et non fixe : Safari sur iPhone
+   cache ce qui est fixe derrière l'heure et sa barre d'adresse. --debord : ce qu'elle couvre là, au-delà de la fenêtre. */
+.page-accueil{--debord:0rem;position:relative;padding-top:var(--debord)}
+.fond{position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none}
+.fond>div{position:absolute;inset:calc(-1*var(--debord)) 0 -20rem} /* de quoi rester immobile jusqu'en bas de la page */
+@supports (-webkit-touch-callout:none){ /* iPhone et iPad : la page s'ouvre un peu plus bas que son début, pour que la toile passe derrière l'heure */
+  .page-accueil{--debord:5rem}
+  html:has(.page-accueil){scroll-snap-type:y proximity;scroll-padding-top:0}
+  .seuil{scroll-snap-align:start}
+}
+.toile{position:sticky;top:calc(-1*var(--debord));height:calc(100lvh + 2*var(--debord));background:#5a3520 url(img/lin-large.webp) center/cover}
 @media (max-aspect-ratio:4/5){.toile{background-image:url(img/lin-haut.webp)}}
 .toile::after{content:"";position:absolute;inset:0;background:rgb(46 26 12/.5)} /* immobile, l'image reste sombre : le soleil n'y baisse pas */
 .toile canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity 1.6s}
@@ -113,6 +122,10 @@ html:not(.js) .page-accueil .barre{position:absolute}
 .js .page-accueil .barre:not(.posee,:focus-within){opacity:0;pointer-events:none}
 .page-accueil .barre.posee{background:linear-gradient(rgb(46 26 12/.8),rgb(46 26 12/.55) 60%,transparent);box-shadow:none;padding-bottom:2rem}
 .page-accueil .barre{transition:opacity .6s,translate .5s var(--glisse)}
+@supports (-webkit-touch-callout:none){
+  .page-accueil .barre{transition:opacity .6s,translate .5s var(--glisse),visibility .6s}
+  .page-accueil .barre:is(.cachee,:not(.posee)){visibility:hidden}
+}
 
 .seuil{position:relative;display:grid;place-items:center;height:100svh}
 
