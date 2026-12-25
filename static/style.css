@@ -46,7 +46,7 @@ main>section{margin-block:var(--vide)}
 .centre{text-align:center}
 .evitement{position:absolute;left:-99rem}
 .evitement:focus{left:1rem;top:1rem;z-index:99;background:var(--blanc);padding:.5rem 1rem}
-section>.large>h2,section.large>h2{margin-bottom:clamp(2rem,4vw,3.2rem)}
+section>.large:not(.tete)>h2,section.large>h2{margin-bottom:clamp(2rem,4vw,3.2rem)}
 
 /* Boutons et liens */
 .bouton{display:inline-block;text-decoration:none;text-align:center;line-height:1.4;padding:.8em 1.7em;border:1px solid var(--brun);border-radius:9rem;background:var(--brun);color:var(--blanc);transition:background .3s,color .3s,border-color .3s}
@@ -97,14 +97,9 @@ main>.entete:has(+.chevauche){margin-bottom:0;padding-bottom:clamp(3.8rem,7vw,6r
 .brun{background:var(--brun);color:var(--creme);padding-block:var(--vide)}
 .brun :is(h2,h3,.suite,strong){color:inherit}
 .tete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1.2rem 3rem;margin-bottom:clamp(2rem,4vw,3.2rem)}
-.semaine{--bord:max(var(--marge),(100% - 76rem)/2);display:flex;gap:1.2rem;overflow-x:auto;scroll-snap-type:x mandatory;padding-inline:var(--bord);scroll-padding-inline:var(--bord);scrollbar-width:none}
-.semaine-jour{flex:0 0 min(80vw,21rem);scroll-snap-align:start;padding:1.8rem;border-radius:var(--rayon);background:rgb(251 246 238/.1)}
+.semaine{display:flex;flex-wrap:wrap;gap:1.2rem}
+.semaine-jour{flex:1 1 0;padding:1.6rem 1.4rem;border-radius:var(--rayon);background:rgb(251 246 238/.1)}
 .semaine-jour>h3{padding-bottom:1rem;margin-bottom:1.4rem;border-bottom:1px solid rgb(251 246 238/.28)}
-.fleches{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.6rem;margin-bottom:0}
-.fleches button{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%;background:rgb(251 246 238/.14);transition:background .3s,opacity .3s}
-.fleches button:hover{background:rgb(251 246 238/.28)}
-.fleches button:disabled{opacity:.35;cursor:default}
-.fleches svg{width:1.5rem;fill:none;stroke:currentColor;stroke-width:1.5}
 .semaine ul{display:grid;gap:1.4rem}
 .semaine li{line-height:1.5}
 .aujourdhui h3::after,.aujourdhui h2::after{content:"aujourd’hui";display:block;width:fit-content;font:var(--texte);line-height:1.3;margin-top:.4rem;padding:.15em .8em .25em;border:1px solid;border-radius:9rem}
@@ -323,6 +318,7 @@ main>.entete:has(+.chevauche){margin-bottom:0;padding-bottom:clamp(3.8rem,7vw,6r
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
 @media (max-width:68rem){
+  .semaine-jour{flex-basis:30%}
   .therapeutes{grid-template-columns:1fr;max-width:46rem}
   .planning{grid-template-columns:1fr;padding:.4rem 1.2rem}
   .jour{display:grid;grid-template-columns:8.5rem 1fr;align-items:start;padding:1rem 0}
@@ -348,6 +344,7 @@ main>.entete:has(+.chevauche){margin-bottom:0;padding-bottom:clamp(3.8rem,7vw,6r
   .newsletter{grid-column:1/-1}
 }
 @media (max-width:44rem){
+  .semaine-jour{flex-basis:100%}
   .ouverture{padding-top:6.5rem}
   .ouverture .actions{gap:.6rem}
   .ouverture .bouton{padding-inline:1em}

@@ -56,7 +56,7 @@
     <h2>Cours hebdomadaires</h2>
     <a class="bouton clair" href="{{ url('/cours/') }}">Réserver un cours</a>
   </div>
-  <div class="semaine" tabindex="0" role="region" aria-label="Cours hebdomadaires, jour par jour">
+  <div class="large semaine">
   {% for jour in data.cours.jour %}
     <div class="semaine-jour" data-jour="{{ jour.nom|lower }}">
       <h3>{{ jour.nom }}</h3>
@@ -68,10 +68,6 @@
     </div>
   {% endfor %}
   </div>
-  <p class="large fleches">
-    <button type="button" data-defile="-1" aria-label="Jours précédents"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-    <button type="button" data-defile="1" aria-label="Jours suivants"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
-  </p>
 </section>
 
 <section class="scene espaces" data-etapes="3">

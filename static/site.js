@@ -67,22 +67,6 @@ if (scenes.length) {
   });
 }
 
-// Les flèches font défiler les jours de cours.
-document.querySelectorAll('[data-defile]').forEach((fleche) => {
-  const piste = fleche.closest('section').querySelector('.semaine');
-  const etat = () => {
-    const reste = fleche.dataset.defile > 0 ? piste.scrollWidth - piste.clientWidth - piste.scrollLeft : piste.scrollLeft;
-    fleche.disabled = reste < 8;
-  };
-  fleche.addEventListener('click', () => piste.scrollBy({
-    left: fleche.dataset.defile * (piste.children[1].offsetLeft - piste.children[0].offsetLeft),
-    behavior: anime ? 'smooth' : 'auto',
-  }));
-  piste.addEventListener('scroll', etat, { passive: true });
-  addEventListener('resize', etat);
-  etat();
-});
-
 // Le jour d'aujourd'hui est mis en avant dans les plannings.
 const aujourdhui = new Intl.DateTimeFormat('fr', { weekday: 'long', timeZone: 'Europe/Zurich' }).format(new Date());
 document.querySelectorAll(`[data-jour="${aujourdhui}"]`).forEach((jour) => jour.classList.add('aujourdhui'));
