@@ -16,32 +16,19 @@ phrases.forEach((phrase) => {
   }));
 });
 
-// Les scènes de l'accueil avancent avec le défilement : --p va de 0 à 1.
-const scenes = anime ? [...document.querySelectorAll('.scene')] : [];
-const entrees = anime ? [...document.querySelectorAll('[data-entre]')] : [];
+const accueil = document.body.classList.contains('page-accueil');
 const barre = document.querySelector('.barre');
-// Position mesurée sans tenir compte de l'agrandissement en cours.
-const haut = (element) => { const r = element.getBoundingClientRect(); return (r.top + r.bottom - element.offsetHeight) / 2; };
 let avant = scrollY;
 const dessiner = () => {
   attente = 0;
-  scenes.forEach((scene) => {
-    const p = borne(-scene.getBoundingClientRect().top / (scene.offsetHeight - scene.firstElementChild.offsetHeight));
-    scene.style.setProperty('--p', p.toFixed(4));
-    scene.dataset.etape = Math.min(scene.dataset.etapes - 1, Math.floor(p * scene.dataset.etapes));
-  });
   phrases.forEach((phrase) => {
     const { top, height } = phrase.getBoundingClientRect();
     phrase.style.setProperty('--p', borne((innerHeight * 0.8 - top) / (height + innerHeight * 0.3)).toFixed(4));
   });
-  // --e : arrivée d'un élément dans l'écran, de 0 (tout en bas) à 1 (en haut).
-  entrees.forEach((element) => {
-    element.style.setProperty('--e', borne(1 - haut(element) / innerHeight).toFixed(4));
-  });
-  // Sur l'accueil, la barre du haut s'efface quand on descend et revient dès qu'on remonte.
-  barre.classList.toggle('posee', scrollY > 30);
+  // Sur l'accueil, la barre n'arrive qu'avec le contenu, s'efface quand on descend et revient dès qu'on remonte.
+  barre.classList.toggle('posee', scrollY > (accueil ? innerHeight / 2 : 30));
   if (Math.abs(scrollY - avant) > 6 || scrollY < 30) {
-    barre.classList.toggle('cachee', scenes.length > 0 && scrollY > avant && scrollY > 120);
+    barre.classList.toggle('cachee', accueil && scrollY > avant && scrollY > innerHeight);
     avant = scrollY;
   }
 };
@@ -53,13 +40,13 @@ dessiner();
 
 // Sur l'accueil, le reste apparaît en douceur en entrant dans l'écran.
 // Les autres pages sont là pour servir vite : rien n'y bouge.
-if (scenes.length) {
+if (accueil && anime) {
   const guet = new IntersectionObserver((entrees) => entrees.forEach(({ isIntersecting, target }) => {
     if (!isIntersecting) return;
     target.classList.add('vu');
     guet.unobserve(target);
   }), { rootMargin: '0px 0px -12% 0px' });
-  document.querySelectorAll('.cocon>h2,.cocon>p,.phrase>a,.facons>h2,.panneau-texte,.tete>*,.semaine-jour,.final .large>*').forEach((element) => {
+  document.querySelectorAll('[data-lecture]>:not([data-eclaire]),.semaine li').forEach((element) => {
     if (element.getBoundingClientRect().top < innerHeight * 0.9) return;
     element.style.setProperty('--rang', [...element.parentElement.children].indexOf(element) % 4);
     element.classList.add('monte');

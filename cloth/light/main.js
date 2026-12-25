@@ -1,27 +1,11 @@
+// The scene of the site, with sliders to tune it.
+import { hand } from '../../static/lin/hand.js';
+import { play } from '../../static/lin/scene.js';
+import { SETTINGS } from '../../static/lin/settings.js';
 import { controls } from '../controls.js';
-import { hand } from '../hand.js';
-import { LIGHT, World } from '../world.js';
-import { Grains } from './grains.js';
-import { Pace } from './pace.js';
-import { Renderer, loadWeave } from './renderer.js';
 
-const canvas = document.querySelector('canvas'), form = document.querySelector('form'), settings = controls(form, { beam: 1.8, ambient: 0.35, haze: 0.35, dust: 0.95, zoom: 2.05, focus: 4.95, aperture: 14.5, film: 1.1 }), stats = form.appendChild(document.createElement('p')), { dt } = LIGHT;
-const dust = new Grains(3), world = new World(settings, LIGHT, dust), renderer = new Renderer(canvas, world.cloth, await loadWeave()), stir = hand(canvas, settings);
-
-// The simulation takes long steps; the image shows the cloth on its way from one to the next.
-let before = world.cloth.texture().slice(), after = before.slice(); const between = before.slice();
-function step() { stir(world.fluid, dt); world.step(settings); [before, after] = [after, before]; after.set(world.cloth.texture()); }
-for (let i = 0; i < 120; i++) step();
-
-let pending = 0, last = performance.now(), work = 0, n = 0;
-function draw() {
-  const a = pending / dt; for (let i = 0; i < between.length; i++) between[i] = before[i] + a * (after[i] - before[i]);
-  renderer.render(between, dust, dust.time - dt + pending, settings, Math.floor(performance.now() * 0.024)); // 24 frames of film per second
-}
-const pace = new Pace({ draw, set: (level) => renderer.set(level), finish: () => renderer.finish() });
-requestAnimationFrame(function loop(t) {
-  requestAnimationFrame(loop); if (!pace.due(t)) return;
-  const start = performance.now(); pending = Math.min(pending + Math.max(t - last, 0) / 1000, 2 * dt); last = t; while (pending >= dt) { step(); pending -= dt; }
-  draw(); work += (performance.now() - start - work) * 0.05;
-  if (++n % 30 === 0) stats.textContent = `level ${pace.index + 1} · ${canvas.width} × ${canvas.height} · ${work.toFixed(1)} ms`;
+const canvas = document.querySelector('canvas'), form = document.querySelector('form'), settings = controls(form, SETTINGS), stats = form.appendChild(document.createElement('p'));
+let work = 0, n = 0;
+await play(canvas, settings, [hand(canvas, settings)], (pace, ms) => {
+  work += (ms - work) * 0.05; if (++n % 30 === 0) stats.textContent = `level ${pace.index + 1} · ${canvas.width} × ${canvas.height} · ${work.toFixed(1)} ms`;
 });

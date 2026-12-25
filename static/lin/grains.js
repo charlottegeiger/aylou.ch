@@ -1,14 +1,26 @@
 // Airborne dust for slow machines: each grain is one point drifting with the air, and the graphics card makes it tumble.
 // Only what the lens can see exists: a grain that leaves the view comes back on the other side. Grains take turns to
 // feel the air, a few times a second; in between they coast, which the graphics card computes too.
-import { EYE_DISTANCE, WALL_DISTANCE } from '../scenery.js';
-import { current } from '../dust.js';
+//
+// The dust fills the air up to the lens, where it is calmer: the current u fades as c(z). Fading alone
+// would pile the dust up; the flow is close to its own curl, curl u = k u, so  c u + (∇c × u)/k,
+// which is curl(c u)/k, stays nearly free of divergence. Inertia still drives the grains slowly towards
+// the calm; so each one has a life, fades out, and is born again anywhere: the dust stays even for ever.
+import { EYE_DISTANCE, WALL_DISTANCE } from './scenery.js';
 
 export const STRIDE = 12; // per grain: position (3), time when it was there, velocity (3), seed, half length, half width, birth, death
 const TURNS = 4;          // steps between two moments when a grain feels the air
 const PER_VOLUME = 14.7;  // per m³, for a dust setting of 1
 const NEAR = 1.4, FAR = WALL_DISTANCE; // m, from the lens
 const LIFE = 24, EPOCH = 4096; // s, mean life; s, after which time starts again from zero, to stay precise
+
+const CALM = 0.12, REACH = 2.4, K = 2 * Math.PI / 4.6; // speed left far away; m; 1/m
+
+/** Velocity of the air carrying the dust. */
+export function current(fluid, x, y, z, u) {
+  fluid.sample(x, y, z, u); const s = (z / REACH) ** 3, q = 1 / (1 + s * z / REACH), c = CALM + (1 - CALM) * q, g = -(1 - CALM) * 4 * s / REACH * q * q / K, [a, b] = u;
+  u[0] = c * a - g * b; u[1] = c * b + g * a; u[2] *= c;
+}
 
 /** Half width of the air kept alive at a distance from the lens, for a half tangent: the view and a margin for the blur. */
 const reach = (tangent, d) => tangent * d + 0.1;

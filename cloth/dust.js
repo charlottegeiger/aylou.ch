@@ -2,26 +2,15 @@
 // Each one is a small rigid triangle whose three corners are dragged by the air with a lag τ that
 // grows with size:  dv/dt = (u − v)/τ.  Larger ones glide slowly, and all of them tumble, because
 // the air does not move at the same speed everywhere.
-//
-// The dust fills the air up to the lens, where it is calmer: the current u fades as c(z). Fading alone
-// would pile the dust up; the flow is close to its own curl, curl u = k u, so  c u + (∇c × u)/k,
-// which is curl(c u)/k, stays nearly free of divergence. Inertia still drives the grains slowly towards
-// the calm; so each one has a life, fades out, and is born again anywhere: the dust stays even for ever.
-import { BOX } from './fluid.js';
+import { BOX } from '../static/lin/fluid.js';
+import { current } from '../static/lin/grains.js';
 
 export const STRIDE = 12; // per particle: three corners (9), half length, half width, seed
 const SIDE = 0.06;        // m, side of the triangle: large enough to feel the vortices
 const SPAN = [BOX[0], BOX[1], 3 * BOX[2]]; // m, whole periods of the air
-const CALM = 0.12, REACH = 2.4, K = 2 * Math.PI / 4.6; // speed left far away; m; 1/m
 
 const PARTICLES = 3000; // for a dust setting of 1
 const LIFE = 24, FADE = 3; // s, mean life of a grain, and time to appear or vanish
-
-/** Velocity of the air carrying the dust. */
-export function current(fluid, x, y, z, u) {
-  fluid.sample(x, y, z, u); const s = (z / REACH) ** 3, q = 1 / (1 + s * z / REACH), c = CALM + (1 - CALM) * q, g = -(1 - CALM) * 4 * s / REACH * q * q / K, [a, b] = u;
-  u[0] = c * a - g * b; u[1] = c * b + g * a; u[2] *= c;
-}
 
 export class Dust {
   /** most: the largest dust setting it can follow. */

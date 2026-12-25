@@ -3,7 +3,7 @@
 # dependencies = ["numpy", "pillow"]
 # ///
 """Spins then weaves a square of linen into linen.webp: tint on the left, height on the right.
-Also makes light/linen.webp: the tint alone, at half the size.
+Also makes the linen.webp of the site, in static/lin/: the tint alone, at half the size.
 
     uv run weave.py
 
@@ -144,4 +144,4 @@ if __name__ == "__main__":
     tint, height = weave()
     add_fuzz(tint, height)
     save("linen.webp", np.hstack([tint, (height + 0.45) / 1.45]), quality=72)
-    save("light/linen.webp", tint.reshape(N // 2, 2, N // 2, 2).mean((1, 3)), quality=50)  # from further away the relief averages out
+    save("../static/lin/linen.webp", tint.reshape(N // 2, 2, N // 2, 2).mean((1, 3)), quality=50)  # from further away the relief averages out

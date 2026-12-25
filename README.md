@@ -29,11 +29,16 @@ Chaque modification enregistrée sur la branche `main` met le site à jour en un
 
 ## Mise en page
 
-- **Accueil** : une longue présentation animée au défilement, pour les personnes qui découvrent Aylou.
+- **Accueil** : un lin animé, seul à l'arrivée, puis une présentation qui défile par-dessus, pour les personnes qui découvrent Aylou.
 - **Autres pages** : pratiques et directes, sans animation superflue.
 - **Texte** : trois styles seulement, définis en haut de `static/style.css` (`--grand-titre`, `--petit-titre`, `--texte`). Ne pas en ajouter d'autre.
 - **Photos** : environ 1000 px de large dans `static/img/`. Pour une photo affichée en grand, ajouter une version de 2200 px sous le même nom dans `static/img/grand/` : le site choisit tout seul.
 
 ## Le lin animé
 
-`cloth/` est une expérience à part, qui n'est pas publiée avec le site : un tissu de lin simulé dans l'air. Pour le voir, `python3 -m http.server` puis `http://localhost:8000/cloth/`. La version légère, `cloth/light/`, est faite pour les vieux téléphones : même simulation sur une grille plus grossière, et une image qui s'adapte à la machine. `film.mjs` le filme sur une carte graphique, sans navigateur, et `music.py` compose sa musique.
+Derrière l'accueil, un drap de lin est simulé dans l'air et la lumière : `static/lin/` contient la simulation et son image, `static/accueil.js` la pose dans la page et baisse le soleil quand un texte passe devant. Elle s'adapte à la machine. Une image fixe la remplace pour les personnes qui préfèrent moins de mouvement, et sur les navigateurs qui ne savent pas l'afficher.
+
+`cloth/` est son atelier, qui n'est pas publié avec le site. Pour le voir, lancer `python3 -m http.server` à la racine :
+
+- `http://localhost:8000/cloth/light/` : le lin du site, avec des curseurs pour la lumière et la caméra. Les réglages retenus s'écrivent dans `static/lin/settings.js`, puis `uv run cloth/still.py` refait l'image fixe.
+- `http://localhost:8000/cloth/` : la version la plus fine, pour les cartes graphiques puissantes. `film.mjs` la filme sans navigateur, et `music.py` compose sa musique.

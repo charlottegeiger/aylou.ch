@@ -1,6 +1,6 @@
 // One pass straight to the screen, in display colours: everything a pixel needs is known at the corners of the mesh,
 // or was drawn beforehand in two small images, the haze and the backdrop.
-import { BEAM_RADIUS, BOUNCE_LEVEL, BOUNCE_SLOPE, DUST_SPILL, EYE_DISTANCE, HAZE_COLOR, SUN, SUN_COLOR, WALL_DISTANCE, frameOf, vec } from '../scenery.js';
+import { BEAM_RADIUS, BOUNCE_LEVEL, BOUNCE_SLOPE, DUST_SPILL, EYE_DISTANCE, HAZE_COLOR, SUN, SUN_COLOR, WALL_DISTANCE, frameOf, vec } from './scenery.js';
 
 const SHADOW_WIDTH = 2.2, SHADOW_DEPTH = 8; // m, the box the shadow map covers: across, the beam, as there is no shadow outside; along, any cloth
 const [RIGHT, UP] = frameOf(SUN), EYE = [0, 0, EYE_DISTANCE];

@@ -7,7 +7,7 @@ import { once } from 'node:events';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { DEFAULTS as settings } from './controls.js';
 import { Dust } from './dust.js';
-import { FINE, World } from './world.js';
+import { FINE, World } from '../static/lin/world.js';
 
 const FPS = 30, WARMUP = 20, FADE = 4, AHEAD = 6, [WIDTH, HEIGHT] = [3840, 2160]; // s before the first frame; s to open and close the diaphragm; frames
 

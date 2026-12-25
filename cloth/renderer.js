@@ -5,7 +5,7 @@
 
 import { STRIDE } from './dust.js';
 import { Lens, PUPIL } from './lens.js';
-import { BEAM_RADIUS, BOUNCE_LEVEL, BOUNCE_SLOPE, DUST_SPILL, EYE_DISTANCE, HAZE_COLOR, SUN, SUN_COLOR, WALL_DISTANCE, fieldOfView, frameOf, projection, unit, vec } from './scenery.js';
+import { BEAM_RADIUS, BOUNCE_LEVEL, BOUNCE_SLOPE, DUST_SPILL, EYE_DISTANCE, HAZE_COLOR, SUN, SUN_COLOR, WALL_DISTANCE, fieldOfView, frameOf, projection, unit, vec } from '../static/lin/scenery.js';
 import { FULLSCREEN } from './shaders.js';
 
 const SUBDIVISION = 4; // displayed facets per simulated cell
