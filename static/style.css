@@ -23,7 +23,7 @@ html{scrollbar-gutter:stable} /* la place de la barre de défilement reste : rie
 html:has(:popover-open){overflow:hidden}
 body{position:relative;margin:0;background:#3f2616;color:var(--encre);font:var(--texte);overflow-x:clip}
 h1,h2,blockquote,.menu-plein a{font:var(--grand-titre)}
-h3,.therapeute h2,.jour h2,.creneau strong,.tuile strong,.dates strong,.agenda strong,.valeur,.newsletter h2,.fiche h4{font:var(--petit-titre);font-variant-numeric:lining-nums}
+h3,.therapeute h2,.jour h2,.creneau strong,.tuile strong,.dates strong,.agenda strong,.joindre strong,.valeur,.newsletter h2,.fiche h4{font:var(--petit-titre);font-variant-numeric:lining-nums}
 button,input,select,textarea,.salle h3{font:var(--texte)}
 h1,h2,h3,h4,blockquote{margin:0;color:var(--brun);text-wrap:balance}
 .creneau strong,.tuile strong,.agenda strong,.valeur{color:var(--brun)}
@@ -72,9 +72,6 @@ section>.large>h2,section.large>h2{margin-bottom:clamp(2rem,4vw,3.2rem)}
 .menu ul{display:flex;align-items:center;gap:clamp(1rem,2.4vw,2.3rem)}
 .menu a{color:inherit;text-decoration:none;padding:.3rem 0;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .4s var(--glisse)}
 .menu a:hover,.menu [aria-current]{background-size:100% 1px}
-.menu li:last-child a{border:1px solid;border-radius:9rem;padding:.5rem 1.3rem;background:none;transition:background .3s,color .3s}
-.menu li:last-child a:hover,.menu li:last-child [aria-current]{background:var(--creme);color:var(--nuit)}
-.entamee .menu li:last-child a:hover,.entamee .menu li:last-child [aria-current]{background:var(--brun);color:var(--creme)}
 /* Le bouton qui ouvre le menu et la croix qui le ferme sont au même endroit. Le bouton flotte, sans barre :
    Safari sur iPhone mettrait derrière une barre une bande unie, devant la toile. */
 .flottant{display:none;position:fixed;top:var(--bouton-haut);right:var(--marge);z-index:20;gap:.6rem;color:var(--creme)}
@@ -181,7 +178,21 @@ body.entamee .descendre{opacity:0}
 
 .sable{background:var(--sable);padding-block:var(--vide);margin-bottom:0!important}
 
-/* Contact et formulaires */
+/* Contact */
+.joindre{display:grid;grid-template-columns:repeat(3,auto);padding:.7rem!important}
+.joindre a{display:flex;align-items:center;gap:1.1rem;height:100%;padding:1.2rem 1.3rem;border-radius:calc(var(--rayon)*.6);color:inherit;text-decoration:none;transition:background .3s}
+.joindre a:hover{background:var(--sable)}
+.joindre svg{flex:none;width:3.2rem;height:3.2rem;padding:.85rem;border-radius:50%;background:var(--sable);color:var(--brun);transition:background .3s,color .3s}
+.joindre a:hover svg{background:var(--brun);color:var(--blanc)}
+.joindre strong{display:block}
+.message{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(2.5rem,7vw,6rem);align-items:stretch}
+.message>img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:37% center;border-radius:50% 50% var(--rayon) var(--rayon)/35% 35% var(--rayon) var(--rayon)}
+.message h2{margin-bottom:1.8rem}
+.venir{display:grid;grid-template-columns:5fr 4fr 4fr;gap:1.5rem clamp(2rem,5vw,4.5rem);margin-bottom:clamp(2.5rem,4vw,3.5rem)!important}
+.venir h3{margin-bottom:.5rem}
+.venir :is(h2,p){margin:0}
+
+/* Formulaires */
 .contact{display:grid;grid-template-columns:1fr minmax(0,35rem);gap:clamp(2.5rem,7vw,7rem);align-items:start}
 .contact h2{margin-bottom:.8em}
 .coordonnees{display:grid;gap:1.5rem}
@@ -191,7 +202,13 @@ body.entamee .descendre{opacity:0}
 .formulaire{display:grid;gap:1.5rem;position:relative}
 .formulaire label{display:grid;gap:.1rem;color:var(--brun)}
 .formulaire :is(input,select,textarea){width:100%;color:var(--encre);background:none;border:0;border-bottom:1px solid #a58c69;border-radius:0;padding:.4rem 0;transition:border-color .3s}
-.formulaire select{margin-left:-.25rem;width:calc(100% + .25rem)}
+.formulaire select{appearance:none;padding-right:1.6rem;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%237f5524' stroke-width='1.4'%3E%3Cpath d='m2 4 4 4 4-4'/%3E%3C/svg%3E") right center/.8rem no-repeat}
+.formulaire .deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:inherit}
+.choix{display:flex;flex-wrap:wrap;gap:.5rem;min-width:0;margin:0 0 .4rem;border:0;padding:0}
+.choix legend{padding:0;margin-bottom:.6rem;color:var(--brun)}
+.choix label{position:relative;display:block;cursor:pointer}
+.choix input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.choix :focus-visible+span{outline:2px solid var(--brun);outline-offset:3px}
 .formulaire :is(input,select,textarea):focus{outline:0;border-color:var(--brun);box-shadow:0 1px 0 var(--brun)}
 .formulaire select option{color:var(--encre);background:var(--blanc)}
 .formulaire textarea{resize:vertical}
@@ -222,9 +239,9 @@ body.entamee .descendre{opacity:0}
 /* Thérapies */
 .filtre{display:none}
 .js .filtre,.raccourcis{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:clamp(2rem,3.5vw,3rem)}
-.filtre button,.raccourcis a{text-decoration:none;line-height:1.4;padding:.5em 1.2em;border:1px solid var(--trait);border-radius:9rem;color:var(--brun);transition:background .3s,color .3s}
-.filtre button:hover,.raccourcis a:hover{border-color:var(--brun)}
-.filtre [aria-pressed=true]{background:var(--brun);border-color:var(--brun);color:var(--creme)}
+.filtre button,.raccourcis a,.choix span{display:block;text-decoration:none;line-height:1.4;padding:.5em 1.2em;border:1px solid var(--trait);border-radius:9rem;color:var(--brun);transition:background .3s,color .3s}
+:is(.filtre button,.raccourcis a):hover,.choix input:hover+span{border-color:var(--brun)}
+.filtre [aria-pressed=true],.choix :checked+span{background:var(--brun);border-color:var(--brun);color:var(--creme)}
 .therapeutes{display:grid;grid-template-columns:1fr 1fr;gap:clamp(3rem,5.5vw,5rem) clamp(2rem,5vw,5rem)}
 .therapeute{display:grid;grid-template-columns:minmax(0,14rem) 1fr;gap:clamp(1.2rem,2.2vw,2rem);align-items:center}
 .portrait{overflow:hidden;border-radius:9rem;aspect-ratio:3/4.6}
@@ -232,7 +249,8 @@ body.entamee .descendre{opacity:0}
 .therapeute:hover img{transform:scale(1.04)}
 
 /* Cours */
-.planning{display:grid;grid-template-columns:repeat(5,1fr);background:var(--blanc);border-radius:var(--rayon);box-shadow:0 1.5rem 4rem -1.5rem rgb(76 58 38/.28);padding:1.8rem .6rem;margin-bottom:1.6rem}
+.planning,.joindre{background:var(--blanc);border-radius:var(--rayon);box-shadow:0 1.5rem 4rem -1.5rem rgb(76 58 38/.28)}
+.planning{display:grid;grid-template-columns:repeat(5,1fr);padding:1.8rem .6rem;margin-bottom:1.6rem}
 .jour{padding:0 .6rem}
 .jour+.jour{border-left:1px solid var(--sable)}
 .jour h2{margin:0 .7rem .8rem;padding-bottom:.8rem;border-bottom:1px solid var(--trait)}
@@ -366,6 +384,8 @@ body:has(.fiche:popover-open){background:color-mix(in srgb,rgb(58 44 28) 62%,var
   .entamee .barre{background:rgb(251 246 238/.96);color:var(--brun);height:4.7rem;box-shadow:0 1px 0 var(--trait)}
 }
 @media (max-width:68rem){
+  .joindre{grid-template-columns:minmax(0,1fr)}
+  .joindre a{padding-block:.8rem}
   .therapeutes{grid-template-columns:1fr;max-width:46rem}
   .planning{grid-template-columns:1fr;padding:.4rem 1.2rem}
   .jour{display:grid;grid-template-columns:8.5rem 1fr;align-items:start;padding:.6rem 0}
@@ -393,7 +413,10 @@ body:has(.fiche:popover-open){background:color-mix(in srgb,rgb(58 44 28) 62%,var
   .menu{display:none}
   .flottant{display:flex}
   .contact,.atelier,.salle,.salle:nth-of-type(even),.chapitre{grid-template-columns:minmax(0,1fr)}
-  .plans{grid-template-columns:minmax(0,1fr)}
+  .plans,.message{grid-template-columns:minmax(0,1fr)}
+  .message>img{aspect-ratio:4/3;object-position:center;border-radius:50% 50% var(--rayon) var(--rayon)/42% 42% var(--rayon) var(--rayon)}
+  .venir{grid-template-columns:1fr 1fr}
+  .venir h2{grid-column:1/-1}
   .salle:nth-of-type(even) .salle-photos{order:0}
   .chapitre header{position:static}
   .atelier-photo{max-width:26rem}
@@ -401,6 +424,7 @@ body:has(.fiche:popover-open){background:color-mix(in srgb,rgb(58 44 28) 62%,var
   .newsletter{grid-column:1/-1}
 }
 @media (max-width:44rem){
+  .venir{grid-template-columns:minmax(0,1fr)}
   .therapeute{grid-template-columns:6.6rem 1fr;align-items:start}
   .portrait{aspect-ratio:3/5}
   .voute{aspect-ratio:4/3}
@@ -411,6 +435,7 @@ body:has(.fiche:popover-open){background:color-mix(in srgb,rgb(58 44 28) 62%,var
   .fiche-photo img{object-position:center 25%}
 }
 @media (max-width:30rem){
+  .joindre a{gap:.8rem;padding-inline:.5rem}
   .pied-grille{grid-template-columns:minmax(0,1fr) auto}
   .jour{grid-template-columns:1fr}
   .jour h2{grid-row:auto;margin:.2rem .7rem 0}
