@@ -15,8 +15,8 @@
 <label>{{ libelle }}<input type="{{ type }}" name="{{ nom }}" placeholder="{{ exemple }}"{% if auto %} autocomplete="{{ auto }}"{% endif %}{% if requis %} required{% endif %}></label>
 {% endmacro %}
 
-{% macro form_debut(email, sujet) %}
-<form class="formulaire" action="https://formsubmit.co/{{ email }}" method="POST">
+{% macro form_debut(email, sujet, classe="champs") %}
+<form class="formulaire {{ classe }}" action="https://formsubmit.co/{{ email }}" method="POST">
 <input type="hidden" name="_subject" value="{{ sujet }}">
 <input type="hidden" name="_captcha" value="false">
 <input class="piege" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -29,6 +29,7 @@
 {%- elif nom == "facebook" %}<path d="M14 21v-8h3l.5-3.5H14V7.5c0-1 .5-2 2-2h1.5v-3S16.5 2.3 15.3 2.3c-2.7 0-4.3 1.6-4.3 4.5v2.7H8V13h3v8"/>
 {%- elif nom == "mail" %}<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 7 8.5-7"/>
 {%- elif nom == "fermer" %}<path d="m5 5 14 14M19 5 5 19"/>
+{%- elif nom == "coeur" %}<path d="M12 20C6.5 15.8 3.5 12.6 3.5 9A4.4 4.4 0 0 1 12 7.3 4.4 4.4 0 0 1 20.5 9c0 3.6-3 6.8-8.5 11z"/>
 {%- elif nom == "tel" %}<path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>
 {%- elif nom == "gong" %}<path d="M2.5 2.2c3.4 1.2 15.6 1.2 19 0M5 3v16.6M19 3v16.6M3.4 19.6h3.2M17.4 19.6h3.2"/><g><path d="M9.2 3.2v4.2M14.8 3.2v4.2"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.7"/><circle class="onde" cx="12" cy="12" r="31"/><circle class="onde" cx="12" cy="12" r="31"/></g>
 {%- elif nom == "brise" %}<path d="M2.5 8.6h10.6a2.9 2.9 0 1 0-2.8-3.7M2.5 12.4h16a2.9 2.9 0 1 1-2.8 3.7M2.5 16.2h7.2a2.4 2.4 0 1 1-2.3 3"/>

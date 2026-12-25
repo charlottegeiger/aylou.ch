@@ -44,21 +44,27 @@
 </section>
 {% endfor %}
 <section class="sable" id="reserver">
-  <div class="large contact">
-    <div>
-      <h2>Tu souhaites réserver une de nos salles ?</h2>
-      {{ o.coordonnees(data.site) }}
-    </div>
-    {{ o.form_debut(data.site.email, "Nouvelle demande de salle depuis aylou.ch") }}
-    {{ o.champ("Nom", "Prénom & nom", exemple="Votre nom", requis=true, auto="name") }}
-    {{ o.champ("Email", "Email", type="email", exemple="vous@email.ch", requis=true, auto="email") }}
-    {{ o.champ("Telephone", "Téléphone", type="tel", exemple="Facultatif", auto="tel") }}
-    {{ o.champ("Activite", "Activité", exemple="Votre activité") }}
-    <label>Salle souhaitée
-    <select name="Salle" required><option value="">Choisissez une salle</option>{% for s in data.salles.salle %}<option>{{ s.nom }}</option>{% endfor %}</select></label>
-    <label>Message<textarea name="Message" rows="4" placeholder="Dites-nous tout…"></textarea></label>
-    <button class="bouton" type="submit">Envoyer ma demande ♡</button>
-    </form>
+  {{ o.form_debut(data.site.email, "Nouvelle demande de salle depuis aylou.ch", classe="large reservation") }}
+  <div>
+    <h2>Réserver une salle</h2>
+    <fieldset class="choix-salle">
+      <legend>Salle souhaitée</legend>
+      {% for s in data.salles.salle %}
+      <label><input type="radio" name="Salle" value="{{ s.nom }}" required>{{ o.photo(s.images[0], "", largeur="6rem") }}<span><strong>{{ s.nom }}</strong>{{ s.surface }} · {{ s.usage }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <p>Une question ? <a href="tel:{{ data.site.telephone|tel }}">{{ data.site.telephone|replace(" ", " ") }}</a> ou <a href="mailto:{{ data.site.email }}">{{ data.site.email }}</a></p>
   </div>
+  <div class="champs">
+    {{ o.champ("Activite", "Activité", exemple="Votre activité") }}
+    <label>Message<textarea name="Message" rows="4" placeholder="Dites-nous tout…"></textarea></label>
+    {{ o.champ("Nom", "Prénom & nom", exemple="Votre nom", requis=true, auto="name") }}
+    <div class="deux">
+      {{ o.champ("Email", "Email", type="email", exemple="vous@email.ch", requis=true, auto="email") }}
+      {{ o.champ("Telephone", "Téléphone", type="tel", exemple="Facultatif", auto="tel") }}
+    </div>
+    <button class="coeur" type="submit">Envoyer ma demande{{ o.icone("coeur") }}</button>
+  </div>
+  </form>
 </section>
 {% endblock %}

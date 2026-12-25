@@ -32,6 +32,6 @@
 <section class="sable final">
   <img class="signature" src="{{ url('/img/logo-brun.svg') }}" alt="Aylou, thérapies et bien-être" width="1668" height="480" loading="lazy">
   <p class="chapo">Un lieu accueillant et inspirant, où chacun·e peut, à sa manière, venir se reconnecter, explorer et prendre soin de soi.</p>
-  <p><a class="bouton" href="mailto:{{ data.site.email }}">Prendre contact avec nous ♡</a></p>
+  <p><a class="coeur" href="{{ url('/contact/') }}">Prendre contact avec nous{{ o.icone("coeur") }}</a></p>
 </section>
 {% endblock %}

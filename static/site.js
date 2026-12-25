@@ -68,5 +68,5 @@ filtres.forEach((bouton) => bouton.addEventListener('click', () => {
 
 // Salles : « Réserver cette salle » la choisit dans le formulaire.
 document.querySelectorAll('[data-salle]').forEach((lien) => lien.addEventListener('click', () => {
-  document.querySelector('select[name="Salle"]').value = lien.dataset.salle;
+  document.querySelector(`[name="Salle"][value="${lien.dataset.salle}"]`).checked = true;
 }));
