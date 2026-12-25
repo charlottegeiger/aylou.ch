@@ -3,6 +3,7 @@
 # dependencies = ["numpy", "pillow"]
 # ///
 """Spins then weaves a square of linen into linen.webp: tint on the left, height on the right.
+Also makes light/linen.webp: the tint alone, at half the size.
 
     uv run weave.py
 
@@ -132,11 +133,15 @@ def add_fuzz(tint, height, count=9000):
         height[y, x] += f
 
 
+def save(name, a, quality):
+    image = Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8))
+    output = Path(__file__).parent / name
+    image.save(output, quality=quality, method=6)
+    print(f"{name}: {image.width} × {image.height}, {output.stat().st_size / 1024:.0f} kB, mean {a.mean():.3f} ± {a.std():.3f}")
+
+
 if __name__ == "__main__":
     tint, height = weave()
     add_fuzz(tint, height)
-    image = np.hstack([tint, (height + 0.45) / 1.45])
-    image = Image.fromarray((np.clip(image, 0, 1) * 255 + 0.5).astype(np.uint8))
-    output = Path(__file__).with_name("linen.webp")
-    image.save(output, quality=72, method=6)
-    print(f"{output.name}: {image.width} × {image.height}, {output.stat().st_size / 1024:.0f} kB, tint {tint.mean():.3f} ± {tint.std():.3f}")
+    save("linen.webp", np.hstack([tint, (height + 0.45) / 1.45]), quality=72)
+    save("light/linen.webp", tint.reshape(N // 2, 2, N // 2, 2).mean((1, 3)), quality=50)  # from further away the relief averages out

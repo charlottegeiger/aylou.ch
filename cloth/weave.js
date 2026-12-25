@@ -1,7 +1,7 @@
 // Reads linen.webp (see weave.py) and derives what the lighting needs:
 // red is the tint, green and blue the slope of the threads, alpha the light passing between them.
-export async function weave() {
-  const image = await createImageBitmap(await (await fetch(new URL('linen.webp', import.meta.url))).blob());
+export async function weave(name = 'linen.webp') {
+  const image = await createImageBitmap(await (await fetch(new URL(name, import.meta.url))).blob());
   const n = image.height, canvas = new OffscreenCanvas(2 * n, n).getContext('2d');
   canvas.drawImage(image, 0, 0);
   return threads(canvas.getImageData(0, 0, 2 * n, n).data, n);

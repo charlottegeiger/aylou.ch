@@ -5,34 +5,25 @@
 
 import { STRIDE } from './dust.js';
 import { Lens, PUPIL } from './lens.js';
+import { BEAM_RADIUS, BOUNCE_LEVEL, BOUNCE_SLOPE, DUST_SPILL, EYE_DISTANCE, HAZE_COLOR, SUN, SUN_COLOR, WALL_DISTANCE, fieldOfView, frameOf, projection, unit, vec } from './scenery.js';
 import { FULLSCREEN } from './shaders.js';
 
 const SUBDIVISION = 4; // displayed facets per simulated cell
 const SUN_LIGHTS = 6, BOUNCE_LIGHTS = 36, LIGHTS = SUN_LIGHTS + BOUNCE_LIGHTS;
-const BEAM_RADIUS = 0.85; // m
-const EYE_DISTANCE = 6.2, WALL_DISTANCE = 8.3; // m, from the lens to the middle of the air and to the back wall
-const DUST_REACH = 4.8, DUST_SPILL = 0.35; // m, half depth of the dusty air; share of sunlight in front of the beam
+const DUST_REACH = 4.8; // m, half depth of the dusty air
 const SHADOW_SIZE = 1024, SHADOW_EXTENT = 3.1, SHADOW_DEPTH = 4.4; // pixels, half width and half depth in metres
-
-const unit = (v) => { const n = Math.hypot(...v); return v.map((x) => x / n); };
-/** Direct frame (right, up) around a direction. */
-function frameOf([x, y, z]) { const d = unit(Math.abs(y) < 0.95 ? [z, 0, -x] : [0, -z, y]); return [d, [y * d[2] - z * d[1], z * d[0] - x * d[2], x * d[1] - y * d[0]]]; }
-
-/** Where the sun comes from. */
-const SUN = unit([-0.46, 0.86, 0.16]);
 
 /** Directions and colours of the light, spread on a Fibonacci spiral. */
 function createLights() {
   const golden = Math.PI * (3 - Math.sqrt(5)), directions = [], colors = [], [d, h] = frameOf(SUN);
   for (let i = 0; i < SUN_LIGHTS; i++) {
     const r = 0.028 * Math.sqrt((i + 0.5) / SUN_LIGHTS), u = r * Math.cos(i * golden), v = r * Math.sin(i * golden);
-    directions.push(unit(SUN.map((x, k) => x + u * d[k] + v * h[k]))); colors.push([9.5, 7.2, 4.5].map((c) => c / SUN_LIGHTS));
+    directions.push(unit(SUN.map((x, k) => x + u * d[k] + v * h[k]))); colors.push(SUN_COLOR.map((c) => c / SUN_LIGHTS));
   }
   for (let i = 0; i < BOUNCE_LIGHTS; i++) {
     const y = 1 - 2 * (i + 0.5) / BOUNCE_LIGHTS, r = Math.sqrt(1 - y * y), below = 0.5 - 0.5 * y;
-    // Sunlit sand sends back orange light; the vault, a dim clay glow.
     directions.push([r * Math.cos(i * golden), y, r * Math.sin(i * golden)]);
-    colors.push([0.62 + 1.25 * below, 0.25 + 0.62 * below, 0.125 + 0.26 * below].map((c) => c * 4 / BOUNCE_LIGHTS));
+    colors.push(BOUNCE_LEVEL.map((c, d) => (c + BOUNCE_SLOPE[d] * below) * 4 / BOUNCE_LIGHTS));
   }
   return { directions, colors };
 }
@@ -90,7 +81,7 @@ float haze(vec3 d, float far, float a){
   for (int i = 0; i < 24; i++){ vec3 P = uEye + d * mix(t0, t1, (float(i) + a) / 24.); s += beam(P) * visible(i % ${SUN_LIGHTS}, P, .01, float(i)); }
   return s / 24. * (t1 - t0) * uHaze * uBeam;
 }
-const vec3 HAZE_COLOR = vec3(.250, .128, .048);`;
+const vec3 HAZE_COLOR = ${vec(HAZE_COLOR)};`;
 const LINEN = COMMON + `
 uniform sampler2D uWeave; uniform float uTile; uniform vec2 uSize;
 in vec3 vP, vN; in vec2 vUV;
@@ -168,8 +159,6 @@ void main(){
   color = vec4(min(c * vSpot.z, 12.) * alpha, .3 * vSpot.z * alpha); // translucent: it adds to what it barely hides
 }`;
 
-const mul = (a, b) => { const r = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[4 * i + j] += a[4 * k + j] * b[4 * i + k]; return r; };
-
 export class Renderer {
   constructor(canvas, cloth, weave) {
     this.canvas = canvas; const gl = this.gl = canvas.getContext('webgl2', { antialias: false, powerPreference: 'low-power' });
@@ -221,13 +210,8 @@ export class Renderer {
   resize() {
     const c = this.canvas, dpr = Math.min(devicePixelRatio, 1.75), l = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
     if (c.width !== l || c.height !== h) { c.width = l; c.height = h; this.lens.resize(l, h); }
-    const a = l / h, distance = EYE_DISTANCE, f = Math.max(0.205, 0.165 / a); // vertical half field of view, tangent
-    this.fov = [f * a, f]; this.eye = [0, 0, distance];
-    const n = 0.5, w = 12, proj = new Float32Array([1 / this.fov[0], 0, 0, 0, 0, 1 / f, 0, 0, 0, 0, -(w + n) / (w - n), -1, 0, 0, -2 * w * n / (w - n), 0]);
-    this.view = mul(proj, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, -distance, 1]));
+    this.fov = fieldOfView(l / h); this.eye = [0, 0, EYE_DISTANCE]; this.view = projection(this.fov);
   }
-  /** Point of the plane z = 0 under the pointer. */
-  unproject(x, y) { const b = this.canvas.getBoundingClientRect(); return [((x - b.left) / b.width * 2 - 1) * this.fov[0] * this.eye[2], (1 - (y - b.top) / b.height * 2) * this.fov[1] * this.eye[2]]; }
 
   /** count: visible dust particles; lights: { beam, ambient, haze }, relative intensities, and { aperture, focus, film, exposure }, see lens.js. */
   render(cloth, dust, count, lights, frame) {
