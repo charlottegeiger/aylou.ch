@@ -1,7 +1,7 @@
 //! Générateur du site statique de l'Espace Aylou.
 //!
 //! `content/*.toml` (textes, horaires) + `templates/*.html` (mise en page)
-//! + `static/` (images, polices, CSS) => `dist/`, prêt à servir.
+//! + `static/` (images, polices, CSS) + `linen/` (le lin animé) => `dist/`, prêt à servir.
 //!
 //! Variables d'environnement :
 //! - `BASE_PATH` : préfixe des liens (`/aylou.ch` sur github.io, vide sur aylou.ch)
@@ -12,6 +12,7 @@ use std::{
     env, fs,
     hash::{DefaultHasher, Hash, Hasher},
     path::{Path, PathBuf},
+    process::Command,
 };
 
 use anyhow::{Context, Result, bail};
@@ -55,6 +56,7 @@ fn main() -> Result<()> {
     let site_url = env::var("SITE_URL").unwrap_or_else(|_| "https://aylou.ch".into());
     let site_url = site_url.trim_end_matches('/').to_owned();
 
+    compile_linen()?;
     let pages: Pages =
         toml::from_str(&read("content/pages.toml")?).context("content/pages.toml")?;
     let data = load_content(Path::new("content"))?;
@@ -134,6 +136,26 @@ fn main() -> Result<()> {
     check_links(Path::new(OUT), &base)
 }
 
+/// Compile la simulation du lin pour les navigateurs, et la pose à côté des scripts qui s'en servent.
+fn compile_linen() -> Result<()> {
+    const TARGET: &str = "wasm32-unknown-unknown";
+    let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let status = Command::new(cargo)
+        .args(["build", "--quiet", "--locked", "--package", "linen"])
+        .args(["--profile", "wasm", "--target", TARGET])
+        .args(["--target-dir", "target/linen"])
+        .status()
+        .context("cargo")?;
+    if !status.success() {
+        bail!(
+            "la simulation du lin ne se compile pas ; s'il manque {TARGET} : rustup target add {TARGET}"
+        );
+    }
+    let built = format!("target/linen/{TARGET}/wasm/linen.wasm");
+    fs::copy(&built, "static/lin/linen.wasm").context(built)?;
+    Ok(())
+}
+
 /// Charge chaque `content/<nom>.toml` sous la clé `<nom>`.
 fn load_content(dir: &Path) -> Result<BTreeMap<String, Value>> {
     let mut data = BTreeMap::new();
@@ -149,7 +171,7 @@ fn load_content(dir: &Path) -> Result<BTreeMap<String, Value>> {
     Ok(data)
 }
 
-/// Styles et scripts du site. Les navigateurs gardent chaque fichier quelques minutes : une empreinte
+/// Styles, scripts et simulation du site. Les navigateurs gardent chaque fichier quelques minutes : une empreinte
 /// commune dans leurs adresses évite qu'une page neuve tourne avec un ancien style ou un ancien script.
 struct Code {
     /// Chemins publics, par exemple `/lin/scene.js`.
@@ -160,7 +182,7 @@ struct Code {
 impl Code {
     fn read(dir: &Path) -> Result<Self> {
         let mut files = Vec::new();
-        for extension in ["css", "js"] {
+        for extension in ["css", "js", "wasm"] {
             list_files(dir, extension, &mut files)?;
         }
         files.sort();

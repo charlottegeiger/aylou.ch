@@ -1,6 +1,6 @@
 // The renderer for slow machines: a shadow map, a small image of the haze and of the wall, then the cloth and the dust in one pass, straight to the screen.
 import { fieldOfView, projection } from './scenery.js';
-import { STRIDE } from './grains.js';
+import { STRIDE } from './world.js';
 import { BACKDROP, DUST, HAZE, LINEN, SHADOW, WALL } from './shaders.js';
 
 const TILE = 1.5; // m, side of the woven square
@@ -67,10 +67,10 @@ export class Renderer {
     this.fov = fieldOfView(w / h, zoom); this.view = projection(this.fov);
   }
 
-  /** points: the simulated points, padded, see Cloth.texture; dust: see Grains; time: of the dust; frame: of the film. */
-  render(points, dust, time, settings, frame) {
-    const { gl, cloth, programs: P, cloths: { whole, inside, border } } = this; this.resize(settings.zoom); dust.resize(this.fov);
-    gl.activeTexture(gl.TEXTURE0 + UNIT.points); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, cloth.nx + 2, cloth.ny + 2, gl.RGBA, gl.FLOAT, points);
+  /** progress: from the step before last, 0, to the last one, 1; frame: of the film. */
+  render(world, progress, settings, frame) {
+    const { gl, cloth, programs: P, cloths: { whole, inside, border } } = this; this.resize(settings.zoom); world.look(this.fov);
+    gl.activeTexture(gl.TEXTURE0 + UNIT.points); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, cloth.nx + 2, cloth.ny + 2, gl.RGBA, gl.FLOAT, world.points(progress));
     for (const { p, u } of Object.values(P)) { gl.useProgram(p); gl.uniform1f(u('uBeam'), settings.beam); gl.uniform1f(u('uAmbient'), settings.ambient); gl.uniform1f(u('uHaze'), settings.haze); gl.uniform1f(u('uFilm'), settings.film); gl.uniform2fv(u('uFov'), this.fov); }
     for (const { p, u } of [P.linen, P.dust]) { gl.useProgram(p); gl.uniformMatrix4fv(u('uView'), false, this.view); gl.uniform1f(u('uHeight'), this.canvas.height); gl.uniform1f(u('uPupil'), settings.aperture / 200); gl.uniform1f(u('uFocus'), settings.focus); }
     for (const { p, u } of [P.linen, P.wall]) { gl.useProgram(p); gl.uniform2f(u('uGrainShift'), frame * 97 % 256, frame * 57 % 256); }
@@ -82,8 +82,8 @@ export class Renderer {
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); start(null, this.canvas.width, this.canvas.height, P.wall, this.nothing); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.useProgram(P.linen.p); gl.bindVertexArray(inside.vao); gl.drawElements(gl.TRIANGLES, inside.n, gl.UNSIGNED_SHORT, 0);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(border.vao); gl.drawElements(gl.TRIANGLES, border.n, gl.UNSIGNED_SHORT, 0);
-    gl.useProgram(P.dust.p); gl.uniform1f(P.dust.u('uTime'), time); gl.bindVertexArray(this.dustVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.dustBuffer); gl.bufferData(gl.ARRAY_BUFFER, dust.t, gl.STREAM_DRAW);
-    gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, dust.count(settings.dust)); gl.disable(gl.BLEND); gl.depthMask(true);
+    const dust = world.dust(settings.dust); gl.useProgram(P.dust.p); gl.uniform1f(P.dust.u('uTime'), world.time - (1 - progress) * world.dt); gl.bindVertexArray(this.dustVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.dustBuffer); gl.bufferData(gl.ARRAY_BUFFER, dust, gl.STREAM_DRAW);
+    gl.depthMask(false); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, dust.length / STRIDE); gl.disable(gl.BLEND); gl.depthMask(true);
   }
   /** Waits until the graphics card has drawn everything. */
   finish() { const { gl } = this; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }

@@ -1,19 +1,34 @@
-// The linen, the air and the dust, advanced together.
-import { Cloth } from './cloth.js';
-import { Fluid } from './fluid.js';
+// The linen, the air and the dust, simulated in Rust: see linen/. Building the site compiles it into linen.wasm.
+import { EYE_DISTANCE, WALL_DISTANCE } from './scenery.js';
 
-/** The cloth, and how finely the world is computed. size: m; dt: s, one step; every: steps of the cloth for one of the air. See cloth.js for the rest. */
-export const FINE = { size: [2.6, 1.9], dt: 1 / 60, grid: [32, 16, 16], every: 1, spacing: 0.034, substeps: 9, bend: 3, thickness: 0.0313, lookout: 1 };
-export const LIGHT = { size: [5.2, 3.8], dt: 1 / 30, grid: [16, 8, 8], every: 3, spacing: 0.1, substeps: 3, bend: 2, thickness: 0.06, lookout: 3 };
+/** Numbers per speck of dust; see Grain in linen/src/grains.rs and Flake in linen/src/flakes.rs. */
+export const STRIDE = 12;
+/** Where the simulation is, under the same version as this script. */
+export const SIMULATION = new URL('linen.wasm' + new URL(import.meta.url).search, import.meta.url);
 
 export class World {
-  constructor(settings, detail, dust) {
-    this.detail = detail; this.dust = dust; this.steps = 0;
-    this.fluid = new Fluid(detail.grid); this.cloth = new Cloth(...detail.size, detail.spacing, { mass: 0.16, tether: settings.tether, ...detail });
+  /** fine: for powerful graphics cards; seed: of all its chance; source: the response that brings the simulation. */
+  static async load({ fine = false, seed = Math.random() * 2 ** 32, source = fetch(SIMULATION) } = {}) {
+    const { instance } = await WebAssembly.instantiateStreaming(source); return new World(instance.exports, fine, seed);
   }
-  step(s) {
-    const { detail: { dt, every }, fluid, cloth, dust } = this; cloth.tether = s.tether;
-    if (this.steps++ % every === 0) fluid.advance(every * dt, s.wind);
-    cloth.advance(dt, fluid, s.stiffness); dust.advance(dt, fluid, s.dust);
+  constructor(rust, fine, seed) {
+    const self = this.self = rust.create(fine, seed); this.rust = rust;
+    this.dt = rust.dt(self); this.cloth = { nx: rust.columns(self), ny: rust.rows(self), spacing: rust.spacing(self) }; // s; m
   }
+  numbers(start, count) { return new Float32Array(this.rust.memory.buffer, start, count); }
+
+  /** One step of dt seconds. */
+  step({ wind, stiffness, tether, dust }) { this.rust.step(this.self, wind, stiffness, tether, dust); }
+  /** The hand drags the air around a point for one step. m; m/s; m */
+  stir([x, y], [vx, vy], radius, strength) { this.rust.stir(this.self, x, y, vx, vy, radius, strength); }
+  /** Tells the dust what the lens sees, in half tangents. */
+  look([x, y]) { this.rust.look(this.self, x, y, EYE_DISTANCE, WALL_DISTANCE); }
+
+  // These are windows on the memory of the simulation: to be used at once, or copied.
+  /** The points of the cloth, padded with one more on each side; progress: 0 before the last step, 1 after it. */
+  points(progress = 1) { return this.numbers(this.rust.points(this.self, progress), 4 * (this.cloth.nx + 2) * (this.cloth.ny + 2)); }
+  /** The dust to draw for a setting. */
+  dust(setting) { return this.numbers(this.rust.dust(this.self), STRIDE * this.rust.dust_count(this.self, setting)); }
+  /** The clock of the dust, in s. */
+  get time() { return this.rust.time(this.self); }
 }

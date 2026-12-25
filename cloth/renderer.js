@@ -3,9 +3,9 @@
 // Each direction has its shadow map; penumbrae and dark hollows come from their sum.
 // Colours are linear light, with the distance to the lens in alpha; see lens.js for the rest.
 
-import { STRIDE } from './dust.js';
 import { Lens, PUPIL } from './lens.js';
 import { BEAM_RADIUS, BOUNCE_LEVEL, BOUNCE_SLOPE, DUST_SPILL, EYE_DISTANCE, HAZE_COLOR, SUN, SUN_COLOR, WALL_DISTANCE, fieldOfView, frameOf, projection, unit, vec } from '../static/lin/scenery.js';
+import { STRIDE } from '../static/lin/world.js';
 import { FULLSCREEN } from './shaders.js';
 
 const SUBDIVISION = 4; // displayed facets per simulated cell
@@ -213,11 +213,11 @@ export class Renderer {
     this.fov = fieldOfView(l / h, zoom); this.eye = [0, 0, EYE_DISTANCE]; this.view = projection(this.fov);
   }
 
-  /** count: visible dust particles; lights: { beam, ambient, haze }, relative intensities, { zoom }, see scenery.js, and { aperture, focus, film, exposure }, see lens.js. */
-  render(cloth, dust, count, lights, frame) {
+  /** cloth: { nx, ny, spacing }; points and dust: see World; lights: { beam, ambient, haze }, relative intensities, { zoom }, see scenery.js, and { aperture, focus, film, exposure }, see lens.js. */
+  render(cloth, points, dust, lights, frame) {
     const { gl, P } = this; this.resize(lights.zoom);
     for (const g of [P.wallLight, P.wall, P.linen, P.dust]) { gl.useProgram(g.p); gl.uniform1f(g.u('uBeam'), lights.beam); gl.uniform1f(g.u('uAmbient'), lights.ambient); gl.uniform1f(g.u('uHaze'), lights.haze); }
-    gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, cloth.nx + 2, cloth.ny + 2, 0, gl.RGBA, gl.FLOAT, cloth.texture());
+    gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, cloth.nx + 2, cloth.ny + 2, 0, gl.RGBA, gl.FLOAT, points);
     // The smoothed surface, once for all views.
     const s = P.surface; gl.useProgram(s.p); gl.uniform1i(s.u('uPoints'), 0); gl.uniform2i(s.u('uGrid'), cloth.nx, cloth.ny); gl.uniform1f(s.u('uSpacing'), cloth.spacing);
     gl.bindVertexArray(this.emptyVao); gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, 0, this.vertices); gl.enable(gl.RASTERIZER_DISCARD);
@@ -237,8 +237,8 @@ export class Renderer {
     // The dust brings its own blur, exact for each particle.
     const q = P.dust; this.lens.focus(lights, this.fov, EYE_DISTANCE - 1.6, WALL_DISTANCE);
     gl.useProgram(q.p); this.lens.set(q, lights, this.fov); gl.uniformMatrix4fv(q.u('uView'), false, this.view); gl.uniform3fv(q.u('uEye'), this.eye); gl.uniform1i(q.u('uScene'), 4); gl.uniform1f(q.u('uPixel'), 2 * this.fov[1] / this.canvas.height);
-    gl.bindVertexArray(this.dustVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.dustBuffer); gl.bufferData(gl.ARRAY_BUFFER, dust.t, gl.DYNAMIC_DRAW);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count); gl.disable(gl.BLEND);
+    gl.bindVertexArray(this.dustVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.dustBuffer); gl.bufferData(gl.ARRAY_BUFFER, dust, gl.DYNAMIC_DRAW);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, dust.length / STRIDE); gl.disable(gl.BLEND);
     this.lens.develop(lights, frame);
   }
 }

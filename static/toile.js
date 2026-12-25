@@ -20,7 +20,7 @@ const mesurer = () => {
   document.body.classList.toggle('couverte', couvre(innerHeight / 3)); // la marge laisse au fond le temps de changer avant d'être vu
 };
 addEventListener('scroll', mesurer, { passive: true }); addEventListener('resize', mesurer); new ResizeObserver(mesurer).observe(document.body); mesurer();
-const soleil = (_, dt) => { reglages.beam += (1 - Math.exp(-VITESSE * dt)) * (SETTINGS.beam * (PENOMBRE / SETTINGS.beam) ** lecture - reglages.beam); };
+const soleil = ({ dt }) => { reglages.beam += (1 - Math.exp(-VITESSE * dt)) * (SETTINGS.beam * (PENOMBRE / SETTINGS.beam) ** lecture - reglages.beam); };
 
 // L'image fixe suffit à qui préfère moins de mouvement ou économise ses données, et aux navigateurs sans WebGL2.
 // Sur l'accueil, la brise anime quand même le lin pour qui le demande ; le choix vaut pour les autres pages et les prochaines visites.

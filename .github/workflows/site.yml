@@ -25,13 +25,13 @@ jobs:
           path: |
             ~/.cargo/registry
             target
-          key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'src/**') }}
+          key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'src/**', 'linen/**') }}
           restore-keys: rust-${{ runner.os }}-
       # Tant que GitHub Pages n'est pas activé, on vérifie seulement la construction.
       - id: pages
         if: github.event.repository.has_pages
         uses: actions/configure-pages@v6
-      - run: cargo test --release --locked
+      - run: cargo test --workspace --release --locked
       - run: cargo run --release --locked
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
