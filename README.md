@@ -43,6 +43,14 @@ Derrière les pages, un drap de lin est simulé dans l'air et la lumière : `sta
 - `http://localhost:8000/cloth/light/` : le lin du site, avec des curseurs pour la lumière et la caméra. Les réglages retenus s'écrivent dans `static/lin/settings.js`, puis `uv run cloth/still.py` refait l'image fixe.
 - `http://localhost:8000/cloth/` : la version la plus fine, pour les cartes graphiques puissantes. `film.mjs` la filme sans navigateur.
 
+## Les plans
+
+Les deux plans de la page Contact sont dessinés par un programme, à partir des vraies rues d'OpenStreetMap. Pour les changer, modifier `maps/draw.py`, où le chemin depuis la gare est écrit point par point, puis :
+
+    uv run maps/draw.py
+
+Les noms des lieux sont posés à la main dans `templates/contact.html`. La mention « © OpenStreetMap » est obligatoire.
+
 ## La musique
 
 Sur l'accueil, un petit gong lance la musique (`static/gong.js`) : personne ne l'entend sans l'avoir demandé. Elle est composée et jouée par un programme, et n'appartient donc qu'à Aylou. Pour la changer, modifier `music/flute.py`, où les notes sont écrites en toutes lettres, puis :

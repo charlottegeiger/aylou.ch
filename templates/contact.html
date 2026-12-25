@@ -5,5 +5,33 @@
   {{ o.coordonnees(data.site) }}
   {{ o.form_contact(data.site.email) }}
 </section>
-<iframe class="plan" loading="lazy" title="Plan : avenue de Corsier 23, 1800 Vevey" src="https://maps.google.com/maps?q=avenue%20de%20corsier%2023%2C%201800%20Vevey&amp;t=m&amp;z=14&amp;output=embed&amp;iwloc=near"></iframe>
+{# Deux plans dessinés par maps/draw.py. Les noms sont posés ici, en pixels depuis le centre du plan. #}
+<div class="plans">
+  <div class="plan depuis-la-gare">
+    <img src="{{ url('/img/plan-gare.svg') }}" alt="Plan du quartier. Depuis la gare de Vevey, à pied : longer le quai, prendre le passage sous les voies, remonter la rue des Moulins, puis l’avenue de Corsier jusqu’au 23. Compter 10 minutes." width="1400" height="480" loading="lazy">
+    <svg viewBox="-195 -240 390 480" width="390" height="480" aria-hidden="true">
+      <text x="8" y="-138">Av. de Corsier 23</text>
+      <text class="milieu grand" x="39" y="222">Gare de Vevey</text>
+      <text class="milieu cle" x="-45" y="34">10 minutes<tspan x="-45" dy="1.15em">à pied</tspan></text>
+      <text class="milieu" transform="translate(53 13) rotate(-56)">Rue des Moulins</text>
+      <text class="milieu eau" transform="translate(101 -8) rotate(-56)">La Veveyse</text>
+    </svg>
+    {{ o.mot() }}
+  </div>
+  <div class="plan region">
+    <img src="{{ url('/img/plan-region.svg') }}" alt="Plan de la région : Aylou est au nord de la gare de Vevey, entre le lac Léman et l’autoroute de Lausanne à Montreux, sortie 14 Vevey." width="1160" height="480" loading="lazy">
+    <svg viewBox="-195 -240 390 480" width="390" height="480" aria-hidden="true">
+      <text x="-18" y="32">Gare</text>
+      <text class="milieu grand eau" x="-97" y="128">Lac Léman</text>
+      <text class="milieu" x="-112" y="-157">Chardonne</text>
+      <text class="milieu" x="33" y="-167">Chaplin’s World</text>
+      <text class="milieu" x="107" y="143">La Tour-<tspan x="107" dy="1.15em">de-Peilz</tspan></text>
+      <text class="fin cle" x="118" y="-84">Sortie 14<tspan x="118" dy="1.15em">Vevey</tspan></text>
+      <text class="milieu cle loin" x="-252" y="-66">← Lausanne</text>
+      <text class="fin cle loin" x="300" y="148">Montreux →</text>
+    </svg>
+    {{ o.mot() }}
+  </div>
+  <p><a class="bouton petit" href="{{ data.site.carte }}">Google Maps ↗&#xFE0E;</a> <a class="source" href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>
+</div>
 {% endblock %}
