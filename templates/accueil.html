@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block contenu %}
-{# L'accueil est une longue présentation : une idée par écran. Les scènes sont animées
+{# L'accueil est une longue présentation : une idée par écran, et aucune information
+   qui ne soit aussi sur une autre page. Les scènes sont animées
    par static/site.js (progression --p de 0 à 1) et la partie « Scènes » de style.css. #}
 <section class="ouverture lin">
   <h1>Un espace pour prendre soin de&nbsp;soi</h1>
@@ -37,7 +38,7 @@
     <span class="panneau-photo">{{ o.photo("c-megan.webp", "", cadrage="68% center", largeur="(max-width:44rem) 80vw, 29rem") }}</span>
     <div class="panneau-texte">
       <h3>Cours réguliers</h3>
-      <p>Pilates, yoga, respirations, méditation, etc. réservables en ligne</p>
+      <p>Pilates, yoga, respiration, danse-thérapie… Inscription directe auprès de l’enseignant·e</p>
       <span class="suite">Voir le planning</span>
     </div>
   </a>
@@ -45,7 +46,7 @@
     <span class="panneau-photo">{{ o.photo("salle-mouvement.webp", "", cadrage="80% center", largeur="(max-width:44rem) 80vw, 29rem") }}</span>
     <div class="panneau-texte">
       <h3>Ateliers</h3>
-      <p>Breathwork, cercle de femmes & cercle d’hommes, huiles essentielles, danse…</p>
+      <p>Breathwork, cercle de femmes, huiles essentielles, danse…</p>
       <span class="suite">Prochains ateliers</span>
     </div>
   </a>

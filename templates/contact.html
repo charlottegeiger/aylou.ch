@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block contenu %}
-{{ o.entete("Contact") }}
+{{ o.entete("Contact", "À quelques pas de la gare de Vevey, sur la Riviera vaudoise") }}
 <section class="large contact">
   {{ o.coordonnees(data.site) }}
   {{ o.form_contact(data.site.email) }}
