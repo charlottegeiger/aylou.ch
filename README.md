@@ -27,6 +27,14 @@ Chaque modification enregistrée sur la branche `main` met le site à jour en un
     cargo run
     python3 -m http.server -d dist
 
+## Code propre
+
+À faire une fois, pour qui modifie le code (`uv tool install pre-commit` pour l'obtenir) :
+
+    pre-commit install
+
+Chaque commit met alors en forme et vérifie les fichiers modifiés : Rust (rustfmt, clippy), JavaScript et CSS (Biome), Python (Ruff). Si un outil corrige quelque chose, le commit s'arrête : ajouter la correction et recommencer.
+
 ## Mise en page
 
 - **Accueil** : un lin animé, seul à l'arrivée, puis une présentation qui défile par-dessus, pour les personnes qui découvrent Aylou.

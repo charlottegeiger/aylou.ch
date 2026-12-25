@@ -8,12 +8,14 @@ const phrases = anime ? [...document.querySelectorAll('[data-eclaire]')] : [];
 phrases.forEach((phrase) => {
   const mots = phrase.textContent.split(/ +/);
   phrase.style.setProperty('--n', mots.length);
-  phrase.replaceChildren(...mots.flatMap((mot, i) => {
-    const span = document.createElement('span');
-    span.textContent = mot;
-    span.style.setProperty('--i', i);
-    return i ? [' ', span] : [span];
-  }));
+  phrase.replaceChildren(
+    ...mots.flatMap((mot, i) => {
+      const span = document.createElement('span');
+      span.textContent = mot;
+      span.style.setProperty('--i', i);
+      return i ? [' ', span] : [span];
+    }),
+  );
 });
 
 const accueil = document.body.classList.contains('page-accueil');
@@ -27,7 +29,9 @@ const dessiner = () => {
   document.body.classList.toggle('entamee', scrollY > (accueil ? innerHeight / 2 : 30));
 };
 let attente = 0;
-const surDefilement = () => { attente ||= requestAnimationFrame(dessiner); };
+const surDefilement = () => {
+  if (!attente) attente = requestAnimationFrame(dessiner);
+};
 addEventListener('scroll', surDefilement, { passive: true });
 addEventListener('resize', surDefilement);
 dessiner();
@@ -35,11 +39,15 @@ dessiner();
 // Sur l'accueil, le reste apparaît en douceur en entrant dans l'écran.
 // Les autres pages sont là pour servir vite : leur contenu ne bouge pas.
 if (accueil && anime) {
-  const guet = new IntersectionObserver((entrees) => entrees.forEach(({ isIntersecting, target }) => {
-    if (!isIntersecting) return;
-    target.classList.add('vu');
-    guet.unobserve(target);
-  }), { rootMargin: '0px 0px -12% 0px' });
+  const guet = new IntersectionObserver(
+    (entrees) =>
+      entrees.forEach(({ isIntersecting, target }) => {
+        if (!isIntersecting) return;
+        target.classList.add('vu');
+        guet.unobserve(target);
+      }),
+    { rootMargin: '0px 0px -12% 0px' },
+  );
   document.querySelectorAll('main>[data-lecture]>:not([data-eclaire]),.semaine li').forEach((element) => {
     if (element.getBoundingClientRect().top < innerHeight * 0.9) return;
     element.style.setProperty('--rang', [...element.parentElement.children].indexOf(element) % 4);
@@ -54,19 +62,26 @@ document.querySelectorAll(`[data-jour="${aujourdhui}"]`).forEach((jour) => jour.
 
 // Les dates passées disparaissent, à l'heure de Vevey (« sv » écrit les dates comme 2026-12-31).
 const ceJour = new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Zurich' }).format(new Date());
-document.querySelectorAll('[data-date]').forEach((element) => { element.hidden = element.dataset.date < ceJour; });
+document.querySelectorAll('[data-date]').forEach((element) => {
+  element.hidden = element.dataset.date < ceJour;
+});
 
 // Thérapies : filtrer par jour.
 const filtres = document.querySelectorAll('[data-filtre]');
-filtres.forEach((bouton) => bouton.addEventListener('click', () => {
-  filtres.forEach((b) => b.setAttribute('aria-pressed', b === bouton));
-  const appliquer = () => document.querySelectorAll('[data-jours]').forEach((carte) => {
-    carte.hidden = bouton.dataset.filtre !== '' && !carte.dataset.jours.split(' ').includes(bouton.dataset.filtre);
-  });
-  document.startViewTransition ? document.startViewTransition(appliquer) : appliquer();
-}));
+filtres.forEach((bouton) =>
+  bouton.addEventListener('click', () => {
+    filtres.forEach((b) => b.setAttribute('aria-pressed', b === bouton));
+    const appliquer = () =>
+      document.querySelectorAll('[data-jours]').forEach((carte) => {
+        carte.hidden = bouton.dataset.filtre !== '' && !carte.dataset.jours.split(' ').includes(bouton.dataset.filtre);
+      });
+    document.startViewTransition ? document.startViewTransition(appliquer) : appliquer();
+  }),
+);
 
 // Salles : « Réserver cette salle » la choisit dans le formulaire.
-document.querySelectorAll('[data-salle]').forEach((lien) => lien.addEventListener('click', () => {
-  document.querySelector(`[name="Salle"][value="${lien.dataset.salle}"]`).checked = true;
-}));
+document.querySelectorAll('[data-salle]').forEach((lien) =>
+  lien.addEventListener('click', () => {
+    document.querySelector(`[name="Salle"][value="${lien.dataset.salle}"]`).checked = true;
+  }),
+);

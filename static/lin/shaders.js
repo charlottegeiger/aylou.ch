@@ -1,9 +1,23 @@
 // One pass straight to the screen, in display colours: everything a pixel needs is known at the corners of the mesh,
 // or was drawn beforehand in two small images, the haze and the backdrop.
-import { BEAM_RADIUS, BOUNCE_LEVEL, BOUNCE_SLOPE, DUST_SPILL, EYE_DISTANCE, HAZE_COLOR, SUN, SUN_COLOR, WALL_DISTANCE, frameOf, vec } from './scenery.js';
+import {
+  BEAM_RADIUS,
+  BOUNCE_LEVEL,
+  BOUNCE_SLOPE,
+  DUST_SPILL,
+  EYE_DISTANCE,
+  frameOf,
+  HAZE_COLOR,
+  SUN,
+  SUN_COLOR,
+  vec,
+  WALL_DISTANCE,
+} from './scenery.js';
 
-const SHADOW_WIDTH = 2.2, SHADOW_DEPTH = 8; // m, the box the shadow map covers: across, the beam, as there is no shadow outside; along, any cloth
-const [RIGHT, UP] = frameOf(SUN), EYE = [0, 0, EYE_DISTANCE];
+const SHADOW_WIDTH = 2.2,
+  SHADOW_DEPTH = 8; // m, the box the shadow map covers: across, the beam, as there is no shadow outside; along, any cloth
+const [RIGHT, UP] = frameOf(SUN),
+  EYE = [0, 0, EYE_DISTANCE];
 
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DShadow;
@@ -48,15 +62,23 @@ void surface(out vec3 P, out vec3 U, out vec3 V, out vec3 bend, out vec2 g){
   }
 }`;
 
-export const SHADOW = [HEAD + SURFACE + `
-void main(){ vec3 P, U, V, bend; vec2 g; surface(P, U, V, bend, g); gl_Position = vec4(mapped(along(P)) * 2. - 1., 1); }`, `#version 300 es
-precision mediump float; void main(){}`];
+export const SHADOW = [
+  HEAD +
+    SURFACE +
+    `
+void main(){ vec3 P, U, V, bend; vec2 g; surface(P, U, V, bend, g); gl_Position = vec4(mapped(along(P)) * 2. - 1., 1); }`,
+  `#version 300 es
+precision mediump float; void main(){}`,
+];
 
 const FULLSCREEN = `#version 300 es
 out vec2 e; void main(){ e = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1.; gl_Position = vec4(e, 1, 1); }`;
 
 /** Off-screen: length of lit haze on each ray, up to each depth. In a square of 4 × 4 pixels, all take different samples. */
-export const HAZE = [FULLSCREEN, HEAD + `
+export const HAZE = [
+  FULLSCREEN,
+  HEAD +
+    `
 in vec2 e; out vec4 color;
 void main(){
   ivec2 i = ivec2(gl_FragCoord.xy) & 3, x = i ^ (i.yy * ivec2(1, 0)); // Bayer's order: bits of x ^ y and of y, interleaved and reversed
@@ -64,10 +86,14 @@ void main(){
   vec3 d = vec3(e * uFov, -1); vec2 t = crossing(d, 12.); float part = (t.y - t.x) / float(STEPS); vec4 lit = vec4(0);
   for (int k = 0; k < STEPS; k++) { float at = t.x + (float(k) + shift) * part; vec3 q = along(EYE + d * at); lit += beam(q.xy) * texture(uShadow, mapped(q)) * vec4(lessThan(vec3(at), DEPTHS.xyz), 1); }
   color = lit * part * length(d) / THICKEST;
-}`];
+}`,
+];
 
 /** Off-screen: the same haze, each pixel averaged with its neighbours so that every sample counts as much; and the developed image of the wall behind it. */
-export const BACKDROP = [FULLSCREEN, HEAD + `
+export const BACKDROP = [
+  FULLSCREEN,
+  HEAD +
+    `
 uniform sampler2D uRawHaze; in vec2 e; layout(location = 0) out vec4 haze; layout(location = 1) out vec4 color;
 void main(){
   vec2 uv = e * .5 + .5, s = (4. / 3.) / vec2(textureSize(uRawHaze, 0)); haze = vec4(0); // weights ½ 1 1 1 ½ along each axis
@@ -76,22 +102,32 @@ void main(){
   vec2 p = e * uFov * ${WALL_DISTANCE.toFixed(1)} - vec2(1.0, -2.6);
   vec3 c = mix(vec3(.042, .013, .007), vec3(.34, .115, .043), exp(-dot(p, p) / 9.)) * uAmbient * .93 + HAZE * haze.a * THICKEST * uHaze * uBeam;
   color = vec4(develop(c * vignette(e)), 1);
-}`];
+}`,
+];
 
 const GRAIN = `
 uniform sampler2D uGrain; uniform vec2 uGrainShift;
 /** Grain shows most in the mid tones. */
 vec3 grained(vec3 c){ float l = dot(c, vec3(.3, .6, .1)); return c + (texelFetch(uGrain, ivec2(gl_FragCoord.xy + uGrainShift) & 255, 0).rgb - .5) * uFilm * .17 * sqrt(max(l * (1.05 - l), .004)); }`;
 
-export const WALL = [FULLSCREEN, HEAD + GRAIN + `
-uniform sampler2D uBackdrop; in vec2 e; out vec4 color; void main(){ color = vec4(grained(texture(uBackdrop, e * .5 + .5).rgb), 1); }`];
+export const WALL = [
+  FULLSCREEN,
+  HEAD +
+    GRAIN +
+    `
+uniform sampler2D uBackdrop; in vec2 e; out vec4 color; void main(){ color = vec4(grained(texture(uBackdrop, e * .5 + .5).rgb), 1); }`,
+];
 
 const DEFOCUS = `
 uniform float uPupil, uFocus;
 /** Radius of the blur at distance d, in metres at that distance; its sign says on which side of the focus. */
 float defocus(float d){ return uPupil * (d - uFocus) / uFocus; }`;
 
-export const LINEN = [HEAD + SURFACE + DEFOCUS + `
+export const LINEN = [
+  HEAD +
+    SURFACE +
+    DEFOCUS +
+    `
 uniform mat4 uView; uniform vec2 uSize; uniform float uSpacing, uHeight;
 centroid out vec3 vN; out vec3 vV, vQ; out vec2 vUV, vE; out vec4 vLight; // vN: never beyond the edge of a facet; vQ: place in the beam; vE: in the image; vLight: sunbeam, depth, exposure, hollow
 out float vBlur;
@@ -99,7 +135,10 @@ void main(){
   vec3 P, U, V, bend; vec2 g; surface(P, U, V, bend, g); gl_Position = uView * vec4(P, 1); float d = EYE.z - P.z;
   vN = normalize(cross(V, U)); vV = EYE - P; vUV = g * uSpacing; vQ = along(P); vE = P.xy / (d * uFov); vLight = vec4(beam(vQ.xy) * uBeam, d, vignette(vE), dot(bend, vN) / uSpacing);
   vBlur = abs(defocus(d)) / (d * uFov.y) * uHeight * .5; // in pixels
-}`, HEAD + GRAIN + `
+}`,
+  HEAD +
+    GRAIN +
+    `
 uniform sampler2D uWeave, uSlices; uniform vec2 uSize; uniform float uTile; centroid in vec3 vN; in vec3 vV, vQ; in vec2 vUV, vE; in vec4 vLight; in float vBlur; out vec4 color;
 /** Share of the sun that reaches a place in the beam: a smooth average over 5 × 5 pixels of the shadow map. */
 float sunlit(vec3 q){
@@ -129,9 +168,13 @@ void main(){
   // Out of focus, the borders of the cloth fade over the width of the blur.
   vec2 cover = smoothstep(0., 1., edge / (pixels * (1. + 2. * vBlur)));
   color = vec4(grained(develop((c + HAZE * haze * uHaze * uBeam) * vLight.z)), cover.x * cover.y);
-}`];
+}`,
+];
 
-export const DUST = [HEAD + DEFOCUS + `
+export const DUST = [
+  HEAD +
+    DEFOCUS +
+    `
 layout(location = 0) in vec4 aPlace; layout(location = 1) in vec4 aMotion; layout(location = 2) in vec4 aShape;
 uniform mat4 uView; uniform float uTime, uHeight; uniform sampler2D uBackdrop; out vec2 vQ; flat out vec4 vSpot, vForm; flat out vec3 vInverse, vColor;
 vec3 turn(vec3 v, vec3 axis, float a){ float c = cos(a), s = sin(a); return v * c + cross(axis, v) * s + axis * dot(axis, v) * (1. - c); }
@@ -154,7 +197,8 @@ void main(){
   vColor = max(develop(y + light * vignette(centre)) - behind, 0.) / (1. - behind);
   vQ = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.) * (1.2 * sqrt(max(S.x, S.z)) + pixel); if (max(vColor.r, vColor.g) < .004 || d < .6) vQ = vec2(0);
   gl_Position = uView * vec4(M + vec3(vQ, 0), 1);
-}`, `#version 300 es
+}`,
+  `#version 300 es
 precision highp float; in vec2 vQ; flat in vec4 vSpot, vForm; flat in vec3 vInverse, vColor; out vec4 color;
 void main(){
   float R = vSpot.x, r = length(vQ) + 1e-6; vec2 w = vQ / r;
@@ -166,4 +210,5 @@ void main(){
   float whole = size * mix(outline, (.9 + .1 * outline) / blades, blurred), x = r / whole, soft = min(sqrt(max(1. - blurred, 0.)) * blurred + 1.2 * vSpot.y / whole, .5);
   float rim = 1. + vSpot.z * .55 * smoothstep(.55, .97, x) * (vSpot.z > 0. ? 1. : .5);
   color = vec4(vColor * smoothstep(1. + soft, 1. - soft, x) * mix(1., rim, smoothstep(.4, .9, blurred)), 1);
-}`];
+}`,
+];

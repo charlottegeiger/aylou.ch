@@ -1,4 +1,5 @@
 """What every piece of music needs: notes, envelopes, a mixing desk and a large room."""
+
 import numpy as np
 from scipy.signal import butter, oaconvolve, sosfilt
 
@@ -38,7 +39,12 @@ def room(rng):
     out = np.zeros((2, len(t)))
     both, left, right = rng.standard_normal((3, len(t)))
     for c, own in enumerate((left, right)):
-        for edges, decay, shared in (([80, 400], 6.0, 0.95), ([400, 1500], 5.0, 0.6), ([1500, 4500], 3.0, 0.4), ([4500, 9000], 1.3, 0.3)):
+        for edges, decay, shared in (
+            ([80, 400], 6.0, 0.95),
+            ([400, 1500], 5.0, 0.6),
+            ([1500, 4500], 3.0, 0.4),
+            ([4500, 9000], 1.3, 0.3),
+        ):
             noise = shared * both + np.sqrt(1 - shared**2) * own
             out[c] += band("band", edges, noise) * 10 ** (-3 * t / decay)
         out[c] *= ease(t / 0.05)

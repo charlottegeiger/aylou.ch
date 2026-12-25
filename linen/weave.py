@@ -14,14 +14,15 @@
 
 Everything is periodic: the square tiles seamlessly. The unit of length is the yarn spacing.
 """
+
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-YARNS = 512         # warp yarns, and as many weft yarns
-PIXELS = 4          # per yarn, in the image
-SUPERSAMPLING = 3   # subpixels per pixel, while computing
+YARNS = 512  # warp yarns, and as many weft yarns
+PIXELS = 4  # per yarn, in the image
+SUPERSAMPLING = 3  # subpixels per pixel, while computing
 N = YARNS * PIXELS
 rng = np.random.default_rng(7)
 
@@ -66,7 +67,9 @@ def spin(fibres_per_section, length, slubs):
     mass /= mass.mean()
     count = int(slubs * YARNS)
     clumps = lay_fibres(count, [7, 11, 18, 30], [0.5 + rng.exponential(0.55, count)])[0]
-    return np.sqrt(mass + clumps), standardize(tint) + 0.5 * np.minimum(clumps, 1.5) + 0.25 * rng.standard_normal((YARNS, 1))
+    return np.sqrt(mass + clumps), standardize(tint) + 0.5 * np.minimum(clumps, 1.5) + 0.25 * rng.standard_normal(
+        (YARNS, 1)
+    )
 
 
 def displace(radius, kappa=0.35):
@@ -74,7 +77,9 @@ def displace(radius, kappa=0.35):
     k = np.fft.fftfreq(YARNS)[:, None] * 2 * np.pi
     e = np.fft.fft(smooth(radius - radius.mean(), 2.0, 0.01), axis=0)
     push = np.fft.ifft(-1j * k / (k * k + kappa * kappa) * e, axis=0).real
-    slack = standardize(smooth(rng.standard_normal(radius.shape), 14, 2.5)) + 0.6 * standardize(smooth(rng.standard_normal(radius.shape), 5, 0.6))
+    slack = standardize(smooth(rng.standard_normal(radius.shape), 14, 2.5)) + 0.6 * standardize(
+        smooth(rng.standard_normal(radius.shape), 5, 0.6)
+    )
     return 0.55 * push + 0.10 * slack
 
 
@@ -115,7 +120,7 @@ def weave():
         gap = np.maximum(warp_height, weft_height) < -0.45
         # The tint darkens in the hollows of the crossings, where light does not enter.
         c = (0.60 + 0.085 * t) * (0.62 + 0.38 * np.clip((h + 0.35) / 0.95, 0, 1)) * np.where(gap, 0.55, 1)
-        tint[y0:y0 + 128] = c.reshape(128, SUPERSAMPLING, N, SUPERSAMPLING).mean((1, 3))
+        tint[y0 : y0 + 128] = c.reshape(128, SUPERSAMPLING, N, SUPERSAMPLING).mean((1, 3))
     return tint
 
 

@@ -16,7 +16,10 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 STATIC = Path(__file__).parent.parent / "static"
-SIZES = {"large": (1980, 900), "haut": (830, 1800)}  # the scene keeps its height in wide windows, its width in tall ones
+SIZES = {
+    "large": (1980, 900),
+    "haut": (830, 1800),
+}  # the scene keeps its height in wide windows, its width in tall ones
 RENDER = """async ([width, height]) => {
   const load = (name) => import(`/lin/${name}.js`);
   const [{ World }, { SETTINGS }, { Renderer, loadWeave }, { LEVELS }, { WARM_UP }] =
