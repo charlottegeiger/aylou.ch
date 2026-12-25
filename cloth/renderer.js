@@ -207,15 +207,15 @@ export class Renderer {
     gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     const l = {}; return { p, u: (n) => l[n] ??= gl.getUniformLocation(p, n) };
   }
-  resize() {
+  resize(zoom) {
     const c = this.canvas, dpr = Math.min(devicePixelRatio, 1.75), l = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
     if (c.width !== l || c.height !== h) { c.width = l; c.height = h; this.lens.resize(l, h); }
-    this.fov = fieldOfView(l / h); this.eye = [0, 0, EYE_DISTANCE]; this.view = projection(this.fov);
+    this.fov = fieldOfView(l / h, zoom); this.eye = [0, 0, EYE_DISTANCE]; this.view = projection(this.fov);
   }
 
-  /** count: visible dust particles; lights: { beam, ambient, haze }, relative intensities, and { aperture, focus, film, exposure }, see lens.js. */
+  /** count: visible dust particles; lights: { beam, ambient, haze }, relative intensities, { zoom }, see scenery.js, and { aperture, focus, film, exposure }, see lens.js. */
   render(cloth, dust, count, lights, frame) {
-    const { gl, P } = this; this.resize();
+    const { gl, P } = this; this.resize(lights.zoom);
     for (const g of [P.wallLight, P.wall, P.linen, P.dust]) { gl.useProgram(g.p); gl.uniform1f(g.u('uBeam'), lights.beam); gl.uniform1f(g.u('uAmbient'), lights.ambient); gl.uniform1f(g.u('uHaze'), lights.haze); }
     gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, cloth.nx + 2, cloth.ny + 2, 0, gl.RGBA, gl.FLOAT, cloth.texture());
     // The smoothed surface, once for all views.

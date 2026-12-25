@@ -6,8 +6,8 @@ import { weave } from './weave.js';
 import { FINE, World } from './world.js';
 
 const canvas = document.querySelector('canvas'), form = document.querySelector('form'), settings = controls(form), stats = form.appendChild(document.createElement('p'));
-const world = new World(settings, FINE, new Dust(3)), renderer = new Renderer(canvas, world.cloth, await weave()), stir = hand(canvas), { dt } = FINE;
-const step = () => { stir(world.fluid, settings.mouse, dt); world.step(settings); };
+const world = new World(settings, FINE, new Dust(3)), renderer = new Renderer(canvas, world.cloth, await weave()), stir = hand(canvas, settings), { dt } = FINE;
+const step = () => { stir(world.fluid, dt); world.step(settings); };
 for (let i = 0; i < 240; i++) step();
 
 let t0 = performance.now(), pending = 0, cost = 0, interval = 16, n = 0;

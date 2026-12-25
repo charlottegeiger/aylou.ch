@@ -12,16 +12,16 @@ export function frameOf([x, y, z]) { const d = unit(Math.abs(y) < 0.95 ? [z, 0, 
 /** Where the sun comes from. */
 export const SUN = unit([-0.46, 0.86, 0.16]);
 
-/** Tangents of the half field of view, horizontal then vertical. */
-export const fieldOfView = (aspect) => { const f = Math.max(0.205, 0.165 / aspect); return [f * aspect, f]; };
+/** Tangents of the half field of view, horizontal then vertical. zoom: as on a camera, how many times longer the lens is. */
+export const fieldOfView = (aspect, zoom) => { const f = Math.max(0.205, 0.165 / aspect) / zoom; return [f * aspect, f]; };
 /** From the world to the image, for a lens at EYE_DISTANCE looking along −z. */
 export function projection([fx, fy]) {
   const near = 0.5, far = 12, a = -(far + near) / (far - near);
   return new Float32Array([1 / fx, 0, 0, 0, 0, 1 / fy, 0, 0, 0, 0, a, -1, 0, 0, -a * EYE_DISTANCE - 2 * far * near / (far - near), EYE_DISTANCE]);
 }
 /** Point of the plane z = 0 seen at a point of the page. */
-export function unproject(canvas, x, y) {
-  const b = canvas.getBoundingClientRect(), [fx, fy] = fieldOfView(b.width / b.height);
+export function unproject(canvas, zoom, x, y) {
+  const b = canvas.getBoundingClientRect(), [fx, fy] = fieldOfView(b.width / b.height, zoom);
   return [((x - b.left) / b.width * 2 - 1) * fx * EYE_DISTANCE, (1 - (y - b.top) / b.height * 2) * fy * EYE_DISTANCE];
 }
 /** A list of numbers in GLSL. */

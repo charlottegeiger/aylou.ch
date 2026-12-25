@@ -1,18 +1,16 @@
 import { controls } from '../controls.js';
 import { hand } from '../hand.js';
-import { fieldOfView } from '../scenery.js';
 import { LIGHT, World } from '../world.js';
 import { Grains } from './grains.js';
 import { Pace } from './pace.js';
 import { Renderer, loadWeave } from './renderer.js';
 
-const canvas = document.querySelector('canvas'), form = document.querySelector('form'), settings = controls(form), stats = form.appendChild(document.createElement('p')), { dt } = LIGHT;
-const dust = new Grains(3); dust.resize(fieldOfView(canvas.clientWidth / canvas.clientHeight));
-const world = new World(settings, LIGHT, dust), renderer = new Renderer(canvas, world.cloth, await loadWeave()), stir = hand(canvas);
+const canvas = document.querySelector('canvas'), form = document.querySelector('form'), settings = controls(form, { zoom: 1.5 }), stats = form.appendChild(document.createElement('p')), { dt } = LIGHT;
+const dust = new Grains(3), world = new World(settings, LIGHT, dust), renderer = new Renderer(canvas, world.cloth, await loadWeave()), stir = hand(canvas, settings);
 
 // The simulation takes long steps; the image shows the cloth on its way from one to the next.
 let before = world.cloth.texture().slice(), after = before.slice(); const between = before.slice();
-function step() { stir(world.fluid, settings.mouse, dt); world.step(settings); [before, after] = [after, before]; after.set(world.cloth.texture()); }
+function step() { stir(world.fluid, dt); world.step(settings); [before, after] = [after, before]; after.set(world.cloth.texture()); }
 for (let i = 0; i < 120; i++) step();
 
 let pending = 0, last = performance.now(), work = 0, n = 0;

@@ -10,18 +10,29 @@ const PER_VOLUME = 14.7;  // per m³, for a dust setting of 1
 const NEAR = 1.4, FAR = WALL_DISTANCE; // m, from the lens
 const LIFE = 24, EPOCH = 4096; // s, mean life; s, after which time starts again from zero, to stay precise
 
+/** Half width of the air kept alive at a distance from the lens, for a half tangent: the view and a margin for the blur. */
+const reach = (tangent, d) => tangent * d + 0.1;
+/** Of all that air, in m³. */
+const volume = ([x, y]) => { let v = 0; for (let i = 0; i < 64; i++) { const d = NEAR + (FAR - NEAR) * (i + 0.5) / 64; v += 4 * reach(x, d) * reach(y, d) * (FAR - NEAR) / 64; } return v; };
+
 export class Grains {
   constructor(most) { this.most = most; this.fov = [0, 0]; this.t = new Float32Array(0); this.time = 0; this.turn = 0; this.u = [0, 0, 0]; }
 
-  /** Fills a view of given half tangents with dust. */
+  /** Fills a view of given half tangents with dust. What was already in it stays, and new grains fill only what comes into view. */
   resize(fov) {
-    if (fov[0] === this.fov[0] && fov[1] === this.fov[1]) return;
-    this.fov = fov; this.volume = 0; for (let i = 0; i < 64; i++) { const d = NEAR + (FAR - NEAR) * (i + 0.5) / 64; this.volume += 4 * this.half(0, d) * this.half(1, d) * (FAR - NEAR) / 64; }
-    this.t = new Float32Array(STRIDE * this.count(this.most)); for (let i = 0; i < this.t.length / STRIDE; i++) this.birth(i, Math.random());
+    const before = this.fov, old = this.t; if (fov[0] === before[0] && fov[1] === before[1]) return;
+    const inside = (t, o, view) => [0, 1].every((a) => Math.abs(t[o + a]) < reach(view[a], EYE_DISTANCE - t[o + 2]));
+    const kept = old.length ? volume(fov.map((f, a) => Math.min(f, before[a]))) / volume(fov) : 1; let from = 0;
+    this.fov = fov; this.volume = volume(fov); const t = this.t = new Float32Array(STRIDE * this.count(this.most));
+    for (let i = 0; i < t.length / STRIDE; i++) {
+      if (Math.random() >= kept) { do this.birth(i, Math.random()); while (inside(t, STRIDE * i, before)); continue; }
+      while (from < old.length && !inside(old, from, fov)) from += STRIDE;
+      if (from < old.length) { t.set(old.subarray(from, from + STRIDE), STRIDE * i); from += STRIDE; } else this.birth(i, Math.random());
+    }
   }
   count(setting) { return Math.round(PER_VOLUME * this.volume * setting); }
-  /** Half width (axis 0) or height (axis 1) of the air kept alive at a distance from the lens: the view and a margin for the blur. */
-  half(axis, d) { return this.fov[axis] * d + 0.1; }
+  /** Along axis 0, the width, or 1, the height. */
+  half(axis, d) { return reach(this.fov[axis], d); }
 
   /** age: the part of its life already gone. */
   birth(i, age = 0) {

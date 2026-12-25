@@ -2,8 +2,7 @@
 // or was drawn beforehand in two small images, the haze and the backdrop.
 import { BEAM_RADIUS, BOUNCE_LEVEL, BOUNCE_SLOPE, DUST_SPILL, EYE_DISTANCE, HAZE_COLOR, SUN, SUN_COLOR, WALL_DISTANCE, frameOf, vec } from '../scenery.js';
 
-export const SUBDIVISION = 4;            // displayed facets per simulated cell
-export const SHADOW_EXTENT = 1.75;       // m, half size of the cube the shadow map covers
+const SHADOW_WIDTH = 2.2, SHADOW_DEPTH = 8; // m, the box the shadow map covers: across, the beam, as there is no shadow outside; along, any cloth
 const [RIGHT, UP] = frameOf(SUN), EYE = [0, 0, EYE_DISTANCE];
 
 const HEAD = `#version 300 es
@@ -12,7 +11,7 @@ uniform sampler2DShadow uShadow; uniform float uBeam, uAmbient, uHaze, uFilm; un
 const vec3 EYE = ${vec(EYE)}, SUN = ${vec(SUN)}, RIGHT = ${vec(RIGHT)}, UP = ${vec(UP)}, SUN_COLOR = ${vec(SUN_COLOR)}, HAZE = ${vec(HAZE_COLOR)};
 /** Position in the beam, then depth along it. */
 vec3 along(vec3 P){ return vec3(dot(P, RIGHT), dot(P, UP), -dot(P, SUN)); }
-vec3 mapped(vec3 q){ return q / ${(2 * SHADOW_EXTENT).toFixed(2)} + .5; }
+vec3 mapped(vec3 q){ return q / ${vec([SHADOW_WIDTH, SHADOW_WIDTH, SHADOW_DEPTH])} + .5; }
 /** The beam: its cross-section has the slightly irregular shape of the opening. With c + is = e^ia, no angle is needed. */
 float beam(vec2 q){
   float r = length(q) + 1e-5, c = q.x / r, s = q.y / r;
@@ -30,7 +29,7 @@ const vec4 DEPTHS = vec4(5.7, 6.2, 6.8, 7.3), GAPS = vec4(.5, .5, .6, .5); const
 vec3 develop(vec3 c){ return pow(c * (1. + c / 14.) / (1. + c), vec3(1. / 2.2)); }`;
 
 const SURFACE = `
-uniform sampler2D uPoints; uniform ivec2 uGrid;
+uniform sampler2D uPoints; uniform ivec2 uGrid; uniform int uFacets; // per side of a simulated cell
 void bases(float f, out vec4 w, out vec4 d, out vec4 c){
   float g = 1. - f;
   w = vec4(g*g*g, 3.*f*f*f - 6.*f*f + 4., -3.*f*f*f + 3.*f*f + 3.*f + 1., f*f*f) / 6.;
@@ -39,8 +38,8 @@ void bases(float f, out vec4 w, out vec4 d, out vec4 c){
 }
 /** The smooth surface through the simulated points: position, tangents U and V, bend = its Laplacian, g = place in the grid. */
 void surface(out vec3 P, out vec3 U, out vec3 V, out vec3 bend, out vec2 g){
-  ivec2 last = (uGrid - 1) * ${SUBDIVISION}; ivec2 id = ivec2(gl_VertexID % (last.x + 1), gl_VertexID / (last.x + 1));
-  g = vec2(id) / ${SUBDIVISION}.; ivec2 b = min(ivec2(g), uGrid - 2); vec2 f = g - vec2(b);
+  ivec2 last = (uGrid - 1) * uFacets; ivec2 id = ivec2(gl_VertexID % (last.x + 1), gl_VertexID / (last.x + 1));
+  g = vec2(id) / float(uFacets); ivec2 b = min(ivec2(g), uGrid - 2); vec2 f = g - vec2(b);
   vec4 wx, dx, cx, wy, dy, cy; bases(f.x, wx, dx, cx); bases(f.y, wy, dy, cy); P = U = V = bend = vec3(0);
   for (int j = 0; j < 4; j++) {
     vec3 p = vec3(0), u = vec3(0), c = vec3(0);
@@ -50,7 +49,7 @@ void surface(out vec3 P, out vec3 U, out vec3 V, out vec3 bend, out vec2 g){
 }`;
 
 export const SHADOW = [HEAD + SURFACE + `
-void main(){ vec3 P, U, V, bend; vec2 g; surface(P, U, V, bend, g); gl_Position = vec4(along(P) / ${SHADOW_EXTENT}, 1); }`, `#version 300 es
+void main(){ vec3 P, U, V, bend; vec2 g; surface(P, U, V, bend, g); gl_Position = vec4(mapped(along(P)) * 2. - 1., 1); }`, `#version 300 es
 precision mediump float; void main(){}`];
 
 const FULLSCREEN = `#version 300 es
@@ -111,7 +110,8 @@ float sunlit(vec3 q){
   return v / 144.;
 }
 void main(){
-  vec3 N = normalize(vN), V = normalize(vV); float facing = dot(N, V), side = facing < 0. ? -1. : 1.; N *= side; facing *= side;
+  // The side in view is that of the facet: near a fold, the smooth normal may already have turned away.
+  float side = gl_FrontFacing ? 1. : -1.; vec3 N = normalize(vN) * side, V = normalize(vV); float facing = max(dot(N, V), 0.);
   // Out of focus the lens averages the weave, as a smaller copy of the image does.
   float thread = texture(uWeave, vUV / uTile, log2(1. + .8 * vBlur)).r / .57;
   vec2 edge = min(vUV, uSize - vUV), pixels = max(vec2(length(vec2(dFdx(vUV.x), dFdy(vUV.x))), length(vec2(dFdx(vUV.y), dFdy(vUV.y)))), 1e-6);
@@ -119,7 +119,7 @@ void main(){
   vec3 linen = vec3(.262, .180, .118) * pow(vec3(max(thread, 0.)), vec3(1.45, 1.55, 1.75)) * (1. - .10 * hem - .28 * seam), through = vec3(.30, .165, .075) * .355 * (1. - .5 * hem);
   float fuzz = 1. - facing; fuzz *= fuzz * fuzz; float g = dot(N, SUN);
   // Seen from the sun, the average must not reach the cloth it lights: it is taken off the surface, by its own radius.
-  float v = sunlit(vQ + along(N) * (g < 0. ? -1. : 1.) * (2.5 * ${(2 * SHADOW_EXTENT).toFixed(2)} / float(textureSize(uShadow, 0).x) + .004));
+  float v = sunlit(vQ + along(N) * (g < 0. ? -1. : 1.) * (2.5 * ${SHADOW_WIDTH.toFixed(2)} / float(textureSize(uShadow, 0).x) + .004));
   vec3 sun = SUN_COLOR * vLight.x;
   vec3 c = linen * sun * (v * (max(g, 0.) + .22 * fuzz * smoothstep(0., .3, g)) + 1.1 * linen * (1. - v) * max(g, 0.)) + through * sun * v * max(-g, 0.);
   // Bounced light: summed over all directions, a brightness that varies as a slope gives exactly a slope in N.y.
