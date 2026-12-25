@@ -29,7 +29,7 @@ Chaque modification enregistrée sur la branche `main` met le site à jour en un
 
 ## Mise en page
 
-- **Accueil** : une longue présentation animée au défilement, pour les personnes qui découvrent Aylou. Elle ne contient aucune information qui ne soit aussi sur une autre page : on peut la sauter sans rien manquer.
+- **Accueil** : une longue présentation animée au défilement, pour les personnes qui découvrent Aylou.
 - **Autres pages** : pratiques et directes, sans animation superflue.
 - **Texte** : trois styles seulement, définis en haut de `static/style.css` (`--grand-titre`, `--petit-titre`, `--texte`). Ne pas en ajouter d'autre.
 - **Photos** : environ 1000 px de large dans `static/img/`. Pour une photo affichée en grand, ajouter une version de 2200 px sous le même nom dans `static/img/grand/` : le site choisit tout seul.
