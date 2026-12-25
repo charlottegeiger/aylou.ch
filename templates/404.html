@@ -1,5 +1,5 @@
 {% extends "base.html" %}
+{% block entete %}{{ o.entete("Cette page n’existe pas", "Le lien est peut-être ancien.") }}{% endblock %}
 {% block contenu %}
-{{ o.entete("Cette page n’existe pas", "Le lien est peut-être ancien.") }}
 <section class="large"><a class="bouton" href="{{ url('/') }}">Retour à l’accueil</a></section>
 {% endblock %}

@@ -10,8 +10,8 @@ export const WARM_UP = 240;
 const SLICE = 6; // ms of them at a time, so that the page stays responsive
 
 /** Plays the scene in a canvas. settings may change at any time. forces: functions of (air, dt) that act on the air before each step.
- *  shown: called after each image with the pace and the work it took, in ms. */
-export async function play(canvas, settings, forces, shown = () => {}) {
+ *  shown: called after each image with the pace and the work it took, in ms. needed: while it returns false, everything rests. */
+export async function play(canvas, settings, forces, shown = () => {}, needed = () => true) {
   const weave = await loadWeave(), dust = new Grains(3), world = new World(settings, LIGHT, dust), renderer = new Renderer(canvas, world.cloth, weave);
   // The simulation takes long steps; the image shows the cloth on its way from one to the next.
   let before = world.cloth.texture().slice(), after = before.slice(); const between = before.slice();
@@ -25,7 +25,7 @@ export async function play(canvas, settings, forces, shown = () => {}) {
   };
   const pace = new Pace({ draw, set: (level) => renderer.set(level), finish: () => renderer.finish() });
   requestAnimationFrame(function loop(t) {
-    requestAnimationFrame(loop); if (!pace.due(t)) return;
+    requestAnimationFrame(loop); if (!needed()) { last = t; return; } if (!pace.due(t)) return;
     const start = performance.now(); pending = Math.min(pending + Math.max(t - last, 0) / 1000, 2 * dt); last = t; while (pending >= dt) { step(); pending -= dt; }
     draw(); shown(pace, performance.now() - start);
   });

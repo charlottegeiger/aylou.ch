@@ -1,13 +1,9 @@
 {% extends "base.html" %}
-{# Pas de barre en haut : Safari sur iPhone y mettrait une bande unie, devant la toile. Un bouton flottant ouvre le menu ;
-   un gong le rejoint pendant la musique, pour l'arrêter de partout. #}
-{% block barre %}<header class="flottant">{{ o.gong() }}{{ o.burger() }}</header>{% endblock %}
-{% block contenu %}
-{# L'accueil est une présentation : une idée par écran, posée sur un lin qui bouge dans la lumière.
-   Le lin est animé par static/accueil.js ; sans lui, une image fixe reste à sa place.
-   Le soleil baisse quand un élément [data-lecture] passe devant. #}
-<div class="fond" aria-hidden="true"><div><div class="toile"><canvas></canvas></div></div></div>
-
+{# Ni barre ni papier : le lin seul, un bouton flottant pour le menu, et un gong qui le rejoint pendant la musique, pour l'arrêter de partout. #}
+{% block barre %}{% endblock %}
+{% block gong %}{{ o.gong() }}{% endblock %}
+{# L'accueil est une présentation : une idée par écran. #}
+{% block page %}
 <div class="seuil">
   <p><span role="img" aria-label="Aylou">{{ o.mot() }}</span>{{ o.gong() }}</p>
   <a class="descendre" href="#bienvenue">Faites défiler<i></i></a>
@@ -89,7 +85,5 @@
   {{ o.coordonnees(data.site) }}
   <a class="bouton clair" href="{{ url('/contact/') }}">Écrire un message</a>
 </section>
-{{ modules() }}
-<script type="module" src="{{ url('/accueil.js') }}"></script>
 <script type="module" src="{{ url('/gong.js') }}"></script>
 {% endblock %}

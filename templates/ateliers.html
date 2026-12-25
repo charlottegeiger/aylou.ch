@@ -1,6 +1,6 @@
 {% extends "base.html" %}
+{% block entete %}{{ o.entete("Ateliers", "« Des moments à part pour explorer, ressentir et prendre soin de soi, ensemble. »") }}{% endblock %}
 {% block contenu %}
-{{ o.entete("Ateliers", "« Des moments à part pour explorer, ressentir et prendre soin de soi, ensemble. »") }}
 {% for a in data.ateliers.atelier %}
 <section class="large atelier" id="{{ a.id }}">
   <div class="atelier-photo">{{ o.photo(a.image, "Affiche : " ~ a.nom, lazy=false, largeur="(max-width:56rem) 26rem, 32rem") }}</div>
@@ -18,7 +18,7 @@
   </div>
 </section>
 {% endfor %}
-<section class="lin">
+<section class="brun">
   <div class="large">
     <h2>Les pratiques du dimanche soir</h2>
     <p class="chapo">{{ data.dimanches.intro }}</p>

@@ -18,9 +18,9 @@ phrases.forEach((phrase) => {
 
 const accueil = document.body.classList.contains('page-accueil');
 
-// Sur iPhone, la page d'accueil commence par un débord (style.css) : on se tient juste après,
+// Sur iPhone, la page commence par un débord (style.css) : on se tient juste après,
 // pour que la toile passe aussi derrière l'heure. Le défilement lui-même reste celui du téléphone.
-const debord = accueil ? parseFloat(getComputedStyle(document.body).paddingTop) : 0;
+const debord = parseFloat(getComputedStyle(document.body).paddingTop);
 const sortirDuDebord = (behavior) => { if (scrollY < debord) scrollTo({ top: debord, behavior }); };
 if (debord) {
   sortirDuDebord('instant');
@@ -33,7 +33,7 @@ const dessiner = () => {
     const { top, height } = phrase.getBoundingClientRect();
     phrase.style.setProperty('--p', borne((innerHeight * 0.8 - top) / (height + innerHeight * 0.3)).toFixed(4));
   });
-  document.body.classList.toggle('entamee', scrollY > (accueil ? innerHeight / 2 : 30));
+  document.body.classList.toggle('entamee', scrollY > (accueil ? innerHeight / 2 : debord + 30));
 };
 let attente = 0;
 const surDefilement = () => { attente ||= requestAnimationFrame(dessiner); };
@@ -42,14 +42,14 @@ addEventListener('resize', surDefilement);
 dessiner();
 
 // Sur l'accueil, le reste apparaît en douceur en entrant dans l'écran.
-// Les autres pages sont là pour servir vite : rien n'y bouge.
+// Les autres pages sont là pour servir vite : leur contenu ne bouge pas.
 if (accueil && anime) {
   const guet = new IntersectionObserver((entrees) => entrees.forEach(({ isIntersecting, target }) => {
     if (!isIntersecting) return;
     target.classList.add('vu');
     guet.unobserve(target);
   }), { rootMargin: '0px 0px -12% 0px' });
-  document.querySelectorAll('[data-lecture]>:not([data-eclaire]),.semaine li').forEach((element) => {
+  document.querySelectorAll('main>[data-lecture]>:not([data-eclaire]),.semaine li').forEach((element) => {
     if (element.getBoundingClientRect().top < innerHeight * 0.9) return;
     element.style.setProperty('--rang', [...element.parentElement.children].indexOf(element) % 4);
     element.classList.add('monte');

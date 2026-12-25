@@ -11,7 +11,7 @@
   --petit-titre:400 1.75rem/1.2 Cormorant,"Cormorant Garamond",Georgia,serif;
   --texte:400 1.0625rem/1.7 Lora,Georgia,serif;
 
-  --marge:clamp(1.25rem,5vw,4rem); --vide:clamp(4.5rem,9vw,8rem); --rayon:1rem;
+  --marge:clamp(1.25rem,5vw,4rem); --vide:clamp(4.5rem,9vw,8rem); --rayon:1rem; --bouton-haut:1rem;
   --glisse:cubic-bezier(.2,.7,.2,1);
 }
 /* Hors accueil : pages pratiques, plus compactes */
@@ -21,7 +21,7 @@ body:not(.page-accueil,.page-a-propos){--vide:clamp(3.5rem,6vw,5.5rem)}
 html{scroll-behavior:smooth;scroll-padding-top:6rem;-webkit-text-size-adjust:100%}
 html{scrollbar-gutter:stable} /* la place de la barre de défilement reste : rien ne bouge quand un menu ou une fiche s'ouvre */
 html:has(:popover-open){overflow:hidden}
-body{margin:0;background:var(--creme);color:var(--encre);font:var(--texte);overflow-wrap:break-word;overflow-x:clip}
+body{--debord:0rem;position:relative;margin:0;padding-top:var(--debord);background:#3f2616;color:var(--encre);font:var(--texte);overflow-wrap:break-word;overflow-x:clip}
 h1,h2,blockquote,.menu-plein a{font:var(--grand-titre)}
 h3,.therapeute h2,.jour h2,.creneau strong,.tuile strong,.dates strong,.agenda strong,.valeur,.newsletter h2,.fiche h4{font:var(--petit-titre);font-variant-numeric:lining-nums}
 button,input,select,textarea,.salle h3{font:var(--texte)}
@@ -40,7 +40,9 @@ button{color:inherit;background:none;border:0;padding:0;text-align:inherit;curso
 .sans-date,[data-dates]:not(:has(li:not([hidden]))){display:none!important}
 [data-dates]:not(:has(li:not([hidden])))+.sans-date{display:block!important}
 main ul,.menu ul,.menu-plein ul,.pied ul{list-style:none;margin:0;padding:0}
-main>section{margin-block:var(--vide)}
+.papier{display:flow-root;background:var(--creme)}
+.couverte{background:var(--creme)} /* le papier couvre la fenêtre : Safari teinte de cette couleur les bords de l'écran */
+:is(main,.papier)>section{margin-block:var(--vide)}
 .large{width:min(100% - 2*var(--marge),76rem);margin-inline:auto}
 .surtitre{color:var(--brun);margin-bottom:.8rem}
 .qui{color:var(--brun);margin:.3rem 0 1.1rem}
@@ -61,8 +63,7 @@ section>.large>h2,section.large>h2{margin-bottom:clamp(2rem,4vw,3.2rem)}
 .suite:hover,a:hover>.suite,button:hover>.suite{background-size:35% 1px}
 
 /* Barre du haut */
-.barre{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:2rem;padding:1.4rem max(var(--marge),(100% - 76rem)/2);color:var(--creme);transition:background .4s,color .4s,padding .4s}
-.entamee .barre{background:rgb(251 246 238/.96);color:var(--brun);padding-block:.85rem;box-shadow:0 1px 0 var(--trait)}
+.barre{position:absolute;top:var(--debord);inset-inline:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:2rem;height:calc(3rem + 2*var(--bouton-haut));padding-inline:max(var(--marge),(100% - 76rem)/2);color:var(--creme);transition:background .4s,color .4s,height .4s}
 .barre>a{color:inherit}
 .mot{display:block;width:8.6rem;fill:currentColor;fill-rule:evenodd;stroke:currentColor;stroke-width:3.5}
 .mot .delie{fill:none;stroke-width:9.6}
@@ -73,59 +74,52 @@ section>.large>h2,section.large>h2{margin-bottom:clamp(2rem,4vw,3.2rem)}
 .menu li:last-child a{border:1px solid;border-radius:9rem;padding:.5rem 1.3rem;background:none;transition:background .3s,color .3s}
 .menu li:last-child a:hover,.menu li:last-child [aria-current]{background:var(--creme);color:var(--nuit)}
 .entamee .menu li:last-child a:hover,.entamee .menu li:last-child [aria-current]{background:var(--brun);color:var(--creme)}
-/* Le bouton qui ouvre le menu et la croix qui le ferme sont au même endroit. */
-:root{--bouton-haut:1rem;--bouton-droite:calc(var(--marge) - .6rem)}
-.page-accueil{--bouton-droite:var(--marge)}
-.burger{display:none;width:3rem;height:3rem;margin-right:calc(var(--bouton-droite) - var(--marge));place-content:center;gap:8px}
-.burger i{display:block;width:1.8rem;height:1.5px;background:currentColor}
+/* Le bouton qui ouvre le menu et la croix qui le ferme sont au même endroit. Le bouton flotte, sans barre :
+   Safari sur iPhone mettrait derrière une barre une bande unie, devant la toile. */
+.flottant{display:none;position:fixed;top:var(--bouton-haut);right:var(--marge);z-index:20;gap:.6rem;color:var(--creme)}
+.page-accueil .flottant{display:flex}
+.flottant button{border:1px solid rgb(251 246 238/.4);border-radius:50%;background:rgb(46 26 12/.88)}
+.burger{display:grid;width:3rem;height:3rem;place-content:center;gap:8px}
+.burger i{display:block;width:1.3rem;height:1.5px;background:currentColor}
 .fermer{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%}
 .menu-plein{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:var(--terre);color:var(--creme);overflow:hidden}
 .menu-plein ul{height:100%;padding:5.5rem var(--marge) 2rem;overflow:auto;overscroll-behavior:contain}
 body:has(.menu-plein:popover-open){background:var(--terre)} /* Safari sur iPhone prolonge cette couleur derrière l'heure et sa barre */
-.menu-plein .fermer{position:absolute;top:var(--bouton-haut);right:var(--bouton-droite)}
+.menu-plein .fermer{position:absolute;top:var(--bouton-haut);right:var(--marge)}
 .menu-plein a{display:block;padding:min(.28em,1dvh) 0;color:inherit;text-decoration:none}
 .menu-plein [aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
 
-/* Le lin */
-.entete,.lin,.etoffe{color:var(--creme);background:linear-gradient(100deg,rgb(84 60 34/.62) 15%,rgb(84 60 34/.1) 75%),linear-gradient(rgb(84 60 34/.45),transparent 9rem),url(img/fond.webp) center/cover,#c29c6e;background-blend-mode:normal,normal,multiply}
-.entete :is(h1,.surtitre),.lin :is(h2,blockquote){color:inherit}
-main>.entete{margin-top:0}
-.entete{padding:clamp(6.5rem,9vw,8.5rem) 0 clamp(2.2rem,4vw,3.4rem)}
-main>.entete:has(+.chevauche){margin-bottom:0;padding-bottom:clamp(3.8rem,7vw,6rem)}
+/* En-tête */
+.entete{color:var(--creme);padding:clamp(6.5rem,9vw,8.5rem) 0 clamp(2.2rem,4vw,3.4rem)}
+main>.entete{margin:0}
+.entete:has(+.papier>.chevauche){padding-bottom:clamp(3.8rem,7vw,6rem)}
+.entete :is(h1,.surtitre){color:inherit}
 .entete h1{max-width:15em}
 .entete .chapo{max-width:44rem;margin:.8rem 0 0}
-.lin{padding-block:clamp(4.5rem,9vw,8rem);background-position:center,center,50% 30%}
-.lin h2{margin-bottom:.4em!important}
-.lin .chapo{margin-bottom:1.8rem}
-.lin blockquote{max-width:20em}
-.lin>blockquote.large{max-width:76rem}
 .chevauche{position:relative;margin-top:calc(-1*clamp(1.5rem,4vw,3.5rem))!important}
 
 .brun{background:var(--brun);color:var(--creme);padding-block:var(--vide)}
-.brun :is(h2,h3,.suite,strong){color:inherit}
+.brun :is(h2,h3,.suite,strong,blockquote){color:inherit}
 
-/* Accueil : tout est posé sur la toile, immobile derrière la page. Elle est collante et non fixe : Safari sur iPhone
-   cache ce qui est fixe derrière l'heure et sa barre d'adresse. --debord : ce qu'elle couvre là, au-delà de la fenêtre. */
-.page-accueil{--debord:0rem;position:relative;padding-top:var(--debord)}
+/* Le lin, immobile derrière la page. La toile est collante et non fixe : Safari sur iPhone cache ce qui est fixe
+   derrière l'heure et sa barre d'adresse. --debord : ce qu'elle couvre là, au-delà de la fenêtre. */
 .fond{position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none}
 .fond>div{position:absolute;inset:calc(-1*var(--debord)) 0 -20rem} /* de quoi rester immobile jusqu'en bas de la page */
-@supports (-webkit-touch-callout:none){.js .page-accueil{--debord:5rem}} /* iPhone et iPad : site.js ouvre la page juste après ce débord */
+@supports (-webkit-touch-callout:none){.js body{--debord:5rem}} /* iPhone et iPad : site.js ouvre la page juste après ce débord */
 .toile{position:sticky;top:calc(-1*var(--debord));height:calc(100lvh + 2*var(--debord));background:#5a3520 url(img/lin-large.webp) center/cover}
 @media (max-aspect-ratio:4/5){.toile{background-image:url(img/lin-haut.webp)}}
 .toile::after{content:"";position:absolute;inset:0;background:rgb(46 26 12/.5)} /* immobile, l'image reste sombre : le soleil n'y baisse pas */
 .toile canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity 1.6s}
 .toile.vivante canvas{opacity:1}
-.toile.vivante::after{opacity:0;transition:opacity 1.6s}
-.page-accueil{background:#3f2616;color:var(--creme)}
-.page-accueil main{--vide:clamp(9rem,38svh,22rem);text-shadow:0 0 1.4rem rgb(46 26 12/.55),0 0 .3rem rgb(46 26 12/.35)}
-.page-accueil main :is(h1,h2,h3,a:not(.bouton),.valeur,.suite){color:inherit}
-.page-accueil main .bouton{text-shadow:none}
-.page-accueil main img{border-radius:var(--rayon)}
-.flottant{position:fixed;top:var(--bouton-haut);right:var(--bouton-droite);z-index:20;display:flex;gap:.6rem;color:var(--creme)}
-.flottant button{border:1px solid rgb(251 246 238/.4);border-radius:50%;background:rgb(46 26 12/.88)}
-.flottant .burger{display:grid}
-.flottant .burger i{width:1.3rem}
+.toile.vivante::after{opacity:.56;transition:opacity 1.6s} /* de l'ombre pour les petits textes */
+.page-accueil .toile.vivante::after{opacity:0}
+.page-accueil main,.entete,.pied{text-shadow:0 0 1.4rem rgb(46 26 12/.55),0 0 .3rem rgb(46 26 12/.35)}
+:is(.page-accueil main,.pied) .bouton{text-shadow:none}
 
+/* Accueil */
+.page-accueil main{--vide:clamp(9rem,38svh,22rem);color:var(--creme)}
+.page-accueil main :is(h1,h2,h3,a:not(.bouton),.valeur,.suite){color:inherit}
+.page-accueil main img{border-radius:var(--rayon)}
 .seuil{position:relative;display:grid;place-items:center;height:100svh}
 
 .seuil>*{filter:drop-shadow(0 0 .12rem rgb(46 26 12/.75)) drop-shadow(0 0 .5rem rgb(46 26 12/.6)) drop-shadow(0 0 1.4rem rgb(46 26 12/.5));text-shadow:none} /* l'ombre suit les lettres : le lin peut être en plein soleil */
@@ -178,7 +172,6 @@ body.entamee .descendre{opacity:0}
 .espaces p{margin-bottom:0}
 
 .page-accueil .final .coordonnees{display:flex;flex-wrap:wrap;justify-content:center;gap:2rem clamp(2rem,6vw,6rem);margin:clamp(2rem,4vw,3rem) 0}
-.page-accueil .pied{background:rgb(46 26 12/.72)}
 
 .sable{background:var(--sable);padding-block:var(--vide);margin-bottom:0!important}
 
@@ -225,12 +218,12 @@ body.entamee .descendre{opacity:0}
 .creneau .suite{display:inline-block;margin-top:.4rem}
 .galerie,.affiches{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(2rem,3.5vw,3rem) clamp(1rem,2vw,1.6rem)}
 .tuile{display:block;width:100%;align-self:start;color:inherit;text-decoration:none}
-.tuile :is(img,.etoffe){width:100%;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:var(--rayon);margin-bottom:1rem;transition:filter .5s}
-.tuile:hover :is(img,.etoffe){filter:brightness(1.07)}
+.tuile :is(img,.sans-affiche){width:100%;aspect-ratio:1;object-fit:cover;object-position:top;border-radius:var(--rayon);margin-bottom:1rem;transition:filter .5s}
+.tuile:hover :is(img,.sans-affiche){filter:brightness(1.07)}
 .tuile span{display:block;line-height:1.5}
 .tuile strong{margin-bottom:.2rem}
 .affiches .tuile img{aspect-ratio:3/4}
-.tuile .etoffe{display:grid;place-items:center}
+.tuile .sans-affiche{display:grid;place-items:center;background:var(--terre);color:var(--creme)}
 #pratiques-dimanche{margin-bottom:0;scroll-margin-top:-2rem}
 #pratiques-dimanche h2{margin-bottom:.4em}
 .dates{display:flex;flex-wrap:wrap;gap:1.4rem 0;margin:clamp(2rem,4vw,3rem) 0 clamp(2.5rem,5vw,4rem)}
@@ -242,6 +235,7 @@ body.entamee .descendre{opacity:0}
 .fiche{width:min(100% - 2rem,68rem);max-height:min(90dvh,52rem);margin:auto;border:0;padding:0;border-radius:var(--rayon);background:var(--creme);color:var(--encre);overflow:auto;overscroll-behavior:contain}
 .fiche:popover-open{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}
 .fiche::backdrop{background:rgb(58 44 28/.62)}
+body:has(.fiche:popover-open){background:color-mix(in srgb,rgb(58 44 28) 62%,var(--creme))} /* à la place de la barre de défilement */
 .fiche>.fermer{position:sticky;top:.9rem;grid-area:1/2;justify-self:end;margin:.9rem .9rem 0 0;z-index:2;background:var(--creme);color:var(--brun)}
 .fiche>.fermer:hover{background:var(--sable)}
 .fiche-photo{grid-area:1/1;position:sticky;top:0;height:min(90dvh,52rem)}
@@ -268,7 +262,7 @@ body.entamee .descendre{opacity:0}
 .atelier-photo{border-radius:50% 50% var(--rayon) var(--rayon)/40% 40% var(--rayon) var(--rayon);overflow:hidden;aspect-ratio:4/5}
 .atelier-photo img{width:100%;height:100%;object-fit:cover}
 .agenda{display:flex;flex-wrap:wrap;gap:1.2rem 3rem;margin:1.8rem 0 2.2rem!important}
-.page-ateliers .lin{margin-bottom:0}
+.page-ateliers .brun{margin-bottom:0}
 
 /* Salles */
 .atouts{color:var(--brun);display:flex;flex-wrap:wrap;gap:.4rem 3rem}
@@ -276,8 +270,8 @@ body.entamee .descendre{opacity:0}
 .page-salles .atouts{margin-bottom:calc(-.35*var(--vide))}
 .atouts p{margin:0}
 .salle{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(2rem,6vw,5.5rem);align-items:center;scroll-margin-top:6rem}
-.salle:nth-of-type(odd){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
-.salle:nth-of-type(odd) .salle-photos{order:2}
+.salle:nth-of-type(even){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.salle:nth-of-type(even) .salle-photos{order:2}
 .salle-photos img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--rayon)}
 .salle-photos.duo img:first-child{aspect-ratio:3/2}
 .duo img:nth-child(2){aspect-ratio:3/2;object-position:center 85%;width:62%;margin:-14% 0 0 -7%;border:.7rem solid var(--creme);border-radius:calc(var(--rayon) + .7rem);position:relative}
@@ -291,7 +285,7 @@ body.entamee .descendre{opacity:0}
 
 /* À propos */
 .voute{width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center 62%;border-radius:50% 50% var(--rayon) var(--rayon)/42% 42% var(--rayon) var(--rayon)}
-.page-a-propos main>.entete:has(+.chevauche){padding-bottom:clamp(7.5rem,17vw,15rem)}
+.page-a-propos .entete:has(+.papier>.chevauche){padding-bottom:clamp(7.5rem,17vw,15rem)}
 .page-a-propos .chevauche{margin-top:calc(-1*clamp(4rem,10vw,9rem))!important}
 .chapitre{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:1.5rem clamp(2rem,7vw,7rem);align-items:start}
 .chapitre header{position:sticky;top:7rem}
@@ -301,7 +295,7 @@ body.entamee .descendre{opacity:0}
 .final .chapo{max-width:34rem;margin:0 auto 2rem}
 
 /* Pied de page */
-.pied{background:var(--terre);color:var(--creme);padding:var(--vide) 0 2rem}
+.pied{color:var(--creme);padding:var(--vide) 0 2rem}
 .pied a{color:inherit}
 .pied-grille{display:grid;grid-template-columns:1.2fr .8fr 1.2fr;gap:3rem clamp(2rem,6vw,6rem);align-items:start}
 .pied-logo{width:16rem;margin-bottom:1.5rem}
@@ -341,6 +335,10 @@ body.entamee .descendre{opacity:0}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
+@media (min-width:56.01rem){
+  .barre{position:fixed;top:0;height:5.8rem}
+  .entamee .barre{background:rgb(251 246 238/.96);color:var(--brun);height:4.7rem;box-shadow:0 1px 0 var(--trait)}
+}
 @media (max-width:68rem){
   .therapeutes{grid-template-columns:1fr;max-width:46rem}
   .planning{grid-template-columns:1fr;padding:.4rem 1.2rem}
@@ -363,10 +361,9 @@ body.entamee .descendre{opacity:0}
   .semaine li{grid-template-columns:8.5rem 1fr}
   .semaine li p{display:grid}
   .menu{display:none}
-  .barre,.entamee .barre{padding-block:var(--bouton-haut)}
-  .burger{display:grid}
-  .contact,.atelier,.salle,.salle:nth-of-type(odd),.chapitre{grid-template-columns:minmax(0,1fr)}
-  .salle:nth-of-type(odd) .salle-photos{order:0}
+  .flottant{display:flex}
+  .contact,.atelier,.salle,.salle:nth-of-type(even),.chapitre{grid-template-columns:minmax(0,1fr)}
+  .salle:nth-of-type(even) .salle-photos{order:0}
   .chapitre header{position:static}
   .atelier-photo{max-width:26rem}
   .pied-grille{grid-template-columns:1fr 1fr}

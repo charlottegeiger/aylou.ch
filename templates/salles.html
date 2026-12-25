@@ -1,6 +1,6 @@
 {% extends "base.html" %}
+{% block entete %}{{ o.entete("Location de salles pour thérapeutes, ateliers et cours", "Trois espaces thérapeutiques entièrement aménagés, dans une ambiance chaleureuse, pensés pour les praticien·ne·s.") }}{% endblock %}
 {% block contenu %}
-{{ o.entete("Location de salles pour thérapeutes, ateliers et cours", "Trois espaces thérapeutiques entièrement aménagés, dans une ambiance chaleureuse, pensés pour les praticien·ne·s.") }}
 <nav class="large raccourcis" aria-label="Aller à une salle">
 {% for s in data.salles.salle %}
   <a href="#{{ s.id }}">{{ s.nom }}</a>

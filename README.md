@@ -30,13 +30,13 @@ Chaque modification enregistrée sur la branche `main` met le site à jour en un
 ## Mise en page
 
 - **Accueil** : un lin animé, seul à l'arrivée, puis une présentation qui défile par-dessus, pour les personnes qui découvrent Aylou.
-- **Autres pages** : pratiques et directes, sans animation superflue.
+- **Autres pages** : pratiques et directes. Le même lin apparaît tout en haut et tout en bas ; entre les deux, rien ne bouge.
 - **Texte** : trois styles seulement, définis en haut de `static/style.css` (`--grand-titre`, `--petit-titre`, `--texte`). Ne pas en ajouter d'autre.
 - **Photos** : environ 1000 px de large dans `static/img/`. Pour une photo affichée en grand, ajouter une version de 2200 px sous le même nom dans `static/img/grand/` : le site choisit tout seul.
 
 ## Le lin animé
 
-Derrière l'accueil, un drap de lin est simulé dans l'air et la lumière : `static/lin/` contient la simulation et son image, `static/accueil.js` la pose dans la page et baisse le soleil quand un texte passe devant. Elle s'adapte à la machine. Une image fixe la remplace pour les personnes qui préfèrent moins de mouvement, et sur les navigateurs qui ne savent pas l'afficher.
+Derrière les pages, un drap de lin est simulé dans l'air et la lumière : `static/lin/` contient la simulation et son image, `static/toile.js` la pose dans la page et baisse le soleil quand un texte passe devant. Elle s'adapte à la machine, et se repose quand rien ne la montre. Une image fixe la remplace pour les personnes qui préfèrent moins de mouvement, et sur les navigateurs qui ne savent pas l'afficher.
 
 `cloth/` est son atelier, qui n'est pas publié avec le site. Pour le voir, lancer `python3 -m http.server` à la racine :
 

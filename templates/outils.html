@@ -59,7 +59,7 @@
 
 {# Bandeau de lin en haut des pages intérieures. #}
 {% macro entete(titre, chapo="", surtitre="") %}
-<section class="entete">
+<section class="entete" data-lecture>
   <div class="large">
     {% if surtitre %}<p class="surtitre">{{ surtitre }}</p>{% endif %}
     <h1>{{ titre }}</h1>
@@ -85,10 +85,6 @@
   <path d="M 1585.2 170.2 H 1628 V 402.7 C 1628 479 1682.1 529.7 1735.1 529.7 C 1803.2 529.7 1856.8 479.5 1856.8 404.8 C 1856.8 293.4 1851.5 213 1820.5 170.2 H 1863.5 V 406.3 C 1863.5 481.4 1808.4 537.6 1726.9 537.6 C 1645.3 537.6 1585.2 480.4 1585.2 402.7 Z"/>{# U #}
   <path class="delie" d="M 335.4 179 C 291.9 253.2 204.1 427.3 204.1 499.4 C 204.1 513.4 208.6 535.5 232.2 535.5 C 258.8 535.5 262.7 497.1 282.4 461.4 C 300.6 428.4 334.5 395.5 402.7 393.5"/>{# délié du A #}
 </svg>
-{%- endmacro %}
-
-{% macro burger() %}
-<button class="burger" type="button" popovertarget="menu-plein" aria-label="Ouvrir le menu"><i></i><i></i></button>
 {%- endmacro %}
 
 {% macro coordonnees(site) %}
