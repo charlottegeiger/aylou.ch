@@ -1,4 +1,4 @@
-// The whole scene for slow machines, in one canvas: the simulation, the pace and the images.
+// The whole scene, in one canvas: the simulation, the pace and the images.
 import { Pace } from './pace.js';
 import { Renderer, loadWeave } from './renderer.js';
 import { World } from './world.js';

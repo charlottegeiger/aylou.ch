@@ -38,10 +38,7 @@ Chaque modification enregistrée sur la branche `main` met le site à jour en un
 
 Derrière les pages, un drap de lin est simulé dans l'air et la lumière. `linen/` contient la simulation, en Rust, que `cargo run` compile pour les navigateurs (WebAssembly) ; `static/lin/` la dessine, `static/toile.js` la pose dans la page et baisse le soleil quand un texte passe devant. Elle s'adapte à la machine, et se repose quand rien ne la montre. Une image fixe la remplace pour les personnes qui préfèrent moins de mouvement, et sur les navigateurs qui ne savent pas l'afficher. Les premières peuvent l'animer quand même, avec le bouton de la brise que l'accueil leur montre à côté du gong.
 
-`cloth/` est son atelier, qui n'est pas publié avec le site. Pour le voir, lancer `cargo run`, puis `python3 -m http.server` à la racine :
-
-- `http://localhost:8000/cloth/light/` : le lin du site, avec des curseurs pour la lumière et la caméra. Les réglages retenus s'écrivent dans `static/lin/settings.js`, puis `uv run cloth/still.py` refait l'image fixe.
-- `http://localhost:8000/cloth/` : la version la plus fine, pour les cartes graphiques puissantes. `film.mjs` la filme sans navigateur.
+`cloth/` est son atelier, qui n'est pas publié avec le site : des curseurs pour la lumière et la caméra. Pour le voir, lancer `cargo run`, puis `python3 -m http.server` à la racine, et ouvrir `http://localhost:8000/cloth/`. Les réglages retenus s'écrivent dans `static/lin/settings.js`, puis `uv run cloth/still.py` refait l'image fixe. `cloth/weave.py` tisse l'image de la toile.
 
 ## Les plans
 
@@ -56,5 +53,3 @@ Les noms des lieux sont posés à la main dans `templates/contact.html`. La ment
 Sur l'accueil, un petit gong lance la musique (`static/gong.js`) : personne ne l'entend sans l'avoir demandé. Elle est composée et jouée par un programme, et n'appartient donc qu'à Aylou. Pour la changer, modifier `music/flute.py`, où les notes sont écrites en toutes lettres, puis :
 
     uv run music/flute.py static/son/flute.m4a
-
-`music/film.py` compose de la même façon la musique du film du lin.

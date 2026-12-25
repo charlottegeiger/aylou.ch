@@ -1,4 +1,4 @@
-// The renderer for slow machines: a shadow map, a small image of the haze and of the wall, then the cloth and the dust in one pass, straight to the screen.
+// The renderer, light enough for slow machines: a shadow map, a small image of the haze and of the wall, then the cloth and the dust in one pass, straight to the screen.
 import { fieldOfView, projection } from './scenery.js';
 import { STRIDE } from './world.js';
 import { BACKDROP, DUST, HAZE, LINEN, SHADOW, WALL } from './shaders.js';

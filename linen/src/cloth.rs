@@ -346,19 +346,12 @@ impl Neighbours {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::LINEN;
 
     #[test]
     fn the_threads_hardly_stretch_in_the_wind() {
-        let weave = Weave {
-            size: [5.2, 3.8],
-            spacing: 0.1,
-            thickness: 0.06,
-            bend: 2,
-            substeps: 3,
-            lookout: 3,
-        };
         let mut air = Fluid::new([16, 8, 8], 0.1);
-        let mut cloth = Cloth::new(weave, || 0.5);
+        let mut cloth = Cloth::new(LINEN, || 0.5);
         for i in 0..900 {
             if i % 3 == 0 {
                 air.advance(0.9);

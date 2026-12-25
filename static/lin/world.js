@@ -1,19 +1,15 @@
 // The linen, the air and the dust, simulated in Rust: see linen/. Building the site compiles it into linen.wasm.
 import { EYE_DISTANCE, WALL_DISTANCE } from './scenery.js';
 
-/** Numbers per speck of dust; see Grain in linen/src/grains.rs and Flake in linen/src/flakes.rs. */
+/** Numbers per grain of dust; see Grain in linen/src/dust.rs. */
 export const STRIDE = 12;
-/** Where the simulation is, under the same version as this script. */
-export const SIMULATION = new URL('linen.wasm' + new URL(import.meta.url).search, import.meta.url);
+const SIMULATION = new URL('linen.wasm' + new URL(import.meta.url).search, import.meta.url); // under the same version as this script
 
 export class World {
-  /** fine: for powerful graphics cards; seed: of all its chance; source: the response that brings the simulation. */
-  static async load({ fine = false, seed = Math.random() * 2 ** 32, source = fetch(SIMULATION) } = {}) {
-    const { instance } = await WebAssembly.instantiateStreaming(source); return new World(instance.exports, fine, seed);
-  }
-  constructor(rust, fine, seed) {
-    const self = this.self = rust.create(fine, seed); this.rust = rust;
-    this.dt = rust.dt(self); this.cloth = { nx: rust.columns(self), ny: rust.rows(self), spacing: rust.spacing(self) }; // s; m
+  static async load() { const { instance } = await WebAssembly.instantiateStreaming(fetch(SIMULATION)); return new World(instance.exports); }
+  constructor(rust) {
+    const self = this.self = rust.create(Math.random() * 2 ** 32); this.rust = rust;
+    this.dt = rust.dt(); this.cloth = { nx: rust.columns(self), ny: rust.rows(self), spacing: rust.spacing(self) }; // s; m
   }
   numbers(start, count) { return new Float32Array(this.rust.memory.buffer, start, count); }
 

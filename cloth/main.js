@@ -1,22 +1,10 @@
-import { DEFAULTS, controls } from './controls.js';
+// The scene of the site, with sliders to tune it.
 import { hand } from '../static/lin/hand.js';
-import { Renderer } from './renderer.js';
-import { weave } from './weave.js';
-import { World } from '../static/lin/world.js';
+import { play } from '../static/lin/scene.js';
+import { controls } from './controls.js';
 
-const canvas = document.querySelector('canvas'), form = document.querySelector('form'), settings = controls(form, DEFAULTS), stats = form.appendChild(document.createElement('p'));
-const world = await World.load({ fine: true }), renderer = new Renderer(canvas, world.cloth, await weave()), stir = hand(canvas, settings), { dt } = world;
-const step = () => { stir(world); world.step(settings); };
-for (let i = 0; i < 240; i++) step();
-
-let t0 = performance.now(), pending = 0, cost = 0, interval = 16, n = 0;
-function loop(t) {
-  const d = t - t0; t0 = t; interval += (d - interval) * 0.05; pending = Math.min(pending + d / 1000, 2 * dt);
-  const start = performance.now();
-  while (pending >= dt * 0.98) { step(); pending -= dt; }
-  renderer.render(world.cloth, world.points(), world.dust(settings.dust), { ...settings, exposure: 1 }, Math.floor(t * 0.024)); // 24 frames of film per second
-  cost += (performance.now() - start - cost) * 0.05;
-  if (++n % 20 === 0) stats.textContent = `${Math.round(1000 / interval)} fps · ${cost.toFixed(1)} ms`;
-  requestAnimationFrame(loop);
-}
-requestAnimationFrame(loop);
+const canvas = document.querySelector('canvas'), form = document.querySelector('form'), settings = controls(form), stats = form.appendChild(document.createElement('p'));
+let work = 0, n = 0;
+await play(canvas, settings, [hand(canvas, settings)], (pace, ms) => {
+  work += (ms - work) * 0.05; if (++n % 30 === 0) stats.textContent = `level ${pace.index + 1} · ${canvas.width} × ${canvas.height} · ${work.toFixed(1)} ms`;
+});
