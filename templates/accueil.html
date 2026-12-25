@@ -5,7 +5,7 @@
 {# L'accueil est une présentation : une idée par écran. #}
 {% block page %}
 <div class="seuil">
-  <p><span role="img" aria-label="Aylou">{{ o.mot() }}</span>{{ o.gong() }}</p>
+  <p><span role="img" aria-label="Aylou">{{ o.mot() }}</span><span class="gestes">{{ o.gong() }}{{ o.brise() }}</span></p>
   <a class="descendre" href="#bienvenue">Faites défiler<i></i></a>
 </div>
 

@@ -23,7 +23,22 @@ addEventListener('scroll', mesurer, { passive: true }); addEventListener('resize
 const soleil = (_, dt) => { reglages.beam += (1 - Math.exp(-VITESSE * dt)) * (SETTINGS.beam * (PENOMBRE / SETTINGS.beam) ** lecture - reglages.beam); };
 
 // L'image fixe suffit à qui préfère moins de mouvement ou économise ses données, et aux navigateurs sans WebGL2.
-if (!matchMedia('(prefers-reduced-motion:reduce)').matches && !navigator.connection?.saveData) {
-  const canvas = toile.querySelector('canvas');
-  play(canvas, reglages, [hand(canvas, reglages), soleil], () => toile.classList.add('vivante'), () => !cache).catch((e) => console.info('Lin immobile :', e.message));
+// Sur l'accueil, la brise anime quand même le lin pour qui le demande ; le choix vaut pour les autres pages et les prochaines visites.
+const canvas = toile.querySelector('canvas'), brise = document.querySelector('.brise');
+const calme = matchMedia('(prefers-reduced-motion:reduce)');
+const memoire = (() => { try { localStorage.getItem('brise'); return localStorage; } catch { return {}; } })(); // certains navigateurs la refusent
+let vivant = false, tendu = false;
+
+function souffler() {
+  const sobre = calme.matches || !!navigator.connection?.saveData;
+  vivant = !sobre || memoire.brise === 'oui';
+  if (brise) { brise.hidden = !sobre; brise.setAttribute('aria-pressed', vivant); }
+  if (!vivant) toile.classList.remove('vivante');
+  if (!vivant || tendu) return;
+  tendu = true;
+  play(canvas, reglages, [hand(canvas, reglages), soleil], () => toile.classList.add('vivante'), () => vivant && !cache)
+    .catch((e) => { console.info('Lin immobile :', e.message); brise?.remove(); });
 }
+brise?.addEventListener('click', () => { memoire.brise = vivant ? 'non' : 'oui'; souffler(); });
+calme.addEventListener('change', souffler);
+souffler();

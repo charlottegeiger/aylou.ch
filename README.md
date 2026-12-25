@@ -36,7 +36,7 @@ Chaque modification enregistrée sur la branche `main` met le site à jour en un
 
 ## Le lin animé
 
-Derrière les pages, un drap de lin est simulé dans l'air et la lumière : `static/lin/` contient la simulation et son image, `static/toile.js` la pose dans la page et baisse le soleil quand un texte passe devant. Elle s'adapte à la machine, et se repose quand rien ne la montre. Une image fixe la remplace pour les personnes qui préfèrent moins de mouvement, et sur les navigateurs qui ne savent pas l'afficher.
+Derrière les pages, un drap de lin est simulé dans l'air et la lumière : `static/lin/` contient la simulation et son image, `static/toile.js` la pose dans la page et baisse le soleil quand un texte passe devant. Elle s'adapte à la machine, et se repose quand rien ne la montre. Une image fixe la remplace pour les personnes qui préfèrent moins de mouvement, et sur les navigateurs qui ne savent pas l'afficher. Les premières peuvent l'animer quand même, avec le bouton de la brise que l'accueil leur montre à côté du gong.
 
 `cloth/` est son atelier, qui n'est pas publié avec le site. Pour le voir, lancer `python3 -m http.server` à la racine :
 

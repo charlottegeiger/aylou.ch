@@ -43,12 +43,18 @@
 {%- elif nom == "fermer" %}<path d="m5 5 14 14M19 5 5 19"/>
 {%- elif nom == "tel" %}<path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/>
 {%- elif nom == "gong" %}<path d="M2.5 2.2c3.4 1.2 15.6 1.2 19 0M5 3v16.6M19 3v16.6M3.4 19.6h3.2M17.4 19.6h3.2"/><g><path d="M9.2 3.2v4.2M14.8 3.2v4.2"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.7"/><circle class="onde" cx="12" cy="12" r="31"/><circle class="onde" cx="12" cy="12" r="31"/></g>
+{%- elif nom == "brise" %}<path d="M2.5 8.6h10.6a2.9 2.9 0 1 0-2.8-3.7M2.5 12.4h16a2.9 2.9 0 1 1-2.8 3.7M2.5 16.2h7.2a2.4 2.4 0 1 1-2.3 3"/>
 {%- endif %}</svg>
 {%- endmacro %}
 
 {# Le gong lance et arrête la musique (static/gong.js). #}
 {% macro gong() %}
 <button class="gong" type="button" aria-label="Musique" aria-pressed="false">{{ icone("gong") }}</button>
+{%- endmacro %}
+
+{# La brise anime le lin pour qui a demandé moins de mouvement à son appareil : elle ne se montre qu'à ces personnes (static/toile.js). #}
+{% macro brise() %}
+<button class="brise" type="button" aria-label="Animer le fond" title="Animer le fond" aria-pressed="false" hidden>{{ icone("brise") }}</button>
 {%- endmacro %}
 
 {# Un élément daté porte data-date (son dernier jour) : site.js le cache une fois la date passée.
