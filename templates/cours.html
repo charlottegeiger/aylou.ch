@@ -53,18 +53,12 @@
   <div class="large">
     <h2>Les pratiques du dimanche soir</h2>
     <p class="chapo">{{ data.dimanches.intro }}</p>
-    <div class="dates">
-    {% for p in data.dimanches.periode %}
-      <div>
-        <h3>{{ p.titre }}</h3>
-        <ul>
-        {% for d in p.dates %}
-          <li><button type="button" popovertarget="{{ d.pratique }}"><strong>{{ d.jour }} {{ d.mois }}</strong>{{ d.nom }}</button></li>
-        {% endfor %}
-        </ul>
-      </div>
+    <ul class="dates" data-dates>
+    {% for d in data.dimanches.dates|sort(attribute="jour") %}
+      <li data-date="{{ d.jour }}"><button type="button" popovertarget="{{ d.pratique }}"><strong>{{ d.jour|date }}</strong>{{ (data.dimanches.pratique|selectattr("id", "equalto", d.pratique)|first).nom }}</button></li>
     {% endfor %}
-    </div>
+    </ul>
+    {{ o.sans_date() }}
     <div class="affiches">
     {% for p in data.dimanches.pratique %}
       <button class="tuile" type="button" popovertarget="{{ p.id }}">
@@ -104,6 +98,12 @@
       <p>Dimanche 19:00 – 20:00</p>
       {{ o.inscription(p, "Inscription — " ~ p.nom ~ " · Espace Aylou", "Bonjour, je m'inscris à la pratique du dimanche soir « " ~ p.nom ~ " » avec " ~ p.prof ~ ". Merci, [Prénom et Nom].") }}
     </div>
+    <ul class="agenda" data-dates>
+    {% for d in data.dimanches.dates|sort(attribute="jour") if d.pratique == p.id %}
+      <li data-date="{{ d.jour }}"><strong>{{ d.jour|date }}</strong>{{ d.theme or "" }}</li>
+    {% endfor %}
+    </ul>
+    {{ o.sans_date() }}
     {{ p.texte|markdown }}
   </div>
 </div>

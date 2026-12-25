@@ -62,6 +62,7 @@ fn main() -> Result<()> {
     env.set_lstrip_blocks(true);
     env.add_filter("urlencode_all", percent_encode);
     env.add_filter("tel", |s: String| s.replace(' ', ""));
+    env.add_filter("date", french_date);
     env.add_filter("markdown", |s: String| {
         let mut html = String::new();
         pulldown_cmark::html::push_html(&mut html, pulldown_cmark::Parser::new(&s));
@@ -175,6 +176,39 @@ fn french_spacing(html: &str) -> String {
         rest = tail;
     }
     out
+}
+
+/// « 2026-12-20 » devient « 20 décembre ». Une date impossible casse la construction.
+fn french_date(iso: &str) -> Result<String, minijinja::Error> {
+    const MONTHS: [&str; 12] = [
+        "janvier",
+        "février",
+        "mars",
+        "avril",
+        "mai",
+        "juin",
+        "juillet",
+        "août",
+        "septembre",
+        "octobre",
+        "novembre",
+        "décembre",
+    ];
+    match iso.parse() {
+        Ok(toml::value::Datetime {
+            date: Some(date),
+            time: None,
+            offset: None,
+        }) => {
+            let ordinal = if date.day == 1 { "er" } else { "" };
+            let month = MONTHS[usize::from(date.month) - 1];
+            Ok(format!("{}{ordinal} {month}", date.day))
+        }
+        _ => Err(minijinja::Error::new(
+            minijinja::ErrorKind::InvalidOperation,
+            format!("date « {iso} » : écrire année-mois-jour, par exemple 2026-12-20"),
+        )),
+    }
 }
 
 /// Attributs `width` et `height` d'une image, pour que la page ne saute pas au chargement.
@@ -310,6 +344,20 @@ mod tests {
             french_spacing("<a title=\"a ?\">« Oui ? »</a><script>a ? b : c</script> fin !"),
             "<a title=\"a ?\">«\u{a0}Oui\u{a0}?\u{a0}»</a><script>a ? b : c</script> fin\u{a0}!"
         );
+    }
+
+    #[test]
+    fn dates_en_francais() {
+        assert_eq!(french_date("2026-12-20").unwrap(), "20 décembre");
+        assert_eq!(french_date("2027-08-01").unwrap(), "1er août");
+        for wrong in [
+            "2027-02-29",
+            "2026-13-01",
+            "20.12.2026",
+            "2026-12-20T19:00:00",
+        ] {
+            assert!(french_date(wrong).is_err(), "{wrong}");
+        }
     }
 
     #[test]

@@ -23,7 +23,7 @@ html:has(:popover-open){overflow:hidden}
 body{margin:0;background:var(--creme);color:var(--encre);font:var(--texte);overflow-wrap:break-word;overflow-x:clip}
 h1,h2,blockquote,.menu-mobile a{font:var(--grand-titre)}
 h3,.therapeute h2,.jour h2,.creneau strong,.semaine strong,.tuile strong,.dates strong,.agenda strong,.valeur,.newsletter h2,.fiche h4{font:var(--petit-titre);font-variant-numeric:lining-nums}
-button,input,select,textarea,.salle h3,.dates h3{font:var(--texte)}
+button,input,select,textarea,.salle h3{font:var(--texte)}
 h1,h2,h3,h4,blockquote{margin:0;color:var(--brun);text-wrap:balance}
 .creneau strong,.tuile strong,.agenda strong,.valeur{color:var(--brun)}
 .creneau strong,.semaine strong,.tuile strong,.dates strong,.agenda strong{display:block}
@@ -35,6 +35,9 @@ a{color:var(--brun);text-underline-offset:.2em}
 button{color:inherit;background:none;border:0;padding:0;text-align:inherit;cursor:pointer}
 :focus-visible{outline:2px solid currentColor;outline-offset:4px}
 [hidden]{display:none!important}
+/* Bloc de dates : quand toutes sont passées, il laisse la place au message qui le suit. */
+.sans-date,[data-dates]:not(:has(li:not([hidden]))){display:none!important}
+[data-dates]:not(:has(li:not([hidden])))+.sans-date{display:block!important}
 main ul,.menu ul,.menu-mobile ul,.pied ul{list-style:none;margin:0;padding:0}
 main>section{margin-block:var(--vide)}
 .large{width:min(100% - 2*var(--marge),76rem);margin-inline:auto}
@@ -216,9 +219,7 @@ main>.entete:has(+.chevauche){margin-bottom:0;padding-bottom:clamp(3.8rem,7vw,6r
 .tuile .etoffe{display:grid;place-items:center}
 #pratiques-dimanche{margin-bottom:0;scroll-margin-top:-2rem}
 #pratiques-dimanche h2{margin-bottom:.4em}
-.dates{display:flex;flex-wrap:wrap;gap:2rem clamp(2rem,4vw,4rem);margin:clamp(2rem,4vw,3rem) 0 clamp(2.5rem,5vw,4rem)}
-.dates h3{margin-bottom:.8rem}
-.dates ul{display:flex;flex-wrap:wrap;gap:1.4rem 0}
+.dates{display:flex;flex-wrap:wrap;gap:1.4rem 0;margin:clamp(2rem,4vw,3rem) 0 clamp(2.5rem,5vw,4rem)}
 .dates button{display:flex;flex-direction:column;width:12rem;height:100%;padding:0 1rem;border-left:1px solid rgb(251 246 238/.35);line-height:1.5}
 .dates button:hover{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
 .affiches+.note{margin:3rem 0 0}

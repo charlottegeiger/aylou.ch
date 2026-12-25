@@ -2,21 +2,14 @@
 
 intro = "Chaque dimanche de 19h à 20h, une pratique différente. Aucun prérequis."
 
-# Dates : `pratique` reprend l'`id` d'une pratique plus bas.
-[[periode]]
-titre = "Prochainement"
-en_avant = true
+# Le calendrier : `jour` au format "année-mois-jour", `pratique` reprend l'`id` d'une pratique plus bas,
+# `theme` est facultatif. Les dates passées disparaissent du site d'elles-mêmes.
 dates = [
-  { jour = "22", mois = "nov", nom = "Récits en mouvement", pratique = "p-recits" },
-  { jour = "29", mois = "nov", nom = "Herboristerie", pratique = "p-nature" },
-]
-
-[[periode]]
-titre = "En décembre"
-dates = [
-  { jour = "6", mois = "déc", nom = "Éveil aromatique", pratique = "p-eveil" },
-  { jour = "13", mois = "déc", nom = "Récits en mouvement", pratique = "p-recits" },
-  { jour = "20", mois = "déc", nom = "Cacao sacré & Kundalini Kriya", pratique = "p-cacao" },
+  { jour = "2026-11-22", pratique = "p-recits" },
+  { jour = "2026-11-29", pratique = "p-nature" },
+  { jour = "2026-12-06", pratique = "p-eveil", theme = "Tes alliées de l’hiver : hydrolats" },
+  { jour = "2026-12-13", pratique = "p-recits" },
+  { jour = "2026-12-20", pratique = "p-cacao" },
 ]
 
 [[pratique]]
@@ -35,8 +28,6 @@ Un dimanche par mois, un cercle de femmes se réunit pour déposer ce qu'elles t
 
 Ici on ne danse pas, on se met en mouvement. (Enfin, si tu veux danser, tu peux !) Tu ne libères pas depuis ton histoire mais depuis celle du groupe.
 
-**Prochaines dates :** 22.11 · 13.12
-
 *Un dimanche par mois · pour les femmes.*
 '''
 
@@ -53,8 +44,6 @@ texte = '''
 Au cœur du Vivant, les plantes nous chuchotent parfois de nouvelles façons d'habiter la terre, nos corps et nos sens. Cet atelier est une invitation à aller plus loin dans la relation que nous pouvons tisser avec le monde végétal, à sillonner des chemins sensibles et nouveaux, et parfois à questionner notre vision du monde.
 
 Au travers d'olfactions, de tisanes et de l'utilisation de certains hydrolats, huiles essentielles et huiles végétales, il ouvre une petite porte dans notre façon d'entrer en relation avec le monde végétal et notre corps.
-
-**Prochaine date :** dimanche 29 novembre
 '''
 
 [[pratique]]
@@ -75,10 +64,6 @@ Une parenthèse mensuelle pour découvrir la sagesse des plantes.
 - **Apprendre** — des connaissances et des astuces
 - **Expérimenter** — un rituel, une méditation…
 - **Emporter** — des recettes à reproduire chez soi
-
-**Prochaine rencontre**
-
-- **6 décembre** — Tes alliées de l'hiver : hydrolats. *Découvrir des gestes simples mais puissants.*
 '''
 
 [[pratique]]
@@ -92,6 +77,4 @@ tel = "+41 79 255 02 66"
 email = "dachtler.lola@gmail.com"
 texte = '''
 Un moment pour déposer le mental et revenir au cœur. Un instant de reconnexion à soi, au souffle, à la présence, à la douceur. Nous pratiquerons un kriya de Kundalini Yoga. Laisser le cœur s'ouvrir, simplement.
-
-**Prochaine date :** dimanche 20 décembre
 '''

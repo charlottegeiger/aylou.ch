@@ -16,6 +16,8 @@ Les informations qui changent sont dans `content/` :
 | `site.toml` | Adresse, téléphone, réseaux |
 | `pages.toml` | Titres et descriptions pour Google |
 
+Les dates s'écrivent `année-mois-jour` (`2026-12-20`). Une fois passées, elles disparaissent du site d'elles-mêmes ; quand il n'en reste aucune, le site affiche « Prochaines dates bientôt annoncées ».
+
 Les textes de l'accueil et de la page « À propos » sont dans `templates/`, les images dans `static/img/`.
 
 Chaque modification enregistrée sur la branche `main` met le site à jour en une à deux minutes. Une erreur (fichier mal formé, lien cassé, image manquante) bloque la publication, et le site en ligne reste tel quel.

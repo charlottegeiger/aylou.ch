@@ -24,12 +24,14 @@
     <p class="qui">{{ s.surface }} · {{ s.usage }}</p>
     <p>{{ s.texte }}</p>
     {% if s.disponibilites %}
-    <h3>Disponibilité</h3>
-    <ul class="dispos">
-    {% for d in s.disponibilites %}
-      <li>{{ d }}</li>
-    {% endfor %}
-    </ul>
+    <div data-dates>
+      <h3>Disponibilité</h3>
+      <ul class="dispos">
+      {% for d in s.disponibilites %}
+        <li{% if d.au %} data-date="{{ d.au }}"{% endif %}>{{ d.nom }}{% if d.au %} du {{ d.du|date }} au {{ d.au|date }}{% endif %}</li>
+      {% endfor %}
+      </ul>
+    </div>
     {% endif %}
     <h3>Tarif de location</h3>
     <dl class="tarifs">

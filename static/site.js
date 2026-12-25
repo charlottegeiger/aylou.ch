@@ -87,6 +87,10 @@ document.querySelectorAll('[data-defile]').forEach((fleche) => {
 const aujourdhui = new Intl.DateTimeFormat('fr', { weekday: 'long', timeZone: 'Europe/Zurich' }).format(new Date());
 document.querySelectorAll(`[data-jour="${aujourdhui}"]`).forEach((jour) => jour.classList.add('aujourdhui'));
 
+// Les dates passées disparaissent, à l'heure de Vevey (« sv » écrit les dates comme 2026-12-31).
+const ceJour = new Intl.DateTimeFormat('sv', { timeZone: 'Europe/Zurich' }).format(new Date());
+document.querySelectorAll('[data-date]').forEach((element) => { element.hidden = element.dataset.date < ceJour; });
+
 // Thérapies : filtrer par jour.
 const filtres = document.querySelectorAll('[data-filtre]');
 filtres.forEach((bouton) => bouton.addEventListener('click', () => {

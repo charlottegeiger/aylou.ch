@@ -45,6 +45,12 @@
 {%- endif %}</svg>
 {%- endmacro %}
 
+{# Un élément daté porte data-date (son dernier jour) : site.js le cache une fois la date passée.
+   Quand un bloc data-dates n'a plus rien à montrer, ce message prend sa place (style.css). #}
+{% macro sans_date() %}
+<p class="sans-date">Prochaines dates bientôt annoncées.</p>
+{% endmacro %}
+
 {# Bandeau de lin en haut des pages intérieures. #}
 {% macro entete(titre, chapo="", surtitre="") %}
 <section class="entete">
