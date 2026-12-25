@@ -21,7 +21,7 @@ body:not(.page-accueil,.page-a-propos){--vide:clamp(3.5rem,6vw,5.5rem)}
 html{scroll-behavior:smooth;scroll-padding-top:6rem;-webkit-text-size-adjust:100%}
 html{scrollbar-gutter:stable} /* la place de la barre de défilement reste : rien ne bouge quand un menu ou une fiche s'ouvre */
 html:has(:popover-open){overflow:hidden}
-body{position:relative;margin:0;background:#3f2616;color:var(--encre);font:var(--texte);overflow-wrap:break-word;overflow-x:clip}
+body{position:relative;margin:0;background:#3f2616;color:var(--encre);font:var(--texte);overflow-x:clip}
 h1,h2,blockquote,.menu-plein a{font:var(--grand-titre)}
 h3,.therapeute h2,.jour h2,.creneau strong,.tuile strong,.dates strong,.agenda strong,.valeur,.newsletter h2,.fiche h4{font:var(--petit-titre);font-variant-numeric:lining-nums}
 button,input,select,textarea,.salle h3{font:var(--texte)}
@@ -370,12 +370,13 @@ body:has(.fiche:popover-open){background:color-mix(in srgb,rgb(58 44 28) 62%,var
   .jour{display:grid;grid-template-columns:8.5rem 1fr;align-items:start;padding:.6rem 0}
   .jour+.jour{border:0;border-top:1px solid var(--trait)}
   .jour h2{grid-row:1/span 9;border:0;padding:0;margin:.4rem 0 0 .4rem}
-  /* Deux lignes par cours : l'heure et la personne, puis le nom et l'inscription. */
-  .creneau{grid-column:2;display:grid;grid-template-columns:auto 1fr auto;column-gap:.27em;align-items:baseline;padding-block:.4rem .5rem}
+  /* Deux lignes par cours : l'heure et la personne, puis le nom et l'inscription.
+     Sans align-items:baseline, avec lequel Safari garde les colonnes mesurées avant l'arrivée des polices. */
+  .creneau{grid-column:2;display:grid;grid-template-columns:auto 1fr auto;column-gap:.27em;align-items:start;padding-block:.4rem .5rem}
   .creneau span:nth-of-type(2)::before{content:"· "}
   .creneau span:nth-of-type(2){grid-column:2/-1}
   .creneau strong{grid-area:2/1/auto/3}
-  .creneau .suite{grid-area:2/3;margin:0 0 0 .5rem}
+  .creneau .suite{grid-area:2/3;margin:.44rem 0 0 .5rem}
   .affiches,.galerie{grid-template-columns:1fr 1fr}
 }
 @media (max-width:56rem){
