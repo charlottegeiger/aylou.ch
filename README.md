@@ -41,4 +41,12 @@ Derrière l'accueil, un drap de lin est simulé dans l'air et la lumière : `sta
 `cloth/` est son atelier, qui n'est pas publié avec le site. Pour le voir, lancer `python3 -m http.server` à la racine :
 
 - `http://localhost:8000/cloth/light/` : le lin du site, avec des curseurs pour la lumière et la caméra. Les réglages retenus s'écrivent dans `static/lin/settings.js`, puis `uv run cloth/still.py` refait l'image fixe.
-- `http://localhost:8000/cloth/` : la version la plus fine, pour les cartes graphiques puissantes. `film.mjs` la filme sans navigateur, et `music.py` compose sa musique.
+- `http://localhost:8000/cloth/` : la version la plus fine, pour les cartes graphiques puissantes. `film.mjs` la filme sans navigateur.
+
+## La musique
+
+Sur l'accueil, un petit gong lance la musique (`static/gong.js`) : personne ne l'entend sans l'avoir demandé. Elle est composée et jouée par un programme, et n'appartient donc qu'à Aylou. Pour la changer, modifier `music/flute.py`, où les notes sont écrites en toutes lettres, puis :
+
+    uv run music/flute.py static/son/flute.m4a
+
+`music/film.py` compose de la même façon la musique du film du lin.

@@ -4,7 +4,7 @@
 # ///
 """Composes and plays the ten minutes of music of the film into a WAV file.
 
-    uv run music.py music.wav
+    uv run music/film.py music.wav
 
 A slow walk through twelve chords of D major. Over it, a felt piano plays four short loops whose
 lengths are incommensurable, like the drifts of the wind in fluid.js: simple rules that never line up
@@ -15,12 +15,12 @@ import sys
 
 import numpy as np
 from scipy.io import wavfile
-from scipy.signal import butter, oaconvolve, sosfilt
 
-RATE, LENGTH = 48000, 600
+from studio import RATE, add, band, ease, hertz, reverberate, swell
+
+LENGTH = 600
 N = RATE * LENGTH
 rng = np.random.default_rng(12)
-NOTE = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
 # Each chord: its low note, the pad, and the notes the piano may take, from low to high.
 CHORDS = {
@@ -33,28 +33,6 @@ CHORDS = {
 }
 WALK = "D G Bm Em A D F#m G Em Bm G D".split()
 SPAN = LENGTH / len(WALK)
-
-
-def hertz(name):
-    return 440 * 2 ** ((NOTE[name[0]] + ("#" in name) + 12 * (int(name[-1]) + 1) - 69) / 12)
-
-
-def ease(x):
-    x = np.clip(x, 0, 1)
-    return x * x * (3 - 2 * x)
-
-
-def add(bus, start, sound, pan, gain):
-    """Mixes a mono sound at a time in seconds; pan from −1 to 1, at constant power."""
-    i = max(int(start * RATE), 0)
-    sound = sound[: N - i]
-    angle = (pan + 1) * np.pi / 4
-    bus[0, i : i + len(sound)] += gain * np.cos(angle) * sound
-    bus[1, i : i + len(sound)] += gain * np.sin(angle) * sound
-
-
-def swell(t, length, attack, release):
-    return ease(t / attack) * ease((length - t) / release)
 
 
 def pad(bus):
@@ -94,7 +72,7 @@ def felt(f, strength):
         for cents, share in ((0.0, 0.6), (0.9, 0.4)):
             sound += share * level * np.exp(-decay * t) * np.sin(2 * np.pi * g * 2 ** (cents / 1200) * t + rng.uniform(0, 0.4))
     sound *= 1 - np.exp(-t / 0.006)
-    knock = sosfilt(butter(2, [90, 420], "band", fs=RATE, output="sos"), rng.standard_normal(4800)) * np.exp(-np.arange(4800) / 700)
+    knock = band("band", [90, 420], rng.standard_normal(4800)) * np.exp(-np.arange(4800) / 700)
     sound[:4800] += 0.10 * knock * (1 - np.exp(-np.arange(4800) / 60))
     return sound * ease((length - t) / 1.5)
 
@@ -162,23 +140,10 @@ def air(bus):
     drift = (0.4, 0.4 * np.sqrt(2), 0.2 * (1 + np.sqrt(5)))
     for c in range(2):
         noise = rng.standard_normal(N).astype(np.float32)
-        low = sosfilt(butter(1, [160, 520], "band", fs=RATE, output="sos"), noise)
-        high = sosfilt(butter(1, [700, 1900], "band", fs=RATE, output="sos"), noise)
+        low = band("band", [160, 520], noise, 1)
+        high = band("band", [700, 1900], noise, 1)
         gust = 0.5 + sum(np.sin(w * t / 2 + c * 0.7 + i) for i, w in enumerate(drift)) / 6
         bus[c] += (0.011 * low * (0.4 + gust) + 0.006 * high * gust**2).astype(np.float32)
-
-
-def room():
-    """Impulse response of a large, warm room: high notes die first, and low ones reach both ears alike."""
-    t = np.arange(int(8 * RATE)) / RATE
-    out = np.zeros((2, len(t)))
-    both, left, right = rng.standard_normal((3, len(t)))
-    for c, own in enumerate((left, right)):
-        for band, decay, shared in (([80, 400], 6.0, 0.95), ([400, 1500], 5.0, 0.6), ([1500, 4500], 3.0, 0.4), ([4500, 9000], 1.3, 0.3)):
-            noise = shared * both + np.sqrt(1 - shared**2) * own
-            out[c] += sosfilt(butter(2, band, "band", fs=RATE, output="sos"), noise) * 10 ** (-3 * t / decay)
-        out[c] *= ease(t / 0.05)
-    return (out / np.sqrt((out**2).sum(1, keepdims=True))).astype(np.float32)
 
 
 def tape(x):
@@ -188,7 +153,7 @@ def tape(x):
     at = np.clip(np.arange(N) - delay * RATE, 0, N - 1)
     x = np.stack([np.interp(at, np.arange(N), c) for c in x])
     x = np.tanh(1.3 * x) / 1.3
-    hiss = sosfilt(butter(1, 5000, "low", fs=RATE, output="sos"), rng.standard_normal(x.shape), axis=1)
+    hiss = band("low", 5000, rng.standard_normal(x.shape), 1)
     return x + 0.00035 * hiss
 
 
@@ -199,10 +164,10 @@ def main():
     dry += 0.6 * far
     glints(far)
     send = 0.55 * dry + 0.7 * far
-    wet = np.stack([oaconvolve(send[c], ir)[:N] for c, ir in enumerate(room())])
+    wet = reverberate(send, rng)
     mix = tape(0.8 * dry + 0.62 * wet)
-    mix = sosfilt(butter(2, 32, "high", fs=RATE, output="sos"), mix, axis=1)
-    mix = sosfilt(butter(1, 9000, "low", fs=RATE, output="sos"), mix, axis=1)
+    mix = band("high", 32, mix)
+    mix = band("low", 9000, mix, 1)
     t = np.arange(N) / RATE
     mix *= ease(t / 6) * ease((LENGTH - t) / 11)
     peak = abs(mix).max()
