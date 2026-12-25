@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- The linen of the site, with sliders for the light and the camera. The line below them goes into static/lin/settings.js. -->
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" href="data:,"><title>Tune the linen</title>
+<style>
+  body { margin: 0; background: #2a130b; font: .9rem/1.5 serif }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none }
+  form { position: fixed; right: 1rem; bottom: 1rem; width: 16rem; padding: 1rem; border-radius: 1rem; background: #fbf6eed9 }
+  label { display: grid; grid-template-columns: 1fr 9rem }
+</style>
+<canvas></canvas><form></form>
+<script type="module">
+  import { hand } from '../static/lin/hand.js';
+  import { play } from '../static/lin/scene.js';
+  import { SETTINGS } from '../static/lin/settings.js';
+
+  const canvas = document.querySelector('canvas'), form = document.querySelector('form'), settings = { ...SETTINGS };
+  const RANGES = { beam: [0, 3], ambient: [0, 3], haze: [0, 3], dust: [0, 3], zoom: [0.7, 4], focus: [1.5, 9], aperture: [0, 50], film: [0, 3] };
+  for (const [name, [min, max]] of Object.entries(RANGES)) {
+    const input = Object.assign(document.createElement('input'), { type: 'range', name, min, max, step: 0.05, value: settings[name] });
+    const label = document.createElement('label'); label.append(name, input); form.append(label);
+  }
+  const line = form.appendChild(document.createElement('output'));
+  form.oninput = ({ target }) => { settings[target.name] = target.valueAsNumber; line.value = JSON.stringify(settings).replaceAll('"', '').replaceAll(/[:,]/g, '$& '); };
+  play(canvas, settings, [hand(canvas, settings)]);
+</script>
+</html>

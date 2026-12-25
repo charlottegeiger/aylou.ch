@@ -4,7 +4,7 @@
 # ///
 """Spins then weaves a square of linen, and saves its tint into static/lin/linen.webp.
 
-    uv run cloth/weave.py
+    uv run linen/weave.py
 
 1. Spinning. A yarn is a bundle of fibres of finite length laid at random (Martindale, 1945).
    Its thickness and tint therefore vary along the yarn over the length of a fibre: no streak

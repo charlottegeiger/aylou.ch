@@ -38,7 +38,7 @@ Chaque modification enregistrée sur la branche `main` met le site à jour en un
 
 Derrière les pages, un drap de lin est simulé dans l'air et la lumière. `linen/` contient la simulation, en Rust, que `cargo run` compile pour les navigateurs (WebAssembly) ; `static/lin/` la dessine, `static/toile.js` la pose dans la page et baisse le soleil quand un texte passe devant. Elle s'adapte à la machine, et se repose quand rien ne la montre. Une image fixe la remplace pour les personnes qui préfèrent moins de mouvement, et sur les navigateurs qui ne savent pas l'afficher. Les premières peuvent l'animer quand même, avec le bouton de la brise que l'accueil leur montre à côté du gong.
 
-`cloth/` est son atelier, qui n'est pas publié avec le site : des curseurs pour la lumière et la caméra. Pour le voir, lancer `cargo run`, puis `python3 -m http.server` à la racine, et ouvrir `http://localhost:8000/cloth/`. Les réglages retenus s'écrivent dans `static/lin/settings.js`, puis `uv run cloth/still.py` refait l'image fixe. `cloth/weave.py` tisse l'image de la toile.
+Pour régler la lumière et la caméra, lancer `cargo run`, puis `python3 -m http.server` à la racine, et ouvrir `http://localhost:8000/linen/tune.html`. Les réglages retenus se copient dans `static/lin/settings.js`, puis `uv run linen/still.py` refait l'image fixe. `linen/weave.py` tisse l'image de la toile.
 
 ## Les plans
 

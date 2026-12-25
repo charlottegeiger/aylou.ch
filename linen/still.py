@@ -3,7 +3,7 @@
 # dependencies = ["pillow", "playwright"]
 # ///
 """Photographs the first moment of the scene of the site into static/img/lin-*.webp: what the home page shows before the
-scene starts, or instead of it.  Run: cargo run && uv run cloth/still.py  (it drives the Chrome of this computer)"""
+scene starts, or instead of it.  Run: cargo run && uv run linen/still.py  (it drives the Chrome of this computer)"""
 
 import base64
 import functools
