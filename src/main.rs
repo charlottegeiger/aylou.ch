@@ -1,13 +1,19 @@
 //! Générateur du site statique de l'Espace Aylou.
 //!
 //! `content/*.toml` (textes, horaires) + `templates/*.html` (mise en page)
-//! + `static/` (images, polices, CSS) => `dist/`, prêt à servir.
+//! + `static/` (images, polices, CSS) + `linen/` (le lin animé) => `dist/`, prêt à servir.
 //!
 //! Variables d'environnement :
 //! - `BASE_PATH` : préfixe des liens (`/aylou.ch` sur github.io, vide sur aylou.ch)
 //! - `SITE_URL`  : adresse publique, pour les balises de référencement
 
-use std::{collections::BTreeMap, env, fs, path::Path};
+use std::{
+    collections::BTreeMap,
+    env, fs,
+    hash::{DefaultHasher, Hash, Hasher},
+    path::{Path, PathBuf},
+    process::Command,
+};
 
 use anyhow::{Context, Result, bail};
 use minijinja::{Environment, UndefinedBehavior, Value, context, path_loader};
@@ -50,6 +56,7 @@ fn main() -> Result<()> {
     let site_url = env::var("SITE_URL").unwrap_or_else(|_| "https://aylou.ch".into());
     let site_url = site_url.trim_end_matches('/').to_owned();
 
+    compile_linen()?;
     let pages: Pages =
         toml::from_str(&read("content/pages.toml")?).context("content/pages.toml")?;
     let data = load_content(Path::new("content"))?;
@@ -62,14 +69,18 @@ fn main() -> Result<()> {
     env.set_lstrip_blocks(true);
     env.add_filter("urlencode_all", percent_encode);
     env.add_filter("tel", |s: String| s.replace(' ', ""));
+    env.add_filter("date", french_date);
     env.add_filter("markdown", |s: String| {
         let mut html = String::new();
         pulldown_cmark::html::push_html(&mut html, pulldown_cmark::Parser::new(&s));
         Value::from_safe_string(html)
     });
+    let code = Code::read(Path::new("static"))?;
+    let modules = code.import_map(&base);
+    env.add_function("modules", move || Value::from_safe_string(modules.clone()));
     let prefix = base.clone();
     env.add_function("url", move |path: String| {
-        Value::from_safe_string(format!("{prefix}{path}"))
+        Value::from_safe_string(format!("{prefix}{}", code.versioned(&path)))
     });
     let origin = site_url.clone();
     env.add_function("absolute", move |path: String| {
@@ -125,6 +136,26 @@ fn main() -> Result<()> {
     check_links(Path::new(OUT), &base)
 }
 
+/// Compile la simulation du lin pour les navigateurs, et la pose à côté des scripts qui s'en servent.
+fn compile_linen() -> Result<()> {
+    const TARGET: &str = "wasm32-unknown-unknown";
+    let cargo = env::var("CARGO").unwrap_or_else(|_| "cargo".into());
+    let status = Command::new(cargo)
+        .args(["build", "--quiet", "--locked", "--package", "linen"])
+        .args(["--profile", "wasm", "--target", TARGET])
+        .args(["--target-dir", "target/linen"])
+        .status()
+        .context("cargo")?;
+    if !status.success() {
+        bail!(
+            "la simulation du lin ne se compile pas ; s'il manque {TARGET} : rustup target add {TARGET}"
+        );
+    }
+    let built = format!("target/linen/{TARGET}/wasm/linen.wasm");
+    fs::copy(&built, "static/lin/linen.wasm").context(built)?;
+    Ok(())
+}
+
 /// Charge chaque `content/<nom>.toml` sous la clé `<nom>`.
 fn load_content(dir: &Path) -> Result<BTreeMap<String, Value>> {
     let mut data = BTreeMap::new();
@@ -138,6 +169,57 @@ fn load_content(dir: &Path) -> Result<BTreeMap<String, Value>> {
         }
     }
     Ok(data)
+}
+
+/// Styles, scripts et simulation du site. Les navigateurs gardent chaque fichier quelques minutes : une empreinte
+/// commune dans leurs adresses évite qu'une page neuve tourne avec un ancien style ou un ancien script.
+struct Code {
+    /// Chemins publics, par exemple `/lin/scene.js`.
+    paths: Vec<String>,
+    version: String,
+}
+
+impl Code {
+    fn read(dir: &Path) -> Result<Self> {
+        let mut files = Vec::new();
+        for extension in ["css", "js", "wasm"] {
+            list_files(dir, extension, &mut files)?;
+        }
+        files.sort();
+        let mut hasher = DefaultHasher::new();
+        let mut paths = Vec::new();
+        for file in &files {
+            let path = format!("/{}", file.strip_prefix(dir)?.display());
+            (&path, fs::read(file)?).hash(&mut hasher);
+            paths.push(path);
+        }
+        Ok(Self {
+            paths,
+            version: format!("{:016x}", hasher.finish()),
+        })
+    }
+
+    fn versioned(&self, path: &str) -> String {
+        if self.paths.iter().any(|p| p == path) {
+            format!("{path}?v={}", self.version)
+        } else {
+            path.to_owned()
+        }
+    }
+
+    /// Fait suivre l'empreinte aux modules que les scripts importent entre eux.
+    fn import_map(&self, base: &str) -> String {
+        let entries: Vec<String> = self
+            .paths
+            .iter()
+            .filter(|p| p.ends_with(".js"))
+            .map(|p| format!("\"{base}{p}\":\"{base}{}\"", self.versioned(p)))
+            .collect();
+        format!(
+            "<script type=\"importmap\">{{\"imports\":{{{}}}}}</script>",
+            entries.join(",")
+        )
+    }
 }
 
 fn sitemap(site_url: &str, pages: &[Page]) -> String {
@@ -175,6 +257,39 @@ fn french_spacing(html: &str) -> String {
         rest = tail;
     }
     out
+}
+
+/// « 2026-12-20 » devient « 20 décembre ». Une date impossible casse la construction.
+fn french_date(iso: &str) -> Result<String, minijinja::Error> {
+    const MONTHS: [&str; 12] = [
+        "janvier",
+        "février",
+        "mars",
+        "avril",
+        "mai",
+        "juin",
+        "juillet",
+        "août",
+        "septembre",
+        "octobre",
+        "novembre",
+        "décembre",
+    ];
+    match iso.parse() {
+        Ok(toml::value::Datetime {
+            date: Some(date),
+            time: None,
+            offset: None,
+        }) => {
+            let ordinal = if date.day == 1 { "er" } else { "" };
+            let month = MONTHS[usize::from(date.month) - 1];
+            Ok(format!("{}{ordinal} {month}", date.day))
+        }
+        _ => Err(minijinja::Error::new(
+            minijinja::ErrorKind::InvalidOperation,
+            format!("date « {iso} » : écrire année-mois-jour, par exemple 2026-12-20"),
+        )),
+    }
 }
 
 /// Attributs `width` et `height` d'une image, pour que la page ne saute pas au chargement.
@@ -219,7 +334,7 @@ fn percent_encode(s: String) -> String {
 /// Refuse de publier si un lien ou une image interne pointe dans le vide.
 fn check_links(out: &Path, base: &str) -> Result<()> {
     let mut files = Vec::new();
-    list_html(out, &mut files)?;
+    list_files(out, "html", &mut files)?;
     let mut broken = Vec::new();
     for file in &files {
         let html = fs::read_to_string(file)?;
@@ -263,12 +378,12 @@ fn check_links(out: &Path, base: &str) -> Result<()> {
     Ok(())
 }
 
-fn list_html(dir: &Path, files: &mut Vec<std::path::PathBuf>) -> Result<()> {
+fn list_files(dir: &Path, extension: &str, files: &mut Vec<PathBuf>) -> Result<()> {
     for entry in fs::read_dir(dir)? {
         let path = entry?.path();
         if path.is_dir() {
-            list_html(&path, files)?;
-        } else if path.extension().is_some_and(|e| e == "html") {
+            list_files(&path, extension, files)?;
+        } else if path.extension().is_some_and(|e| e == extension) {
             files.push(path);
         }
     }
@@ -309,6 +424,34 @@ mod tests {
         assert_eq!(
             french_spacing("<a title=\"a ?\">« Oui ? »</a><script>a ? b : c</script> fin !"),
             "<a title=\"a ?\">«\u{a0}Oui\u{a0}?\u{a0}»</a><script>a ? b : c</script> fin\u{a0}!"
+        );
+    }
+
+    #[test]
+    fn dates_en_francais() {
+        assert_eq!(french_date("2026-12-20").unwrap(), "20 décembre");
+        assert_eq!(french_date("2027-08-01").unwrap(), "1er août");
+        for wrong in [
+            "2027-02-29",
+            "2026-13-01",
+            "20.12.2026",
+            "2026-12-20T19:00:00",
+        ] {
+            assert!(french_date(wrong).is_err(), "{wrong}");
+        }
+    }
+
+    #[test]
+    fn empreinte_des_styles_et_scripts_seulement() {
+        let code = Code {
+            paths: vec!["/lin/scene.js".into(), "/style.css".into()],
+            version: "1f".into(),
+        };
+        assert_eq!(code.versioned("/style.css"), "/style.css?v=1f");
+        assert_eq!(code.versioned("/cours/"), "/cours/");
+        assert_eq!(
+            code.import_map("/aylou.ch"),
+            "<script type=\"importmap\">{\"imports\":{\"/aylou.ch/lin/scene.js\":\"/aylou.ch/lin/scene.js?v=1f\"}}</script>"
         );
     }
 

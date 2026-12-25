@@ -1,0 +1,9 @@
+[package]
+name = "linen"
+version = "0.1.0"
+edition = "2024"
+description = "The linen, the air and the dust, simulated in the browser"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]

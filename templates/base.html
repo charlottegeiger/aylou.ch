@@ -33,8 +33,13 @@
 </head>
 <body class="page-{{ page.template }}">
 <a class="evitement" href="#contenu">Aller au contenu</a>
+{# Un lin qui bouge dans la lumière est tendu derrière toute la page (static/toile.js) ; sans animation, une image fixe reste à sa place.
+   L'accueil est posé dessus. Ailleurs, le papier le couvre, sauf derrière l'en-tête et le pied de page.
+   Le soleil baisse quand un élément [data-lecture] passe devant. #}
+<div class="fond" aria-hidden="true"><div><div class="toile"><canvas></canvas></div></div></div>
+{% block barre %}
 <header class="barre">
-  <a class="mot" href="{{ url('/') }}" aria-label="Aylou, accueil"></a>
+  <a href="{{ url('/') }}" aria-label="Aylou, accueil">{{ o.mot() }}</a>
   <nav class="menu" aria-label="Menu principal">
     <ul>
     {% for p in pages if p.menu %}
@@ -42,10 +47,13 @@
     {% endfor %}
     </ul>
   </nav>
-  <button class="burger" type="button" popovertarget="menu-mobile" aria-label="Ouvrir le menu"><i></i><i></i></button>
 </header>
-<nav class="menu-mobile" id="menu-mobile" popover aria-label="Menu">
-  <button class="fermer" type="button" popovertarget="menu-mobile" popovertargetaction="hide" aria-label="Fermer le menu">{{ o.icone('fermer') }}</button>
+{% endblock %}
+<div class="flottant">{% block gong %}{% endblock %}
+  <button class="burger" type="button" popovertarget="menu-plein" aria-label="Ouvrir le menu"><i></i><i></i></button>
+</div>
+<nav class="menu-plein" id="menu-plein" popover aria-label="Menu">
+  <button class="fermer" type="button" popovertarget="menu-plein" popovertargetaction="hide" aria-label="Fermer le menu">{{ o.icone('fermer') }}</button>
   <ul>
     <li><a href="{{ url('/') }}"{% if page.path == "/" %} aria-current="page"{% endif %}>Accueil</a></li>
   {% for p in pages if p.menu %}
@@ -54,9 +62,14 @@
   </ul>
 </nav>
 <main id="contenu">
+{% block page %}
+{% block entete %}{% endblock %}
+<div class="papier">
 {% block contenu %}{% endblock %}
+</div>
+{% endblock %}
 </main>
-<footer class="pied">
+<footer class="pied" data-lecture>
   <div class="large pied-grille">
     <div>
       <img class="pied-logo" src="{{ url('/img/logo.svg') }}" alt="Aylou, thérapies et bien-être" width="1668" height="480" loading="lazy">
@@ -85,5 +98,7 @@
   </div>
   <p class="droits">Espace Aylou © {{ site.annee }}. Tous droits réservés</p>
 </footer>
+{{ modules() }}
+<script type="module" src="{{ url('/toile.js') }}"></script>
 </body>
 </html>

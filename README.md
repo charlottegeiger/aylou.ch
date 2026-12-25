@@ -1,33 +1,40 @@
-# aylou.ch
+# Espace Aylou
 
-Le site de l'Espace Aylou, en pages statiques, généré par un petit programme Rust et publié par GitHub Pages.
+![Un drap de lin dans un rayon de soleil](static/img/lin-large.webp)
 
-## Modifier le site
+Le site d'un lieu de thérapies, de cours et d'ateliers à Vevey.
 
-Les informations qui changent sont dans `content/` :
+Derrière les pages, un drap de lin flotte dans la lumière. Ce n'est pas une vidéo : le tissu, l'air et la poussière sont simulés en direct, et le drap ne refait jamais deux fois le même mouvement. Touchez le gong, une flûte se met à jouer. Et pour qui cherche juste un horaire, tout est à deux clics.
 
-| Fichier | Contenu |
-|---|---|
-| `cours.toml` | Horaires et présentations des cours (page Cours **et** planning de l'accueil) |
-| `dimanches.toml` | Pratiques du dimanche soir et leurs dates |
-| `ateliers.toml` | Ateliers ponctuels |
-| `therapies.toml` | Thérapeutes |
-| `salles.toml` | Salles, tarifs, disponibilités |
-| `site.toml` | Adresse, téléphone, réseaux |
-| `pages.toml` | Titres et descriptions pour Google |
+## Changer un texte, un horaire, une date
 
-Les textes de l'accueil et de la page « À propos » sont dans `templates/`, les images dans `static/img/`.
+Tout est dans [`content/`](content), un fichier par sujet : cours, ateliers, dimanches, thérapies, salles, adresse. Une modification enregistrée sur `main` est en ligne en une à deux minutes. Une erreur ne casse rien : le site reste comme il était.
 
-Chaque modification enregistrée sur la branche `main` met le site à jour en une à deux minutes. Une erreur (fichier mal formé, lien cassé, image manquante) bloque la publication, et le site en ligne reste tel quel.
+Les dates s'écrivent `2026-12-20`, et disparaissent toutes seules une fois passées.
 
-## Voir le site sur son ordinateur
+Les textes de l'accueil et de la page À propos sont dans [`templates/`](templates), les photos dans [`static/img/`](static/img) : environ 1000 px de large, plus une version de 2200 px du même nom dans `grand/` pour celles qu'on affiche en grand.
+
+## Voir le site chez soi
+
+Avec [Rust](https://rustup.rs) et Python :
 
     cargo run
     python3 -m http.server -d dist
 
-## Mise en page
+Puis ouvrir <http://localhost:8000>.
 
-- **Accueil** : une longue présentation animée au défilement, pour les personnes qui découvrent Aylou.
-- **Autres pages** : pratiques et directes, sans animation superflue.
-- **Texte** : trois styles seulement, définis en haut de `static/style.css` (`--grand-titre`, `--petit-titre`, `--texte`). Ne pas en ajouter d'autre.
-- **Photos** : environ 1000 px de large dans `static/img/`. Pour une photo affichée en grand, ajouter une version de 2200 px sous le même nom dans `static/img/grand/` : le site choisit tout seul.
+## Dans les coulisses
+
+Le lin, la musique et les plans sont faits maison, chacun par un petit programme (lancé avec [uv](https://docs.astral.sh/uv/) pour ceux en Python).
+
+| | | Pour le refaire |
+|---|---|---|
+| **Le lin** | [`linen/`](linen) le simule en Rust, [`static/lin/`](static/lin) le dessine | `cargo run` |
+| **La lumière** | Des curseurs, dans `linen/tune.html` ; les réglages vont dans `static/lin/settings.js` | `uv run linen/still.py` refait l'image fixe |
+| **La toile** | Tissée fil par fil | `uv run linen/weave.py` |
+| **La flûte** | Composée note par note dans [`music/`](music) | `uv run music/flute.py static/son/flute.m4a` |
+| **Les plans** | Dessinés dans [`maps/`](maps) d'après OpenStreetMap, dont la mention est obligatoire | `uv run maps/draw.py` |
+
+Les curseurs s'ouvrent avec `python3 -m http.server` à la racine, sur <http://localhost:8000/linen/tune.html>.
+
+Avant de toucher au code, lancer une fois `pre-commit install` : chaque commit sera mis en forme et vérifié. Les idées qui guident le design sont dans [`AGENTS.md`](AGENTS.md).

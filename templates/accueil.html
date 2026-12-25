@@ -1,105 +1,89 @@
 {% extends "base.html" %}
-{% block contenu %}
-{# L'accueil est une longue présentation : une idée par écran. Les scènes sont animées
-   par static/site.js (progression --p de 0 à 1) et la partie « Scènes » de style.css. #}
-<section class="ouverture lin">
+{# Ni barre ni papier : le lin seul, un bouton flottant pour le menu, et un gong qui le rejoint pendant la musique, pour l'arrêter de partout. #}
+{% block barre %}{% endblock %}
+{% block gong %}{{ o.gong() }}{% endblock %}
+{# L'accueil est une présentation : une idée par écran. #}
+{% block page %}
+<div class="seuil">
+  <p><span role="img" aria-label="Aylou">{{ o.mot() }}</span><span class="gestes">{{ o.gong() }}{{ o.brise() }}</span></p>
+  <a class="descendre" href="#bienvenue">Faites défiler<i></i></a>
+</div>
+
+<section class="large bienvenue" id="bienvenue" data-lecture>
   <h1>Un espace pour prendre soin de&nbsp;soi</h1>
   <p>Thérapies, ateliers, cours hebdomadaires à Vevey</p>
   <p class="actions">
     <a class="bouton clair" href="{{ url('/cours/') }}">Réserver un cours</a>
     <a class="bouton contour" href="{{ url('/salles/') }}">Découvrir le lieu</a>
   </p>
-  {{ o.photo("accueil.webp", "Une table ronde, des plantes et une lanterne de papier dans une pièce de l’Espace Aylou", classe="oeuf", lazy=false) }}
 </section>
 
-<section class="large cocon">
-  <h2>Un lieu pensé comme un&nbsp;cocon</h2>
-  <p>Situé à quelques pas de la gare de Vevey, Espace Aylou accueille les personnes de Vevey et de la Riviera vaudoise pour des séances individuelles, des cours et des ateliers autour du corps, du mouvement et du bien-être.</p>
-  <div class="cocon-photo" data-entre>{{ o.photo("cocon.webp", "Lucie et Charlotte assises parmi des bougies et des plantes à l’Espace Aylou", largeur="(max-width:64rem) 92vw, 60rem") }}</div>
+<section class="large cocon" data-lecture>
+  {{ o.photo("accueil.webp", "Une table ronde, des plantes et une lanterne de papier dans une pièce de l’Espace Aylou") }}
+  <div>
+    <h2>Un lieu pensé comme un&nbsp;cocon</h2>
+    <p>Situé à quelques pas de la gare de Vevey, Espace Aylou accueille les personnes de Vevey et de la Riviera vaudoise pour des séances individuelles, des cours et des ateliers autour du corps, du mouvement et du bien-être.</p>
+  </div>
 </section>
 
-<section class="large phrase">
-  <h2 data-eclaire>Deux amies d’enfance réunies par leur passion de l’Ayurvéda et du Yoga ont imaginé un espace de partage et de bien-être, ouvert à toutes celles et ceux qui souhaitent prendre soin d’eux.</h2>
-  <a class="bouton" href="{{ url('/a-propos/') }}">Notre vision</a>
-</section>
-
-<section class="facons">
+<section class="large facons" data-lecture>
   <h2>Trois façons de prendre soin de&nbsp;vous</h2>
-  <a class="panneau" data-entre href="{{ url('/therapies/') }}">
-    <span class="panneau-photo">{{ o.photo("t-lucie.webp", "", largeur="(max-width:44rem) 80vw, 29rem") }}</span>
-    <div class="panneau-texte">
-      <h3>Thérapies</h3>
-      <p>Massages, technique TBT, suivi psychologique, etc. sur rendez-vous</p>
-      <span class="suite">En savoir plus</span>
-    </div>
+  <a href="{{ url('/therapies/') }}">
+    <span class="voute-photo">{{ o.photo("t-lucie.webp", "", largeur="(max-width:56rem) 60vw, 24rem") }}</span>
+    <h3>Thérapies</h3>
+    <p>Massages, technique TBT, suivi psychologique, etc. sur rendez-vous</p>
+    <span class="suite">En savoir plus</span>
   </a>
-  <a class="panneau" data-entre href="{{ url('/cours/') }}">
-    <span class="panneau-photo">{{ o.photo("c-megan.webp", "", cadrage="68% center", largeur="(max-width:44rem) 80vw, 29rem") }}</span>
-    <div class="panneau-texte">
-      <h3>Cours réguliers</h3>
-      <p>Pilates, yoga, respirations, méditation, etc. réservables en ligne</p>
-      <span class="suite">Voir le planning</span>
-    </div>
+  <a href="{{ url('/cours/') }}">
+    <span class="voute-photo">{{ o.photo("c-megan.webp", "", cadrage="68% center", largeur="(max-width:56rem) 60vw, 24rem") }}</span>
+    <h3>Cours réguliers</h3>
+    <p>Pilates, yoga, respiration, danse-thérapie… Inscription directe auprès de l’enseignant·e</p>
+    <span class="suite">Voir le planning</span>
   </a>
-  <a class="panneau" data-entre href="{{ url('/ateliers/') }}">
-    <span class="panneau-photo">{{ o.photo("salle-mouvement.webp", "", cadrage="80% center", largeur="(max-width:44rem) 80vw, 29rem") }}</span>
-    <div class="panneau-texte">
-      <h3>Ateliers</h3>
-      <p>Breathwork, cercle de femmes & cercle d’hommes, huiles essentielles, danse…</p>
-      <span class="suite">Prochains ateliers</span>
-    </div>
+  <a href="{{ url('/ateliers/') }}">
+    <span class="voute-photo">{{ o.photo("salle-mouvement.webp", "", cadrage="80% center", largeur="(max-width:56rem) 60vw, 24rem") }}</span>
+    <h3>Ateliers</h3>
+    <p>Breathwork, cercle de femmes, huiles essentielles, danse…</p>
+    <span class="suite">Prochains ateliers</span>
   </a>
 </section>
 
-<section class="brun">
-  <div class="large tete">
-    <h2>Cours hebdomadaires</h2>
-    <a class="bouton clair" href="{{ url('/cours/') }}">Réserver un cours</a>
+<section class="large amies" data-lecture>
+  <h2 data-eclaire>Deux amies d’enfance réunies par leur passion de l’Ayurvéda et du Yoga ont imaginé un espace de partage et de bien-être, ouvert à toutes celles et ceux qui souhaitent prendre soin d’eux.</h2>
+  {{ o.photo("cocon.webp", "Lucie et Charlotte assises parmi des bougies et des plantes à l’Espace Aylou", largeur="(max-width:64rem) 92vw, 60rem") }}
+  <a class="bouton clair" href="{{ url('/a-propos/') }}">Notre vision</a>
+</section>
+
+<section class="large semaine" data-lecture>
+  <div>
+    <h2>Une semaine à&nbsp;Aylou</h2>
+    <a class="bouton clair" href="{{ url('/cours/') }}">Horaires et inscriptions</a>
   </div>
-  <div class="semaine" tabindex="0" role="region" aria-label="Cours hebdomadaires, jour par jour">
+  <ul>
   {% for jour in data.cours.jour %}
-    <div class="semaine-jour" data-jour="{{ jour.nom|lower }}">
+    <li data-jour="{{ jour.nom|lower }}">
       <h3>{{ jour.nom }}</h3>
-      <ul>
-      {% for c in jour.cours %}
-        <li>{{ c.heure }}<strong>{{ c.nom }}</strong>{% if c.tel %}{{ c.prof }}{% if c.ponctuel %} · ponctuel{% endif %}{% endif %}</li>
-      {% endfor %}
-      </ul>
-    </div>
+      <p>{% for c in jour.cours %}<span>{{ c.nom }}</span>{% endfor %}</p>
+    </li>
   {% endfor %}
-  </div>
-  <p class="large fleches">
-    <button type="button" data-defile="-1" aria-label="Jours précédents"><svg viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
-    <button type="button" data-defile="1" aria-label="Jours suivants"><svg viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
-  </p>
+  </ul>
 </section>
 
-<section class="scene espaces" data-etapes="3">
-  <div class="ecran">
-    <div class="large espaces-grille">
-      <h2>Trois espaces à&nbsp;louer</h2>
-      <div class="espaces-photos">
-      {% for s in data.salles.salle %}
-        {{ o.photo(s.images[0], "", largeur="(max-width:56rem) 92vw, 40rem") }}
-      {% endfor %}
-      </div>
-      <div class="espaces-noms">
-      {% for s in data.salles.salle %}
-        <a href="{{ url('/salles/') }}#{{ s.id }}">
-          <h3>{{ s.nom }}</h3>
-          <p>{{ s.surface }} · {{ s.usage }}</p>
-        </a>
-      {% endfor %}
-      </div>
-    </div>
-  </div>
+<section class="large espaces" data-lecture>
+  <h2>Trois espaces à&nbsp;louer</h2>
+  {% for s in data.salles.salle %}
+  <a href="{{ url('/salles/') }}#{{ s.id }}">
+    {{ o.photo(s.images[0], "", largeur="(max-width:56rem) 92vw, 44rem") }}
+    <h3>{{ s.nom }}</h3>
+    <p>{{ s.surface }} · {{ s.usage }}</p>
+  </a>
+  {% endfor %}
 </section>
 
-<section class="lin final">
-  <div class="large">
-    <h2>Contactez-nous</h2>
-    {{ o.coordonnees(data.site) }}
-    <a class="bouton clair" href="{{ url('/contact/') }}">Écrire un message</a>
-  </div>
+<section class="large final" data-lecture>
+  <h2>Contactez-nous</h2>
+  {{ o.coordonnees(data.site) }}
+  <a class="bouton clair" href="{{ url('/contact/') }}">Écrire un message</a>
 </section>
+<script type="module" src="{{ url('/gong.js') }}"></script>
 {% endblock %}

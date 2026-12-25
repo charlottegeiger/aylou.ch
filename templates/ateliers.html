@@ -1,6 +1,6 @@
 {% extends "base.html" %}
+{% block entete %}{{ o.entete("Ateliers", "« Des moments à part pour explorer, ressentir et prendre soin de soi, ensemble. »") }}{% endblock %}
 {% block contenu %}
-{{ o.entete("Ateliers", "« Des moments à part pour explorer, ressentir et prendre soin de soi, ensemble. »") }}
 {% for a in data.ateliers.atelier %}
 <section class="large atelier" id="{{ a.id }}">
   <div class="atelier-photo">{{ o.photo(a.image, "Affiche : " ~ a.nom, lazy=false, largeur="(max-width:56rem) 26rem, 32rem") }}</div>
@@ -8,16 +8,17 @@
     <h2>{{ a.nom }}</h2>
     <p class="qui">{{ a.qui }}</p>
     <p>{{ a.texte }}</p>
-    <ul class="agenda">
-    {% for m in data.ateliers.mois %}{% for d in m.dates if d.atelier == a.id %}
-      <li><strong>{{ d.jour }} {{ m.nom|lower }}</strong>{{ d.heure }}</li>
-    {% endfor %}{% endfor %}
+    <ul class="agenda" data-dates>
+    {% for d in a.dates|sort(attribute="jour") %}
+      <li data-date="{{ d.jour }}"><strong>{{ d.jour|date }}</strong>{{ d.heure }}</li>
+    {% endfor %}
     </ul>
+    {{ o.sans_date() }}
     <a class="bouton" href="{{ a.lien }}">Réserver</a>
   </div>
 </section>
 {% endfor %}
-<section class="lin">
+<section class="brun">
   <div class="large">
     <h2>Les pratiques du dimanche soir</h2>
     <p class="chapo">{{ data.dimanches.intro }}</p>

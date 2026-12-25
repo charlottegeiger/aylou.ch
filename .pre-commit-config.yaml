@@ -1,0 +1,44 @@
+# Avant chaque commit, seulement sur les fichiers modifiés. Une fois par ordinateur : pre-commit install
+default_language_version:
+  node: 26.15.1
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+      - id: check-toml
+      - id: check-yaml
+      - id: check-added-large-files # une photo sortie telle quelle d'un téléphone
+        args: [--maxkb=1000]
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+
+  - repo: https://github.com/biomejs/pre-commit
+    rev: v2.6.12
+    hooks:
+      - id: biome-check
+        files: '\.(js|css)$'
+        args: [--error-on-warnings]
+
+  - repo: local
+    hooks:
+      - id: rustfmt
+        name: cargo fmt
+        entry: cargo fmt --all
+        language: system
+        types: [rust]
+        pass_filenames: false
+      - id: clippy
+        name: cargo clippy
+        entry: cargo clippy --quiet --workspace --all-targets --locked -- --deny warnings
+        language: system
+        files: '(\.rs|Cargo\.(toml|lock))$'
+        pass_filenames: false
