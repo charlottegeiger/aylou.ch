@@ -342,12 +342,15 @@ body:has(.fiche:popover-open){background:color-mix(in srgb,rgb(58 44 28) 62%,var
 @media (max-width:68rem){
   .therapeutes{grid-template-columns:1fr;max-width:46rem}
   .planning{grid-template-columns:1fr;padding:.4rem 1.2rem}
-  .jour{display:grid;grid-template-columns:8.5rem 1fr;align-items:start;padding:1rem 0}
+  .jour{display:grid;grid-template-columns:8.5rem 1fr;align-items:start;padding:.6rem 0}
   .jour+.jour{border:0;border-top:1px solid var(--trait)}
-  .jour h2{grid-row:1/span 9;border:0;padding:0;margin:.8rem 0 0 .4rem}
-  .creneau{grid-column:2;display:grid;grid-template-columns:1fr auto;column-gap:1rem;align-items:center}
-  .creneau>*{grid-column:1}
-  .creneau .suite{grid-column:2;grid-row:1/span 3;margin:0}
+  .jour h2{grid-row:1/span 9;border:0;padding:0;margin:.4rem 0 0 .4rem}
+  /* Deux lignes par cours : l'heure et la personne, puis le nom et l'inscription. */
+  .creneau{grid-column:2;display:grid;grid-template-columns:auto 1fr auto;column-gap:.27em;align-items:baseline;padding-block:.4rem .5rem}
+  .creneau span:nth-of-type(2)::before{content:"· "}
+  .creneau span:nth-of-type(2){grid-column:2/-1}
+  .creneau strong{grid-area:2/1/auto/3}
+  .creneau .suite{grid-area:2/3;margin:0 0 0 .5rem}
   .affiches,.galerie{grid-template-columns:1fr 1fr}
 }
 @media (max-width:56rem){
@@ -381,10 +384,12 @@ body:has(.fiche:popover-open){background:color-mix(in srgb,rgb(58 44 28) 62%,var
 }
 @media (max-width:30rem){
   .jour{grid-template-columns:1fr}
-  .jour h2{grid-row:auto;margin:.4rem .7rem .2rem}
+  .jour h2{grid-row:auto;margin:.2rem .7rem 0}
   .planning{padding-inline:.6rem}
   .creneau{grid-column:1}
-  a.creneau{display:block}
+  a.creneau .suite{grid-area:3/1/auto/-1;justify-self:start;margin:0}
+  .aujourdhui h2{display:flex;align-items:center;gap:.8rem}
+  .aujourdhui h2::after{margin:0}
   .galerie,.affiches{gap:2rem 1rem}
   .dates button{width:calc(50vw - var(--marge))}
 }
