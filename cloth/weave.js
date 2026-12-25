@@ -4,7 +4,12 @@ export async function weave() {
   const image = await createImageBitmap(await (await fetch(new URL('linen.webp', import.meta.url))).blob());
   const n = image.height, canvas = new OffscreenCanvas(2 * n, n).getContext('2d');
   canvas.drawImage(image, 0, 0);
-  const o = canvas.getImageData(0, 0, 2 * n, n).data, t = new Uint8Array(4 * n * n);
+  return threads(canvas.getImageData(0, 0, 2 * n, n).data, n);
+}
+
+/** o: the RGBA pixels of linen.webp; n: its height. */
+export function threads(o, n) {
+  const t = new Uint8Array(4 * n * n);
   const tint = (x, y) => o[4 * (y * 2 * n + x)], height = (x, y) => o[4 * ((y & n - 1) * 2 * n + n + (x & n - 1))];
   for (let y = 0, p = 0; y < n; y++) for (let x = 0; x < n; x++, p += 4) {
     t[p] = tint(x, y);

@@ -36,4 +36,4 @@ Chaque modification enregistrée sur la branche `main` met le site à jour en un
 
 ## Le lin animé
 
-`cloth/` est une expérience à part, qui n'est pas publiée avec le site : un tissu de lin simulé dans l'air. Pour le voir, `python3 -m http.server` puis `http://localhost:8000/cloth/`. `film.py` le filme et `music.py` compose sa musique.
+`cloth/` est une expérience à part, qui n'est pas publiée avec le site : un tissu de lin simulé dans l'air. Pour le voir, `python3 -m http.server` puis `http://localhost:8000/cloth/`. `film.mjs` le filme sur une carte graphique, sans navigateur, et `music.py` compose sa musique.
