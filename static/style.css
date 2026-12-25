@@ -124,7 +124,7 @@ html:not(.js) .page-accueil .barre{position:absolute}
 .page-accueil .barre{transition:opacity .6s,translate .5s var(--glisse)}
 @supports (-webkit-touch-callout:none){
   .page-accueil .barre{transition:opacity .6s,translate .5s var(--glisse),visibility .6s}
-  .page-accueil .barre:is(.cachee,:not(.posee)){visibility:hidden}
+  .js .page-accueil .barre:is(.cachee,:not(.posee)){visibility:hidden}
 }
 
 .seuil{position:relative;display:grid;place-items:center;height:100svh}
