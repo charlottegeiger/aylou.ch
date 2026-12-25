@@ -35,7 +35,7 @@
 <a class="evitement" href="#contenu">Aller au contenu</a>
 {% block barre %}
 <header class="barre">
-  <a class="mot" href="{{ url('/') }}" aria-label="Aylou, accueil"></a>
+  <a href="{{ url('/') }}" aria-label="Aylou, accueil">{{ o.mot() }}</a>
   <nav class="menu" aria-label="Menu principal">
     <ul>
     {% for p in pages if p.menu %}

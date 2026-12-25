@@ -41,7 +41,7 @@
   {% endfor %}
   {% for j in data.cours.jour %}{% for c in j.cours if not c.fiche %}
     <a class="tuile" href="#pratiques-dimanche">
-      <span class="etoffe"><span class="mot"></span></span>
+      <span class="etoffe">{{ o.mot() }}</span>
       <strong>{{ c.nom }}</strong>
       <span>{{ c.prof }} · {{ (c.heure|split(" – ")|list)[0] }}</span>
     </a>
