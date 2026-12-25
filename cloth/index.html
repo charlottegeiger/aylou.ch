@@ -1,0 +1,9 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>Linen in the air</title>
+<style>
+@font-face{font-family:Lora;src:url(../static/fonts/lora-latin-400-normal.woff2)}
+body{margin:0;background:#2a130b;color:#3a322b;font:.9rem/1.5 Lora,serif}canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+form{position:fixed;right:1rem;bottom:1rem;background:rgb(251 246 238/.85);border-radius:1rem;padding:.7rem 1.1rem;display:grid;gap:.2rem}
+label{display:grid;grid-template-columns:6rem 8rem;align-items:center}input{accent-color:#7f5524;margin:0}p{margin:0;color:#7f5524}
+</style></head><body><canvas></canvas>
+<form><label>Wind<input type="range" name="wind" min="0" max="12" step=".1" value=".9"></label><label>Mouse<input type="range" name="mouse" min="0" max="3" step=".05" value="1"></label><label>Stiffness<input type="range" name="stiffness" min=".05" max="3" step=".05" value=".25"></label><label>Tether<input type="range" name="tether" min="1" max="40" step=".5" value="16.5"></label><label>Beam<input type="range" name="beam" min="0" max="3" step=".05" value="1.6"></label><label>Ambient<input type="range" name="ambient" min="0" max="3" step=".05" value=".4"></label><label>Haze<input type="range" name="haze" min="0" max="3" step=".05" value=".65"></label><label>Dust<input type="range" name="dust" min="0" max="3" step=".05" value=".5"></label><label>Focus<input type="range" name="focus" min="1.5" max="9" step=".05" value="6.35"></label><label>Aperture<input type="range" name="aperture" min="0" max="50" step=".5" value="19.5"></label><label>Film<input type="range" name="film" min="0" max="3" step=".05" value="1"></label><p id="stats"></p></form>
+<script type="module" src="main.js"></script></body></html>

@@ -33,3 +33,7 @@ Chaque modification enregistrée sur la branche `main` met le site à jour en un
 - **Autres pages** : pratiques et directes, sans animation superflue.
 - **Texte** : trois styles seulement, définis en haut de `static/style.css` (`--grand-titre`, `--petit-titre`, `--texte`). Ne pas en ajouter d'autre.
 - **Photos** : environ 1000 px de large dans `static/img/`. Pour une photo affichée en grand, ajouter une version de 2200 px sous le même nom dans `static/img/grand/` : le site choisit tout seul.
+
+## Le lin animé
+
+`cloth/` est une expérience à part, qui n'est pas publiée avec le site : un tissu de lin simulé dans l'air. Pour le voir, `python3 -m http.server` puis `http://localhost:8000/cloth/`. `film.py` le filme et `music.py` compose sa musique.
