@@ -5,7 +5,7 @@ import { Grains } from './grains.js';
 import { Pace } from './pace.js';
 import { Renderer, loadWeave } from './renderer.js';
 
-const canvas = document.querySelector('canvas'), form = document.querySelector('form'), settings = controls(form, { zoom: 1.5 }), stats = form.appendChild(document.createElement('p')), { dt } = LIGHT;
+const canvas = document.querySelector('canvas'), form = document.querySelector('form'), settings = controls(form, { beam: 1.8, ambient: 0.35, haze: 0.35, dust: 0.95, zoom: 2.05, focus: 4.95, aperture: 14.5, film: 1.1 }), stats = form.appendChild(document.createElement('p')), { dt } = LIGHT;
 const dust = new Grains(3), world = new World(settings, LIGHT, dust), renderer = new Renderer(canvas, world.cloth, await loadWeave()), stir = hand(canvas, settings);
 
 // The simulation takes long steps; the image shows the cloth on its way from one to the next.
