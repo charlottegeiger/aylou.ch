@@ -21,7 +21,7 @@ body:not(.page-accueil,.page-a-propos){--vide:clamp(3.5rem,6vw,5.5rem)}
 html{scroll-behavior:smooth;scroll-padding-top:6rem;-webkit-text-size-adjust:100%}
 html{scrollbar-gutter:stable} /* la place de la barre de défilement reste : rien ne bouge quand un menu ou une fiche s'ouvre */
 html:has(:popover-open){overflow:hidden}
-body{--debord:0rem;position:relative;margin:0;padding-top:var(--debord);background:#3f2616;color:var(--encre);font:var(--texte);overflow-wrap:break-word;overflow-x:clip}
+body{position:relative;margin:0;background:#3f2616;color:var(--encre);font:var(--texte);overflow-wrap:break-word;overflow-x:clip}
 h1,h2,blockquote,.menu-plein a{font:var(--grand-titre)}
 h3,.therapeute h2,.jour h2,.creneau strong,.tuile strong,.dates strong,.agenda strong,.valeur,.newsletter h2,.fiche h4{font:var(--petit-titre);font-variant-numeric:lining-nums}
 button,input,select,textarea,.salle h3{font:var(--texte)}
@@ -41,7 +41,8 @@ button{color:inherit;background:none;border:0;padding:0;text-align:inherit;curso
 [data-dates]:not(:has(li:not([hidden])))+.sans-date{display:block!important}
 main ul,.menu ul,.menu-plein ul,.pied ul{list-style:none;margin:0;padding:0}
 .papier{display:flow-root;background:var(--creme)}
-.couverte{background:var(--creme)} /* le papier couvre la fenêtre : Safari teinte de cette couleur les bords de l'écran */
+.couverte{background:var(--creme)} /* seul le papier est à l'écran : Safari teinte de cette couleur les bords de l'écran, */
+.couverte .fond{visibility:hidden} /* et la montre là où il n'a pas encore dessiné le papier, quand on défile vite */
 :is(main,.papier)>section{margin-block:var(--vide)}
 .large{width:min(100% - 2*var(--marge),76rem);margin-inline:auto}
 .surtitre{color:var(--brun);margin-bottom:.8rem}
@@ -63,7 +64,7 @@ section>.large>h2,section.large>h2{margin-bottom:clamp(2rem,4vw,3.2rem)}
 .suite:hover,a:hover>.suite,button:hover>.suite{background-size:35% 1px}
 
 /* Barre du haut */
-.barre{position:absolute;top:var(--debord);inset-inline:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:2rem;height:calc(3rem + 2*var(--bouton-haut));padding-inline:max(var(--marge),(100% - 76rem)/2);color:var(--creme);transition:background .4s,color .4s,height .4s}
+.barre{position:absolute;top:0;inset-inline:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:2rem;height:calc(3rem + 2*var(--bouton-haut));padding-inline:max(var(--marge),(100% - 76rem)/2);color:var(--creme);transition:background .4s,color .4s,height .4s}
 .barre>a{color:inherit}
 .mot{display:block;width:8.6rem;fill:currentColor;fill-rule:evenodd;stroke:currentColor;stroke-width:3.5}
 .mot .delie{fill:none;stroke-width:9.6}
@@ -103,9 +104,13 @@ main>.entete{margin:0}
 
 /* Le lin, immobile derrière la page. La toile est collante et non fixe : Safari sur iPhone cache ce qui est fixe
    derrière l'heure et sa barre d'adresse. --debord : ce qu'elle couvre là, au-delà de la fenêtre. */
-.fond{position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none}
+.fond{--debord:0rem;position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none}
 .fond>div{position:absolute;inset:calc(-1*var(--debord)) 0 -20rem} /* de quoi rester immobile jusqu'en bas de la page */
-@supports (-webkit-touch-callout:none){.js body{--debord:5rem}} /* iPhone et iPad : site.js ouvre la page juste après ce débord */
+@supports (-webkit-touch-callout:none){ /* iPhone et iPad */
+  .fond{--debord:5rem}
+  /* Tout en haut, Safari ne met derrière l'heure que la couleur de la page : le lin en sort peu à peu, sans bord. */
+  .fond::after{content:"";position:absolute;inset:0 0 auto;height:7rem;background:linear-gradient(#3f2616,rgb(63 38 22/.74) 25%,rgb(63 38 22/.35) 55%,rgb(63 38 22/.09) 82%,rgb(63 38 22/0))}
+}
 .toile{position:sticky;top:calc(-1*var(--debord));height:calc(100lvh + 2*var(--debord));background:#5a3520 url(img/lin-large.webp) center/cover}
 @media (max-aspect-ratio:4/5){.toile{background-image:url(img/lin-haut.webp)}}
 .toile::after{content:"";position:absolute;inset:0;background:rgb(46 26 12/.5)} /* immobile, l'image reste sombre : le soleil n'y baisse pas */
@@ -329,9 +334,9 @@ body:has(.fiche:popover-open){background:color-mix(in srgb,rgb(58 44 28) 62%,var
   @keyframes flotte{to{translate:0 .6rem}}
   @keyframes descend{from{background-position:0 100%}to{background-position:0 -100%}}
   @keyframes arrive{from{opacity:0;translate:0 1.6rem}}
-  .fiche,.menu-plein{transition:opacity .35s,translate .45s var(--glisse),display .45s allow-discrete,overlay .45s allow-discrete;opacity:0;translate:0 1.5rem}
-  :is(.fiche,.menu-plein):popover-open{opacity:1;translate:0}
-  @starting-style{:is(.fiche,.menu-plein):popover-open{opacity:0;translate:0 1.5rem}}
+  /* La fiche monte en s'ouvrant. Le menu, lui, apparaît d'un coup, comme les bords que Safari colorie autour de lui. */
+  .fiche:popover-open{transition:opacity .35s,translate .45s var(--glisse)}
+  @starting-style{.fiche:popover-open{opacity:0;translate:0 1.5rem}}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 

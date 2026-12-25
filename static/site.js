@@ -18,22 +18,13 @@ phrases.forEach((phrase) => {
 
 const accueil = document.body.classList.contains('page-accueil');
 
-// Sur iPhone, la page commence par un débord (style.css) : on se tient juste après,
-// pour que la toile passe aussi derrière l'heure. Le défilement lui-même reste celui du téléphone.
-const debord = parseFloat(getComputedStyle(document.body).paddingTop);
-const sortirDuDebord = (behavior) => { if (scrollY < debord) scrollTo({ top: debord, behavior }); };
-if (debord) {
-  sortirDuDebord('instant');
-  addEventListener('scrollend', () => sortirDuDebord('smooth'));
-}
-
 const dessiner = () => {
   attente = 0;
   phrases.forEach((phrase) => {
     const { top, height } = phrase.getBoundingClientRect();
     phrase.style.setProperty('--p', borne((innerHeight * 0.8 - top) / (height + innerHeight * 0.3)).toFixed(4));
   });
-  document.body.classList.toggle('entamee', scrollY > (accueil ? innerHeight / 2 : debord + 30));
+  document.body.classList.toggle('entamee', scrollY > (accueil ? innerHeight / 2 : 30));
 };
 let attente = 0;
 const surDefilement = () => { attente ||= requestAnimationFrame(dessiner); };

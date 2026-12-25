@@ -15,8 +15,9 @@ let lecture = 0, cache = false;
 const mesurer = () => {
   const visible = Math.max(...[...lectures].map((e) => { const r = e.getBoundingClientRect(); return Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); }));
   const x = Math.min(1, Math.max(0, visible / (0.15 * innerHeight))); lecture = x * x * (3 - 2 * x);
-  const r = papier?.getBoundingClientRect(); cache = !!r && r.top <= 0 && r.bottom >= innerHeight;
-  document.body.classList.toggle('couverte', cache);
+  const r = papier?.getBoundingClientRect(), couvre = (marge) => !!r && r.top <= -marge && r.bottom >= innerHeight + marge;
+  cache = couvre(0);
+  document.body.classList.toggle('couverte', couvre(innerHeight / 3)); // la marge laisse au fond le temps de changer avant d'être vu
 };
 addEventListener('scroll', mesurer, { passive: true }); addEventListener('resize', mesurer); new ResizeObserver(mesurer).observe(document.body); mesurer();
 const soleil = (_, dt) => { reglages.beam += (1 - Math.exp(-VITESSE * dt)) * (SETTINGS.beam * (PENOMBRE / SETTINGS.beam) ** lecture - reglages.beam); };
