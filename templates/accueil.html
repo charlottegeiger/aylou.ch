@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{# Le gong du haut de page n'apparaît que pendant la musique, pour l'arrêter de partout. #}
-{% block barre %}{{ o.gong() }}{% endblock %}
+{# Pas de barre en haut : Safari sur iPhone y mettrait une bande unie, devant la toile. Un bouton flottant ouvre le menu ;
+   un gong le rejoint pendant la musique, pour l'arrêter de partout. #}
+{% block barre %}<header class="flottant">{{ o.gong() }}{{ o.burger() }}</header>{% endblock %}
 {% block contenu %}
 {# L'accueil est une présentation : une idée par écran, posée sur un lin qui bouge dans la lumière.
    Le lin est animé par static/accueil.js ; sans lui, une image fixe reste à sa place.

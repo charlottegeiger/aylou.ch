@@ -9,3 +9,7 @@ C'est l'« elevator pitch » d'Aylou : elle donne envie et oriente vers les autr
 ## La page d'accueil n'a qu'un seul défilement
 
 On la parcourt d'un seul geste, de haut en bas. Pas de défilement dans le défilement : ni bloc qui défile à l'intérieur de la page, ni carrousel. Si un contenu ne tient pas, il passe à la ligne ou se raccourcit.
+
+## Les informations pratiques sont accessibles tout de suite
+
+Qui vient pour un horaire, un prix ou une adresse ouvre la page, touche le bouton du menu et va où il veut, sans être retenu par l'accueil. Le menu est donc là dès l'ouverture, avant tout défilement et toute animation.

@@ -33,6 +33,7 @@
 </head>
 <body class="page-{{ page.template }}">
 <a class="evitement" href="#contenu">Aller au contenu</a>
+{% block barre %}
 <header class="barre">
   <a class="mot" href="{{ url('/') }}" aria-label="Aylou, accueil"></a>
   <nav class="menu" aria-label="Menu principal">
@@ -42,11 +43,11 @@
     {% endfor %}
     </ul>
   </nav>
-  {% block barre %}{% endblock %}
-  <button class="burger" type="button" popovertarget="menu-mobile" aria-label="Ouvrir le menu"><i></i><i></i></button>
+  {{ o.burger() }}
 </header>
-<nav class="menu-mobile" id="menu-mobile" popover aria-label="Menu">
-  <button class="fermer" type="button" popovertarget="menu-mobile" popovertargetaction="hide" aria-label="Fermer le menu">{{ o.icone('fermer') }}</button>
+{% endblock %}
+<nav class="menu-plein" id="menu-plein" popover aria-label="Menu">
+  <button class="fermer" type="button" popovertarget="menu-plein" popovertargetaction="hide" aria-label="Fermer le menu">{{ o.icone('fermer') }}</button>
   <ul>
     <li><a href="{{ url('/') }}"{% if page.path == "/" %} aria-current="page"{% endif %}>Accueil</a></li>
   {% for p in pages if p.menu %}

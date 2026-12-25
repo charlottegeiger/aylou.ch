@@ -17,20 +17,23 @@ phrases.forEach((phrase) => {
 });
 
 const accueil = document.body.classList.contains('page-accueil');
-const barre = document.querySelector('.barre');
-let avant = scrollY;
+
+// Sur iPhone, la page d'accueil commence par un débord (style.css) : on se tient juste après,
+// pour que la toile passe aussi derrière l'heure. Le défilement lui-même reste celui du téléphone.
+const debord = accueil ? parseFloat(getComputedStyle(document.body).paddingTop) : 0;
+const sortirDuDebord = (behavior) => { if (scrollY < debord) scrollTo({ top: debord, behavior }); };
+if (debord) {
+  sortirDuDebord('instant');
+  addEventListener('scrollend', () => sortirDuDebord('smooth'));
+}
+
 const dessiner = () => {
   attente = 0;
   phrases.forEach((phrase) => {
     const { top, height } = phrase.getBoundingClientRect();
     phrase.style.setProperty('--p', borne((innerHeight * 0.8 - top) / (height + innerHeight * 0.3)).toFixed(4));
   });
-  // Sur l'accueil, la barre n'arrive qu'avec le contenu, s'efface quand on descend et revient dès qu'on remonte.
-  barre.classList.toggle('posee', scrollY > (accueil ? innerHeight / 2 : 30));
-  if (Math.abs(scrollY - avant) > 6 || scrollY < 30) {
-    barre.classList.toggle('cachee', accueil && scrollY > avant && scrollY > innerHeight);
-    avant = scrollY;
-  }
+  document.body.classList.toggle('entamee', scrollY > (accueil ? innerHeight / 2 : 30));
 };
 let attente = 0;
 const surDefilement = () => { attente ||= requestAnimationFrame(dessiner); };

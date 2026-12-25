@@ -75,6 +75,10 @@
   <div class="fiche-photo">{{ photo(image, alt, largeur="(max-width:44rem) 100vw, 31rem") }}</div>
 {% endmacro %}
 
+{% macro burger() %}
+<button class="burger" type="button" popovertarget="menu-plein" aria-label="Ouvrir le menu"><i></i><i></i></button>
+{%- endmacro %}
+
 {% macro coordonnees(site) %}
 <div class="coordonnees">
   <div><p>Adresse</p><p class="valeur"><a href="{{ site.carte }}">{{ site.adresse }}<br>{{ site.ville }}</a></p></div>
