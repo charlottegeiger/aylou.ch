@@ -19,6 +19,7 @@ body:not(.page-accueil,.page-a-propos){--vide:clamp(3.5rem,6vw,5.5rem)}
 *{box-sizing:border-box}
 @view-transition{navigation:auto}
 html{scroll-behavior:smooth;scroll-padding-top:6rem;-webkit-text-size-adjust:100%}
+html{scrollbar-gutter:stable} /* la place de la barre de défilement reste : rien ne bouge quand un menu ou une fiche s'ouvre */
 html:has(:popover-open){overflow:hidden}
 body{margin:0;background:var(--creme);color:var(--encre);font:var(--texte);overflow-wrap:break-word;overflow-x:clip}
 h1,h2,blockquote,.menu-plein a{font:var(--grand-titre)}
@@ -72,13 +73,17 @@ section>.large>h2,section.large>h2{margin-bottom:clamp(2rem,4vw,3.2rem)}
 .menu li:last-child a{border:1px solid;border-radius:9rem;padding:.5rem 1.3rem;background:none;transition:background .3s,color .3s}
 .menu li:last-child a:hover,.menu li:last-child [aria-current]{background:var(--creme);color:var(--nuit)}
 .entamee .menu li:last-child a:hover,.entamee .menu li:last-child [aria-current]{background:var(--brun);color:var(--creme)}
-.burger{display:none;width:3rem;height:3rem;margin-right:-.6rem;place-content:center;gap:8px}
+/* Le bouton qui ouvre le menu et la croix qui le ferme sont au même endroit. */
+:root{--bouton-haut:1rem;--bouton-droite:calc(var(--marge) - .6rem)}
+.page-accueil{--bouton-droite:var(--marge)}
+.burger{display:none;width:3rem;height:3rem;margin-right:calc(var(--bouton-droite) - var(--marge));place-content:center;gap:8px}
 .burger i{display:block;width:1.8rem;height:1.5px;background:currentColor}
 .fermer{display:grid;place-items:center;width:3rem;height:3rem;border-radius:50%}
-.menu-plein{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:5.5rem var(--marge) 2rem;background:var(--terre);color:var(--creme);overflow:auto}
+.menu-plein{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;background:var(--terre);color:var(--creme);overflow:hidden}
+.menu-plein ul{height:100%;padding:5.5rem var(--marge) 2rem;overflow:auto;overscroll-behavior:contain}
 body:has(.menu-plein:popover-open){background:var(--terre)} /* Safari sur iPhone prolonge cette couleur derrière l'heure et sa barre */
-.menu-plein .fermer{position:absolute;top:1rem;right:calc(var(--marge) - .6rem)}
-.menu-plein a{display:block;padding:.28em 0;color:inherit;text-decoration:none}
+.menu-plein .fermer{position:absolute;top:var(--bouton-haut);right:var(--bouton-droite)}
+.menu-plein a{display:block;padding:min(.28em,1dvh) 0;color:inherit;text-decoration:none}
 .menu-plein [aria-current]{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.18em}
 
 /* Le lin */
@@ -116,9 +121,9 @@ main>.entete:has(+.chevauche){margin-bottom:0;padding-bottom:clamp(3.8rem,7vw,6r
 .page-accueil main :is(h1,h2,h3,a:not(.bouton),.valeur,.suite){color:inherit}
 .page-accueil main .bouton{text-shadow:none}
 .page-accueil main img{border-radius:var(--rayon)}
-.flottant{position:fixed;top:1rem;right:var(--marge);z-index:20;display:flex;gap:.6rem;color:var(--creme)}
+.flottant{position:fixed;top:var(--bouton-haut);right:var(--bouton-droite);z-index:20;display:flex;gap:.6rem;color:var(--creme)}
 .flottant button{border:1px solid rgb(251 246 238/.4);border-radius:50%;background:rgb(46 26 12/.88)}
-.flottant .burger{display:grid;margin:0}
+.flottant .burger{display:grid}
 .flottant .burger i{width:1.3rem}
 
 .seuil{position:relative;display:grid;place-items:center;height:100svh}
@@ -131,8 +136,8 @@ main>.entete:has(+.chevauche){margin-bottom:0;padding-bottom:clamp(3.8rem,7vw,6r
 .gong{position:relative;display:grid;place-items:center;width:3rem;height:3rem;padding:0;border:0;background:none;color:inherit;cursor:pointer;opacity:.85;transition:opacity .4s}
 .gong:is(:hover,[aria-pressed=true]){opacity:1}
 .gong svg{width:1.9rem;height:1.9rem;stroke-width:1.15;overflow:visible}
-.gong g{transform-origin:12px 4.6px}
-.gong::before,.gong::after{content:"";position:absolute;left:50%;top:54%;width:5rem;aspect-ratio:1;margin:-2.5rem;border:1px solid;border-radius:50%;opacity:0;pointer-events:none}
+.gong g{transform-origin:12px 3.2px}
+.onde{transform-box:fill-box;transform-origin:center;stroke-width:.8;opacity:0;pointer-events:none} /* autour du centre du disque, et balancées avec lui */
 html:not(.js) .gong,body:not(.sonne.entamee) .flottant .gong{display:none}
 .descendre{position:absolute;bottom:2.2rem;display:grid;justify-items:center;gap:.7rem;text-decoration:none;transition:opacity .4s}
 body.entamee .descendre{opacity:0}
@@ -323,8 +328,8 @@ body.entamee .descendre{opacity:0}
   .descendre{animation:arrive 1.6s 1.4s var(--glisse) both,flotte 1.8s 3s ease-in-out infinite alternate}
   .descendre i{animation:descend 2.4s cubic-bezier(.6,0,.3,1) infinite}
   .sonne .gong g{animation:balance 2.6s ease-out}
-  .sonne .gong::before{animation:onde 4.8s .1s ease-out infinite}
-  .sonne .gong::after{animation:onde 4.8s 2.5s ease-out infinite}
+  .sonne .onde{animation:onde 4.8s .1s ease-out infinite}
+  .sonne .onde+.onde{animation-delay:2.5s}
   @keyframes balance{8%{rotate:9deg}24%{rotate:-7deg}40%{rotate:5deg}56%{rotate:-3deg}72%{rotate:1.6deg}88%{rotate:-.7deg}}
   @keyframes onde{0%{opacity:0;scale:.3}12%{opacity:.75}100%{opacity:0}}
   @keyframes flotte{to{translate:0 .6rem}}
@@ -358,6 +363,7 @@ body.entamee .descendre{opacity:0}
   .semaine li{grid-template-columns:8.5rem 1fr}
   .semaine li p{display:grid}
   .menu{display:none}
+  .barre,.entamee .barre{padding-block:var(--bouton-haut)}
   .burger{display:grid}
   .contact,.atelier,.salle,.salle:nth-of-type(odd),.chapitre{grid-template-columns:minmax(0,1fr)}
   .salle:nth-of-type(odd) .salle-photos{order:0}
