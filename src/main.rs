@@ -7,7 +7,12 @@
 //! - `BASE_PATH` : préfixe des liens (`/aylou.ch` sur github.io, vide sur aylou.ch)
 //! - `SITE_URL`  : adresse publique, pour les balises de référencement
 
-use std::{collections::BTreeMap, env, fs, path::Path};
+use std::{
+    collections::BTreeMap,
+    env, fs,
+    hash::{DefaultHasher, Hash, Hasher},
+    path::{Path, PathBuf},
+};
 
 use anyhow::{Context, Result, bail};
 use minijinja::{Environment, UndefinedBehavior, Value, context, path_loader};
@@ -68,9 +73,12 @@ fn main() -> Result<()> {
         pulldown_cmark::html::push_html(&mut html, pulldown_cmark::Parser::new(&s));
         Value::from_safe_string(html)
     });
+    let code = Code::read(Path::new("static"))?;
+    let modules = code.import_map(&base);
+    env.add_function("modules", move || Value::from_safe_string(modules.clone()));
     let prefix = base.clone();
     env.add_function("url", move |path: String| {
-        Value::from_safe_string(format!("{prefix}{path}"))
+        Value::from_safe_string(format!("{prefix}{}", code.versioned(&path)))
     });
     let origin = site_url.clone();
     env.add_function("absolute", move |path: String| {
@@ -139,6 +147,57 @@ fn load_content(dir: &Path) -> Result<BTreeMap<String, Value>> {
         }
     }
     Ok(data)
+}
+
+/// Styles et scripts du site. Les navigateurs gardent chaque fichier quelques minutes : une empreinte
+/// commune dans leurs adresses évite qu'une page neuve tourne avec un ancien style ou un ancien script.
+struct Code {
+    /// Chemins publics, par exemple `/lin/scene.js`.
+    paths: Vec<String>,
+    version: String,
+}
+
+impl Code {
+    fn read(dir: &Path) -> Result<Self> {
+        let mut files = Vec::new();
+        for extension in ["css", "js"] {
+            list_files(dir, extension, &mut files)?;
+        }
+        files.sort();
+        let mut hasher = DefaultHasher::new();
+        let mut paths = Vec::new();
+        for file in &files {
+            let path = format!("/{}", file.strip_prefix(dir)?.display());
+            (&path, fs::read(file)?).hash(&mut hasher);
+            paths.push(path);
+        }
+        Ok(Self {
+            paths,
+            version: format!("{:016x}", hasher.finish()),
+        })
+    }
+
+    fn versioned(&self, path: &str) -> String {
+        if self.paths.iter().any(|p| p == path) {
+            format!("{path}?v={}", self.version)
+        } else {
+            path.to_owned()
+        }
+    }
+
+    /// Fait suivre l'empreinte aux modules que les scripts importent entre eux.
+    fn import_map(&self, base: &str) -> String {
+        let entries: Vec<String> = self
+            .paths
+            .iter()
+            .filter(|p| p.ends_with(".js"))
+            .map(|p| format!("\"{base}{p}\":\"{base}{}\"", self.versioned(p)))
+            .collect();
+        format!(
+            "<script type=\"importmap\">{{\"imports\":{{{}}}}}</script>",
+            entries.join(",")
+        )
+    }
 }
 
 fn sitemap(site_url: &str, pages: &[Page]) -> String {
@@ -253,7 +312,7 @@ fn percent_encode(s: String) -> String {
 /// Refuse de publier si un lien ou une image interne pointe dans le vide.
 fn check_links(out: &Path, base: &str) -> Result<()> {
     let mut files = Vec::new();
-    list_html(out, &mut files)?;
+    list_files(out, "html", &mut files)?;
     let mut broken = Vec::new();
     for file in &files {
         let html = fs::read_to_string(file)?;
@@ -297,12 +356,12 @@ fn check_links(out: &Path, base: &str) -> Result<()> {
     Ok(())
 }
 
-fn list_html(dir: &Path, files: &mut Vec<std::path::PathBuf>) -> Result<()> {
+fn list_files(dir: &Path, extension: &str, files: &mut Vec<PathBuf>) -> Result<()> {
     for entry in fs::read_dir(dir)? {
         let path = entry?.path();
         if path.is_dir() {
-            list_html(&path, files)?;
-        } else if path.extension().is_some_and(|e| e == "html") {
+            list_files(&path, extension, files)?;
+        } else if path.extension().is_some_and(|e| e == extension) {
             files.push(path);
         }
     }
@@ -358,6 +417,20 @@ mod tests {
         ] {
             assert!(french_date(wrong).is_err(), "{wrong}");
         }
+    }
+
+    #[test]
+    fn empreinte_des_styles_et_scripts_seulement() {
+        let code = Code {
+            paths: vec!["/lin/scene.js".into(), "/style.css".into()],
+            version: "1f".into(),
+        };
+        assert_eq!(code.versioned("/style.css"), "/style.css?v=1f");
+        assert_eq!(code.versioned("/cours/"), "/cours/");
+        assert_eq!(
+            code.import_map("/aylou.ch"),
+            "<script type=\"importmap\">{\"imports\":{\"/aylou.ch/lin/scene.js\":\"/aylou.ch/lin/scene.js?v=1f\"}}</script>"
+        );
     }
 
     #[test]
