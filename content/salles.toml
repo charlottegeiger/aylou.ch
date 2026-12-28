@@ -3,7 +3,7 @@
 # Une disponibilité limitée dans le temps porte `du` et `au` (format "année-mois-jour") :
 # elle disparaît du site d'elle-même après le dernier jour.
 
-atouts = ["**Dès 30 CHF** l’heure", "**À quelques pas** de la gare", "**Parking** gratuit", "Salle d’attente · WC · **Espace cuisine**"]
+atouts = ["**À 10 min à pied** de la gare", "**Parking** gratuit", "Salle d’attente · WC · **Espace cuisine**"]
 
 [[salle]]
 surface = "28 m²"
