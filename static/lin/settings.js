@@ -1,5 +1,6 @@
-/** The scene as Mario tuned it: air, cloth, light, then camera. See linen/tune.html to play with them. */
+/** The scene as Mario tuned it: time, air, cloth, light, then camera. speed: 1 is real time, 0.5 twice as slow. See linen/tune.html to play with them. */
 export const SETTINGS = {
+  speed: 0.5,
   wind: 0.9,
   mouse: 1,
   stiffness: 0.25,

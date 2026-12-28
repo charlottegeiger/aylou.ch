@@ -15,7 +15,7 @@
   import { SETTINGS } from '../static/lin/settings.js';
 
   const canvas = document.querySelector('canvas'), form = document.querySelector('form'), settings = { ...SETTINGS };
-  const RANGES = { beam: [0, 3], ambient: [0, 3], haze: [0, 3], dust: [0, 3], zoom: [0.7, 4], focus: [1.5, 9], aperture: [0, 50], film: [0, 3] };
+  const RANGES = { speed: [0.05, 2], beam: [0, 3], ambient: [0, 3], haze: [0, 3], dust: [0, 3], zoom: [0.7, 4], focus: [1.5, 9], aperture: [0, 50], film: [0, 3] };
   for (const [name, [min, max]] of Object.entries(RANGES)) {
     const input = Object.assign(document.createElement('input'), { type: 'range', name, min, max, step: 0.05, value: settings[name] });
     const label = document.createElement('label'); label.append(name, input); form.append(label);

@@ -35,7 +35,8 @@ new ResizeObserver(mesurer).observe(document.body);
 mesurer();
 const soleil = ({ dt }) => {
   reglages.beam +=
-    (1 - Math.exp(-VITESSE * dt)) * (SETTINGS.beam * (PENOMBRE / SETTINGS.beam) ** lecture - reglages.beam);
+    (1 - Math.exp((-VITESSE * dt) / reglages.speed)) *
+    (SETTINGS.beam * (PENOMBRE / SETTINGS.beam) ** lecture - reglages.beam);
 };
 
 // L'image fixe suffit à qui préfère moins de mouvement ou économise ses données, et aux navigateurs sans WebGL2.

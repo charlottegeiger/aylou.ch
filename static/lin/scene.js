@@ -36,7 +36,7 @@ export async function play(canvas, settings, forces, shown = () => {}, needed = 
       return;
     }
     if (!pace.due(t)) return;
-    pending = Math.min(pending + Math.max(t - last, 0) / 1000, 2 * dt);
+    pending = Math.min(pending + (settings.speed * Math.max(t - last, 0)) / 1000, 2 * dt);
     last = t;
     while (pending >= dt) {
       step();
