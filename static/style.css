@@ -326,10 +326,13 @@ body:has(.fiche:popover-open){background:color-mix(in srgb,rgb(58 44 28) 62%,var
 .page-ateliers .brun{margin-bottom:0}
 
 /* Salles */
-.atouts{color:var(--brun);display:flex;flex-wrap:wrap;gap:.4rem 3rem}
+.vitrine{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.vitrine img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--rayon)}
+.vitrine .actions{justify-content:flex-start;margin-top:1.8rem;text-shadow:none}
+.atouts{display:flex;flex-wrap:wrap;gap:.2rem 2rem;margin-top:1.2rem}
 .raccourcis{margin:var(--vide) auto 1.4rem!important}
-.page-salles .atouts{margin-bottom:calc(-.35*var(--vide))}
 .atouts p{margin:0}
+.atouts strong{color:inherit}
 .salle{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(2rem,6vw,5.5rem);align-items:center;scroll-margin-top:6rem}
 .salle:nth-of-type(even){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
 .salle:nth-of-type(even) .salle-photos{order:2}
@@ -430,7 +433,7 @@ body:has(.fiche:popover-open){background:color-mix(in srgb,rgb(58 44 28) 62%,var
   .semaine li p{display:grid}
   .menu{display:none}
   .flottant{display:flex}
-  .reservation,.atelier,.salle,.salle:nth-of-type(even),.chapitre{grid-template-columns:minmax(0,1fr)}
+  .vitrine,.reservation,.atelier,.salle,.salle:nth-of-type(even),.chapitre{grid-template-columns:minmax(0,1fr)}
   .plans,.message{grid-template-columns:minmax(0,1fr)}
   .message>img{aspect-ratio:4/3;object-position:center;border-radius:50% 50% var(--rayon) var(--rayon)/42% 42% var(--rayon) var(--rayon)}
   .venir{grid-template-columns:1fr 1fr}

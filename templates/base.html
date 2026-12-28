@@ -89,8 +89,7 @@
     </ul>
     <div class="newsletter">
       <h2>Newsletter</h2>
-      {{ o.form_debut(site.email, "Nouvelle inscription à la newsletter Aylou") }}
-      <input type="hidden" name="_next" value="{{ absolute('/') }}">
+      {{ o.form_debut(site.email, "Nouvelle inscription à la newsletter Aylou", "newsletter") }}
       {{ o.champ("Email", "Adresse mail", type="email", exemple="vous@email.ch", requis=true, auto="email") }}
       <button class="bouton clair" type="submit">Je m’inscris à la newsletter</button>
       </form>

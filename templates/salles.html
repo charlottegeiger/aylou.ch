@@ -1,5 +1,24 @@
 {% extends "base.html" %}
-{% block entete %}{{ o.entete("Location de salles pour thérapeutes, ateliers et cours", "Trois espaces thérapeutiques entièrement aménagés, dans une ambiance chaleureuse, pensés pour les praticien·ne·s.") }}{% endblock %}
+{% block entete %}
+<section class="entete" data-lecture>
+  <div class="large vitrine">
+    <div>
+      <h1>Location de salles pour thérapeutes, ateliers et cours</h1>
+      <p class="chapo">Trois espaces thérapeutiques entièrement aménagés, dans une ambiance chaleureuse, pensés pour les praticien·ne·s.</p>
+      <ul class="atouts">
+      {% for a in data.salles.atouts %}
+        <li>{{ a|markdown }}</li>
+      {% endfor %}
+      </ul>
+      <p class="actions">
+        <a class="bouton clair" href="#reserver" data-demande="Visiter">Demander une visite</a>
+        <a class="bouton contour" href="tel:{{ data.site.telephone|tel }}">Appeler</a>
+      </p>
+    </div>
+    {{ o.photo("salle-therapie-1.webp", "La salle de thérapie : table ronde, fauteuils et grandes plantes devant la fenêtre", lazy=false, largeur="(max-width:56rem) 100vw, 36rem") }}
+  </div>
+</section>
+{% endblock %}
 {% block contenu %}
 <nav class="large raccourcis" aria-label="Aller à une salle">
 {% for s in data.salles.salle %}
@@ -7,11 +26,6 @@
 {% endfor %}
   <a href="#reserver">Réserver</a>
 </nav>
-<ul class="large atouts">
-{% for a in data.salles.atouts %}
-  <li>{{ a|markdown }}</li>
-{% endfor %}
-</ul>
 {% for s in data.salles.salle %}
 <section class="large salle" id="{{ s.id }}">
   <div class="salle-photos{% if s.images|length > 1 %} duo{% endif %}">
@@ -39,23 +53,28 @@
       <div><dt>{{ t[0] }}</dt><dd>{{ t[1] }}</dd></div>
     {% endfor %}
     </dl>
-    <a class="bouton" href="#reserver" data-salle="{{ s.nom }}">Réserver cette salle</a>
+    <a class="bouton" href="#reserver" data-salle="{{ s.nom }}" data-demande="Réserver">Réserver cette salle</a>
   </div>
 </section>
 {% endfor %}
 <section class="sable" id="reserver">
-  {{ o.form_debut(data.site.email, "Nouvelle demande de salle depuis aylou.ch", classe="large reservation") }}
+  {{ o.form_debut(data.site.email, "Nouvelle demande de salle depuis aylou.ch", "salle", classe="large reservation") }}
   <div>
-    <h2>Réserver une salle</h2>
+    <h2>Visiter ou réserver</h2>
     <fieldset class="choix-salle">
-      <legend>Salle souhaitée</legend>
+      <legend>Salle souhaitée (facultatif pour une visite)</legend>
       {% for s in data.salles.salle %}
-      <label><input type="radio" name="Salle" value="{{ s.nom }}" required>{{ o.photo(s.images[0], "", largeur="6rem") }}<span><strong>{{ s.nom }}</strong>{{ s.surface }} · {{ s.usage }}</span></label>
+      <label><input type="radio" name="Salle" value="{{ s.nom }}">{{ o.photo(s.images[0], "", largeur="6rem") }}<span><strong>{{ s.nom }}</strong>{{ s.surface }} · {{ s.usage }}</span></label>
       {% endfor %}
     </fieldset>
     <p>Une question ? <a href="tel:{{ data.site.telephone|tel }}">{{ data.site.telephone|replace(" ", " ") }}</a> ou <a href="mailto:{{ data.site.email }}">{{ data.site.email }}</a></p>
   </div>
   <div class="champs">
+    <fieldset class="choix">
+      <legend>Vous souhaitez</legend>
+      <label><input type="radio" name="Demande" value="Visiter" required><span>Visiter d’abord</span></label>
+      <label><input type="radio" name="Demande" value="Réserver"><span>Réserver</span></label>
+    </fieldset>
     {{ o.champ("Activite", "Activité", exemple="Votre activité") }}
     <label>Message<textarea name="Message" rows="4" placeholder="Dites-nous tout…"></textarea></label>
     {{ o.champ("Nom", "Prénom & nom", exemple="Votre nom", requis=true, auto="name") }}

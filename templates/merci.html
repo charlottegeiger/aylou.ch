@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{# On arrive ici après l'envoi d'un formulaire (form_debut, dans outils.html). #}
+{% block entete %}{{ o.entete("Merci, c’est bien envoyé", "Votre message est arrivé chez nous. À très bientôt !") }}{% endblock %}
+{% block contenu %}
+<section class="large">
+  <p>Une question entre-temps ? <a href="tel:{{ data.site.telephone|tel }}">{{ data.site.telephone }}</a> ou <a href="mailto:{{ data.site.email }}">{{ data.site.email }}</a></p>
+  <a class="bouton" href="{{ url('/') }}">Retour à l’accueil</a>
+</section>
+{% endblock %}

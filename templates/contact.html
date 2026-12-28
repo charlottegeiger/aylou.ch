@@ -14,7 +14,7 @@
   {{ o.photo("cocon.webp", "Lucie et Charlotte, les fondatrices d’Aylou, assises côte à côte et souriantes", largeur="(max-width:56rem) 92vw, 30rem") }}
   <div>
     <h2>Écrivez-nous</h2>
-    {{ o.form_debut(data.site.email, "Nouveau message depuis aylou.ch") }}
+    {{ o.form_debut(data.site.email, "Nouveau message depuis aylou.ch", "message") }}
     <fieldset class="choix">
       <legend>Votre demande concerne</legend>
       {% for sujet in ["Un cours", "Une thérapie / un soin", "La location d’une salle", "Un atelier", "Autre"] %}

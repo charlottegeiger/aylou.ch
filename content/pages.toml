@@ -56,6 +56,13 @@ title = "Page introuvable – Espace Aylou"
 description = "Cette page n'existe pas."
 hidden = true
 
+[[page]]
+template = "merci"
+path = "/merci/"
+title = "Merci – Espace Aylou"
+description = "Votre message est bien parti."
+hidden = true
+
 # Anciennes adresses du site WordPress, redirigées pour que les liens existants marchent encore.
 [[redirection]]
 de = "/home-2/"

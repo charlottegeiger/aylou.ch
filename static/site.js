@@ -79,9 +79,11 @@ filtres.forEach((bouton) =>
   }),
 );
 
-// Salles : « Réserver cette salle » la choisit dans le formulaire.
-document.querySelectorAll('[data-salle]').forEach((lien) =>
+// Salles : les boutons « Réserver cette salle » et « Demander une visite » remplissent le formulaire.
+document.querySelectorAll('[data-demande]').forEach((lien) =>
   lien.addEventListener('click', () => {
-    document.querySelector(`[name="Salle"][value="${lien.dataset.salle}"]`).checked = true;
+    const { salle, demande } = lien.dataset;
+    if (salle) document.querySelector(`[name="Salle"][value="${salle}"]`).checked = true;
+    document.querySelector(`[name="Demande"][value="${demande}"]`).checked = true;
   }),
 );

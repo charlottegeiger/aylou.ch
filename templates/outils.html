@@ -15,10 +15,12 @@
 <label>{{ libelle }}<input type="{{ type }}" name="{{ nom }}" placeholder="{{ exemple }}"{% if auto %} autocomplete="{{ auto }}"{% endif %}{% if requis %} required{% endif %}></label>
 {% endmacro %}
 
-{% macro form_debut(email, sujet, classe="champs") %}
+{# Après l'envoi, la page /merci/ ; `objet` dans son adresse dit quel formulaire, pour mesurer les demandes. #}
+{% macro form_debut(email, sujet, objet, classe="champs") %}
 <form class="formulaire {{ classe }}" action="https://formsubmit.co/{{ email }}" method="POST">
 <input type="hidden" name="_subject" value="{{ sujet }}">
 <input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_next" value="{{ absolute('/merci/') }}?objet={{ objet }}">
 <input class="piege" type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
 {% endmacro %}
 
