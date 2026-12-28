@@ -87,3 +87,23 @@ document.querySelectorAll('[data-demande]').forEach((lien) =>
     document.querySelector(`[name="Demande"][value="${demande}"]`).checked = true;
   }),
 );
+
+// Formulaires : le service d'envoi peut être lent. Le bouton le dit, et un second clic n'envoie rien de plus.
+document.querySelectorAll('.formulaire').forEach((formulaire) => {
+  const bouton = formulaire.querySelector('[type="submit"]');
+  const texte = bouton.firstChild;
+  const libelle = texte.data;
+  let parti = false;
+  formulaire.addEventListener('submit', (e) => {
+    if (parti) e.preventDefault();
+    parti = true;
+    texte.data = 'Envoi en cours…';
+    bouton.setAttribute('aria-busy', 'true');
+  });
+  // De retour par le bouton « page précédente », on peut écrire à nouveau.
+  addEventListener('pageshow', () => {
+    parti = false;
+    texte.data = libelle;
+    bouton.removeAttribute('aria-busy');
+  });
+});

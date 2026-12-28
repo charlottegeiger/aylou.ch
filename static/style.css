@@ -220,6 +220,7 @@ body.entamee .descendre{opacity:0}
 ::placeholder{color:#7a6c58;opacity:1}
 .formulaire .piege{position:absolute;left:-99rem;width:1px}
 .formulaire :is(.bouton,.coeur){justify-self:start;margin-top:.4rem}
+.formulaire [aria-busy]{opacity:.7;cursor:progress}
 
 .reservation{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(2.5rem,7vw,6rem)}
 .reservation h2{margin-bottom:1.8rem}
