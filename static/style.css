@@ -8,8 +8,8 @@
   /* Les trois seules façons d'écrire du texte sur le site.
      Ne pas ajouter d'autre taille : choisir l'une des trois. */
   --grand-titre:400 clamp(2.6rem,4.6vw,3.8rem)/1.08 Cormorant,"Cormorant Garamond",Georgia,serif;
-  --petit-titre:400 1.75rem/1.2 Cormorant,"Cormorant Garamond",Georgia,serif;
-  --texte:400 1.0625rem/1.7 Lora,Georgia,serif;
+  --petit-titre:400 1.6rem/1.2 Cormorant,"Cormorant Garamond",Georgia,serif;
+  --texte:400 .96rem/1.7 Lora,Georgia,serif;
 
   --marge:clamp(1.25rem,5vw,4rem); --vide:clamp(4.5rem,9vw,8rem); --rayon:1rem; --bouton-haut:1rem;
   --glisse:cubic-bezier(.2,.7,.2,1);
@@ -25,6 +25,7 @@ body{position:relative;margin:0;background:#3f2616;color:var(--encre);font:var(-
 h1,h2,blockquote,.menu-plein a{font:var(--grand-titre)}
 h3,.therapeute h2,.jour h2,.creneau strong,.tuile strong,.dates strong,.agenda strong,.joindre strong,.choix-salle strong,.valeur,.newsletter h2,.fiche h4{font:var(--petit-titre);font-variant-numeric:lining-nums}
 button,input,textarea,.salle h3{font:var(--texte)}
+input,textarea{font-size:1rem} /* en dessous, l'iPhone zoome sur le champ quand on y écrit */
 h1,h2,h3,h4,blockquote{margin:0;color:var(--brun);text-wrap:balance}
 .creneau strong,.tuile strong,.agenda strong,.valeur{color:var(--brun)}
 .creneau strong,.tuile strong,.dates strong,.agenda strong{display:block}
