@@ -1,6 +1,6 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
-  "files": { "includes": ["static/**/*.js", "static/*.css"] },
+  "files": { "includes": ["static/**/*.js", "static/**/*.css"] },
   "formatter": { "indentStyle": "space", "lineWidth": 120 },
   "javascript": { "formatter": { "quoteStyle": "single" } },
   "css": { "formatter": { "enabled": false } },

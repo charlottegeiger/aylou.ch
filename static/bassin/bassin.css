@@ -1,0 +1,43 @@
+/* Le bassin : le jardin remplit l'écran, les mots sont écrits dans le sable.
+   La surface où l'on joue, 2,62 m, est au milieu de ce que Safari laisse voir ; bassin.js mesure tout sur elle. */
+.page-bassin{background:#c19371} /* le sable, en attendant que bassin.js donne sa vraie couleur */
+.page-bassin .pied{background:#2c1c10}
+.page-bassin main>section{margin:0}
+.page-bassin .flottant{display:flex}
+html.js .page-bassin .flottant .gong{display:grid}
+.bassin{--vu:min(100%,100svh);position:relative;height:100lvh;overflow:clip;color:#2f1f12;user-select:none;-webkit-user-select:none}
+.bassin.sombre{color:#d9c3a0}
+.bassin canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity 1.6s}
+.bassin .retour{position:absolute;top:var(--bouton-haut);left:var(--marge);z-index:2;display:grid;align-items:center;height:3rem;color:inherit;transition:opacity 1.6s,color 1.2s}
+.bassin .retour .mot{width:6.5rem}
+:is(.surface,.inscriptions){position:absolute;top:50svh;left:50%;translate:-50% -50%;aspect-ratio:1}
+.surface{width:calc(var(--vu)*.9161);border-radius:50%;touch-action:none;cursor:pointer}
+.surface.prend{cursor:grab}
+.surface.prend:active{cursor:grabbing}
+.inscriptions{width:var(--vu);overflow:visible;pointer-events:none;opacity:0;transition:opacity 1.6s,color 1.2s}
+.inscriptions text{font:var(--texte);font-size:calc(960rem/var(--metre));fill:currentColor;text-anchor:middle} /* le dessin est en millimètres */
+.inscriptions .signe{fill:none;stroke:currentColor;stroke-width:11;stroke-linecap:round}
+.vivant :is(canvas,.inscriptions){opacity:1}
+@supports (-webkit-touch-callout:none){ /* iPhone et iPad */
+  .bassin{height:calc(100lvh + 5rem)} /* jusque sous la barre d'adresse */
+  .bassin canvas{mask-image:linear-gradient(transparent,#000 4rem)} /* les sillons sortent peu à peu de la couleur unie qui est derrière l'heure */
+}
+.invite{position:absolute;inset:0 0 auto;display:grid;place-content:center;gap:.4rem;height:100svh;margin:0;color:var(--creme);text-align:center;pointer-events:none;text-shadow:0 0 1.2rem rgb(20 12 6/.9),0 0 .3rem rgb(20 12 6/.7);transition:opacity 1.2s}
+.invite h1{color:inherit}
+.sonne .invite{opacity:0}
+.page-bassin .flottant{transition:opacity 1.6s}
+.repos :is(.inscriptions,.retour,.flottant){opacity:0}
+.repos .bassin *{cursor:none}
+.reglages{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);border:0;margin:0;padding:0}
+/* Sans image, les réglages ordinaires. */
+.aveugle{display:grid;place-content:center;justify-items:center;gap:2rem;height:auto;min-height:100svh;padding-block:6rem 3rem;color:var(--creme)}
+.aveugle :is(canvas,.surface,.inscriptions,.invite p){display:none}
+.aveugle :is(.invite,.reglages){position:static;height:auto;opacity:1}
+.aveugle .invite{order:-1}
+.aveugle .reglages{display:grid;gap:.8rem;width:min(100vw - 2*var(--marge),24rem);clip-path:none}
+.aveugle .reglages input{width:100%;accent-color:var(--creme)}
+.page-bassin .secrets{margin:0;padding-block:var(--vide);background:var(--creme)}
+.secrets .large{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:2rem clamp(2rem,5vw,4rem)}
+.secrets h2{grid-column:1/-1;margin-bottom:0}
+.secrets h3{margin-bottom:.6rem}
+.secrets p{margin:0}

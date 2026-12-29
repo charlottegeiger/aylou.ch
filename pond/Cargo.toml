@@ -1,0 +1,12 @@
+[package]
+name = "pond"
+version = "0.1.0"
+edition = "2024"
+description = "Bowls that drift on a pond and ring when they touch: the world and its sound"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+fourier = { path = "../fourier" }

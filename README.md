@@ -30,6 +30,7 @@ Le lin, la musique et les plans sont faits maison, chacun par un petit programme
 | | | Pour le refaire |
 |---|---|---|
 | **Le lin** | [`linen/`](linen) le simule en Rust, [`static/lin/`](static/lin) le dessine | `cargo run` |
+| **Le bassin** | [`pond/`](pond) simule l'eau, les bols et leur son en Rust, [`static/bassin/`](static/bassin) le dessine | `cargo run` |
 | **La lumière** | Des curseurs, dans `linen/tune.html` ; les réglages vont dans `static/lin/settings.js` | `uv run linen/still.py` refait l'image fixe |
 | **La toile** | Tissée fil par fil | `uv run linen/weave.py` |
 | **La flûte** | Composée note par note dans [`music/`](music) | `uv run music/flute.py static/son/flute.m4a` |

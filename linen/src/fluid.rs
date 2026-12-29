@@ -11,8 +11,8 @@
 
 use std::f32::consts::{SQRT_2, TAU};
 
-use crate::fourier::Fourier;
 use crate::vector::{Vector, dot};
+use fourier::Fourier;
 
 /// m
 pub const BOX: Vector = [5.6, 3.8, 3.2];
