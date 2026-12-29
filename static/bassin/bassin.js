@@ -255,5 +255,6 @@ requestAnimationFrame(function dessiner(t) {
     ]);
   image.render(vue, galets, v[3], Math.max(0, t - avant) / 1000);
   avant = t;
+  document.body.style.backgroundColor = image.sand; // Safari en teinte le haut de l'écran, derrière l'heure
   scene.classList.add('vivant');
 });

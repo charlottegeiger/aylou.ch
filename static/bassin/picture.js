@@ -135,6 +135,32 @@ export class Picture {
     return this.goal.slice(-5, -3);
   }
 
+  /** The colour of the sand at the top of the image, for what surrounds it. To be read right after render(). */
+  get sand() {
+    const { gl, canvas } = this,
+      state = [canvas.width, canvas.height, this.light.toFixed(2)].join();
+    if (this.sampled?.state !== state) {
+      const width = Math.min(64, canvas.width),
+        height = Math.min(48, canvas.height),
+        pixels = new Uint8Array(4 * width * height),
+        sum = [0, 0, 0];
+      gl.readPixels(
+        (canvas.width - width) >> 1,
+        canvas.height - height,
+        width,
+        height,
+        gl.RGBA,
+        gl.UNSIGNED_BYTE,
+        pixels,
+      );
+      pixels.forEach((x, k) => {
+        if (k % 4 < 3) sum[k % 4] += x;
+      });
+      this.sampled = { state, colour: `rgb(${sum.map((x) => Math.round(x / (width * height)))})` };
+    }
+    return this.sampled.colour;
+  }
+
   /** view: pixels of the page per metre, and the middle of the pond; pebbles: x, y, radius and glow of each; light: from
    *  0 at dawn to 1 at night; dt: s since the last image. */
   render({ scale, middle }, pebbles, light, dt) {
