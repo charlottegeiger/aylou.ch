@@ -12,7 +12,7 @@ const HOURS = [
   [-0.72, -0.42, 0.55, 1.5, 0.98, 0.66, 0.34, 0.32, 0.4, 0],
   [-0.34, -0.5, 0.8, 1.42, 1.28, 1.02, 0.36, 0.4, 0.44, 0],
   [0.76, -0.3, 0.46, 1.5, 0.7, 0.32, 0.25, 0.2, 0.22, 0.35],
-  [0.4, -0.52, 0.75, 0.14, 0.19, 0.31, 0.05, 0.065, 0.11, 1],
+  [0.4, -0.52, 0.75, 0.07, 0.1, 0.18, 0.026, 0.036, 0.064, 1],
 ];
 function hour(light) {
   const x = 3 * light,
@@ -68,8 +68,8 @@ export class Picture {
     gl.bindBuffer(gl.ARRAY_BUFFER, null);
     this.time = this.late = this.frames = 0;
     this.drop = [0, 0, 0];
-    this.light = 0;
     this.floating = this.goal = new Float32Array(5 * FLOATING);
+    this.bloom = this.opening = 1;
   }
   texture(unit, filter) {
     const { gl } = this,
@@ -124,10 +124,15 @@ export class Picture {
     this.drop = [x, y, size];
   }
 
-  /** What floats, five numbers each. The picture goes there smoothly. */
+  /** What floats, five numbers each: x, y, radius, angle, loudness; the flower comes last. The picture goes there smoothly. */
   move(floating) {
     if (this.floating === this.goal) this.floating = floating.slice();
     this.goal = floating;
+  }
+
+  /** Where the flower is. */
+  get flower() {
+    return this.goal.slice(-5, -3);
   }
 
   /** view: pixels of the page per metre, and the middle of the pond; pebbles: x, y, radius and glow of each; light: from
@@ -141,20 +146,22 @@ export class Picture {
     if (canvas.width !== size[0] || canvas.height !== size[1]) [canvas.width, canvas.height] = size;
     const near = 1 - Math.exp(-dt / 0.03);
     for (let k = 0; k < floating.length; k++) floating[k] += near * (goal[k] - floating[k]);
+    this.light ??= light;
     this.light += (1 - Math.exp(-dt / 0.6)) * (light - this.light);
+    this.opening += near * (this.bloom - this.opening);
     const { sun, sunColor, sky, candles } = hour(this.light),
       seen = new Float32Array(4 * FLOATING),
       angles = new Float32Array(FLOATING);
     for (let i = 0; i < FLOATING; i++) {
       const [x, y, radius, angle, loudness] = floating.subarray(5 * i, 5 * i + 5);
-      // The radius of the flower changes its sign when it closes: at once, not smoothly.
-      seen.set([x, y, i === FLOATING - 1 ? goal[5 * i + 2] : radius, loudness], 4 * i);
+      seen.set([x, y, radius, loudness], 4 * i);
       angles[i] = angle;
     }
     for (const program of Object.values(programs)) {
       program.use();
       gl.uniform4fv(program.at('uFloating'), seen);
       gl.uniform1fv(program.at('uAngles'), angles);
+      gl.uniform1f(program.at('uBloom'), this.opening);
       gl.uniform1i(program.at('uWaves'), UNIT.waves);
       gl.uniform1i(program.at('uWater'), UNIT.water);
       gl.uniform1f(program.at('uScale'), scale * ratio);

@@ -1,4 +1,5 @@
-//! Records the pond without a browser: cargo run --release -p pond --example record -- pond.wav [seconds] [current bowls voice light]
+//! Records the pond without a browser:
+//! cargo run --release -p pond --example record -- pond.wav [seconds] [current bowls voice light]
 
 use std::{env, fs, io::Write};
 
@@ -24,11 +25,9 @@ fn main() -> std::io::Result<()> {
     pond.touch([0.1, 0.05]);
     let mut data = Vec::new();
     for _ in 0..(seconds * RATE as f32) as usize / BLOCK {
-        let (left, right) = pond.render();
-        for (l, r) in left.iter().zip(right) {
-            for x in [l, r] {
-                data.extend_from_slice(&x.to_le_bytes());
-            }
+        let [left, right] = pond.render();
+        for x in left.iter().zip(right).flat_map(|(l, r)| [l, r]) {
+            data.extend_from_slice(&x.to_le_bytes());
         }
     }
     let mut file = fs::File::create(path)?;
@@ -46,20 +45,9 @@ fn main() -> std::io::Result<()> {
     file.write_all(b"data")?;
     file.write_all(&size.to_le_bytes())?;
     file.write_all(&data)?;
-    let mut blows = pond.blows;
-    blows.sort_by(f32::total_cmp);
-    let at = |share: f32| {
-        blows
-            .get((share * blows.len() as f32) as usize)
-            .copied()
-            .unwrap_or(0.0)
-    };
-    let often = blows.len() as f32 / seconds * 60.0;
     println!(
-        "{often:.0} blows per minute; speeds: {:.3} {:.3} {:.3} m/s",
-        at(0.1),
-        at(0.5),
-        at(0.9)
+        "{:.0} blows per minute",
+        pond.blows() as f32 / seconds * 60.0
     );
     Ok(())
 }

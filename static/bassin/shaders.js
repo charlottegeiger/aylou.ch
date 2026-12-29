@@ -7,7 +7,7 @@ export const FLOATING = 17; // the bowls, then the flower
 const HEAD = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
 const float SIDE = ${SIDE.toFixed(2)};
-uniform vec4 uFloating[${FLOATING}]; // x, y, radius (negative: the flower is closed), loudness
+uniform vec4 uFloating[${FLOATING}]; // x, y, radius, loudness
 `;
 const NOISE = `
 float hash(vec2 p){ p = fract(p * vec2(.1031, .1030)); p += dot(p, p.yx + 33.33); return fract((p.x + p.y) * p.x * 7.13); }
@@ -44,11 +44,11 @@ void main(){
     ivec2 d = ivec2(k == 0 ? 1 : k == 1 ? -1 : 0, k == 2 ? 1 : k == 3 ? -1 : 0);
     sum += length(p + vec2(d) * cell) < 1. ? texelFetch(uWaves, i + d, 0).r - h.r : 0.;
   }
-  float now = h.r + .990 * (h.r - h.g) + .11 * sum, r = length(p);
+  float now = h.r + .978 * (h.r - h.g) + .11 * sum, r = length(p);
   for (int k = 0; k < ${FLOATING}; k++) {
-    vec4 f = uFloating[k]; float R = abs(f.z), d = length(p - f.xy) - R; if (R < .01 || d > .03) continue;
+    vec4 f = uFloating[k]; float R = f.z, d = length(p - f.xy) - R; if (R < .01 || d > .03) continue;
     float edge = exp(-d * d / .00018);
-    now += k < ${FLOATING - 1} ? edge * min(f.w, 1.2) * .0042 * sin(34. * uTime) : 0.;
+    now += k < ${FLOATING - 1} ? edge * (1. - exp(-2. * f.w)) * .0028 * sin(34. * uTime) : 0.;
     if (d < -.012) now *= .9;
   }
   float d = length(p - uDrop.xy); now -= uDrop.z * exp(-d * d / .0011);
@@ -86,9 +86,9 @@ vec3 water(vec2 p){
   float h = texture(uWaves, uv).r, a = texture(uWaves, uv + e).r, b = texture(uWaves, uv - e).r, c = texture(uWaves, uv + e.yx).r, d = texture(uWaves, uv - e.yx).r;
   vec2 slope = vec2(a - b, c - d) / (2. * SIDE * e.x); vec3 n = normalize(vec3(-slope, 1));
   // The bottom, seen through the surface, and the light that the waves gather on it.
-  vec2 q = p - .10 * slope; float r = length(q), deep = 1. - smoothstep(.55, 1.02, r), focus = clamp(1. - 5.5 * (a + b + c + d - 4. * h) / (SIDE * e.x), .35, 2.6);
+  vec2 q = p - .10 * slope; float r = length(q), deep = 1. - smoothstep(.55, 1.02, r), focus = exp(clamp(-4.5 * (a + b + c + d - 4. * h) / (SIDE * e.x), -.8, .75));
   float shadow = 1.; vec2 off = uSun.xy / max(uSun.z, .35) * .09;
-  for (int k = 0; k < ${FLOATING}; k++) { float R = abs(uFloating[k].z); if (R < .01) continue; shadow *= .25 + .75 * smoothstep(-.03, .035, length(q + off - uFloating[k].xy) - R); }
+  for (int k = 0; k < ${FLOATING}; k++) { float R = uFloating[k].z; if (R < .01) continue; shadow *= .25 + .75 * smoothstep(-.03, .035, length(q + off - uFloating[k].xy) - R); }
   float stones = cloud(q * 9.); vec3 bed = mix(vec3(.17, .13, .075), vec3(.36, .28, .165), stones) * (.85 + .3 * cloud(q * 31.));
   vec3 tint = mix(vec3(.72, .92, .80), vec3(.16, .42, .42), deep);
   vec3 c3 = bed * tint * (uSunColor * focus * shadow * uSun.z + uSky) + bed * tint * candles(q) * 1.6;
@@ -112,7 +112,7 @@ void main(){
   vec2 p = vec2(gl_FragCoord.x - uMiddle.x, uSize.y - gl_FragCoord.y - uMiddle.y) / uScale; float r = length(p), soft = 1. / uScale;
   vec3 c = r < 1.1 ? mix(water(p * min(1., .999 / r)), shore(p, r), smoothstep(-soft, soft, r - .996)) : vec3(0);
   if (r > 1.055) {
-    vec3 g = ground(p) + candles(p) * vec3(.62, .5, .36) * .8;
+    vec3 g = ground(p) + candles(p) * vec3(.62, .5, .36) * 1.7;
     g *= .55 + .45 * smoothstep(1.055, 1.1, r); c = mix(c, g, smoothstep(-soft, soft, r - 1.06));
     for (int k = 0; k < 4; k++) { vec2 d = (p - uPebbles[k].xy) / uPebbles[k].z; float l = length(d); if (l < 1.05) c = mix(c, pebble(d / max(l, 1.), uPebbles[k], float(k)), smoothstep(1. + soft / uPebbles[k].z, 1. - soft / uPebbles[k].z, l)); }
   }
@@ -131,7 +131,7 @@ vec2 flow(vec2 p){
 }
 void main(){
   vec2 p = aAt + uStep * flow(aAt + .5 * uStep * flow(aAt));
-  for (int k = 0; k < ${FLOATING}; k++) { vec2 d = p - uFloating[k].xy; float R = abs(uFloating[k].z) + .004, l = length(d); if (l < R) p += d * (R / max(l, 1e-4) - 1.); }
+  for (int k = 0; k < ${FLOATING}; k++) { vec2 d = p - uFloating[k].xy; float R = uFloating[k].z + .004, l = length(d); if (l < R) p += d * (R / max(l, 1e-4) - 1.); }
   vAt = p * min(1., .985 / max(length(p), 1e-4)); gl_Position = vec4(0, 0, 0, 1);
 }`,
   `#version 300 es
@@ -151,13 +151,13 @@ void main(){ float d = length(gl_PointCoord - .5) * 2., a = (.30 + .5 * vSeed) *
 /** What floats, each on a square a little wider than itself. */
 export const FLOATERS = [
   `${HEAD}${VIEW}
-uniform float uAngles[${FLOATING}]; out vec2 vAt; flat out vec2 vTurn; flat out float vRadius, vLoud, vOpen; flat out int vWhich;
+uniform float uAngles[${FLOATING}]; out vec2 vAt; flat out vec2 vTurn; flat out float vRadius, vLoud; flat out int vWhich;
 void main(){
-  vec4 f = uFloating[gl_InstanceID]; vWhich = gl_InstanceID; vRadius = abs(f.z); vOpen = f.z < 0. ? 0. : 1.; vLoud = f.w; vTurn = vec2(cos(uAngles[gl_InstanceID]), sin(uAngles[gl_InstanceID]));
+  vec4 f = uFloating[gl_InstanceID]; vWhich = gl_InstanceID; vRadius = f.z; vLoud = f.w; vTurn = vec2(cos(uAngles[gl_InstanceID]), sin(uAngles[gl_InstanceID]));
   vAt = (vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.) * 1.3; gl_Position = vRadius < .004 ? vec4(2, 2, 2, 1) : place(f.xy + vAt * vRadius);
 }`,
   `${HEAD}${NOISE}${LIGHT}
-uniform float uScale; in vec2 vAt; flat in vec2 vTurn; flat in float vRadius, vLoud, vOpen; flat in int vWhich; out vec4 color;
+uniform float uScale, uBloom; in vec2 vAt; flat in vec2 vTurn; flat in float vRadius, vLoud; flat in int vWhich; out vec4 color;
 vec2 turned(vec2 p){ return vec2(p.x * vTurn.x + p.y * vTurn.y, p.y * vTurn.x - p.x * vTurn.y); }
 /** A bowl from above: a round lip, then a deep inside that catches the light on the far side. */
 vec4 bowl(){
@@ -179,7 +179,7 @@ float petal(vec2 p, float length_, float width){ float x = p.x / length_; return
 vec4 flower(){
   vec2 q = turned(vAt); float angle = atan(q.y, q.x), r = length(q), soft = 2. / (uScale * vRadius); vec4 c = vec4(0);
   for (int row = 0; row < 3; row++) {
-    float n = 9. - 2. * float(row), size = mix(.42, 1.12 - .27 * float(row), vOpen), shift = .5 * float(row & 1), k = round(angle / 6.2832 * n - shift);
+    float n = 9. - 2. * float(row), size = mix(.66 - .1 * float(row), 1.12 - .27 * float(row), uBloom), shift = .5 * float(row & 1), k = round(angle / 6.2832 * n - shift);
     for (int s = -1; s <= 1; s++) {
       float a = (k + float(s) + shift) / n * 6.2832; vec2 p = vec2(q.x * cos(a) + q.y * sin(a), q.y * cos(a) - q.x * sin(a)); float w = .20 - .02 * float(row), d = petal(p, size, w); if (d <= -soft) continue;
       bool guide = row == 0 && abs(a) < .05; float x = clamp(p.x / size, 0., 1.); vec2 side = vec2(cos(a), sin(a)); vec2 lean = vec2(side.x * vTurn.x - side.y * vTurn.y, side.x * vTurn.y + side.y * vTurn.x);
@@ -188,7 +188,7 @@ vec4 flower(){
       float a4 = smoothstep(-soft, soft, d); c = mix(c, vec4(shine(n3, tone, .05, 1.) + tone * FLAME * (.10 * uCandles + .5 * vLoud * (1. - x)), 1), a4);
     }
   }
-  float heart = smoothstep(.17 + soft, .17 - soft, r) * vOpen; c = mix(c, vec4(shine(vec3(q * 1.5, .9), vec3(.95, .66, .16) * (.7 + .5 * noise(q * 60.)), .1, 1.) + FLAME * .9 * vLoud, 1), heart);
+  float heart = smoothstep(.17 + soft, .17 - soft, r) * uBloom; c = mix(c, vec4(shine(vec3(q * 1.5, .9), vec3(.95, .66, .16) * (.7 + .5 * noise(q * 60.)), .1, 1.) + FLAME * .9 * vLoud, 1), heart);
   return c;
 }
 void main(){ vec4 c = vWhich == ${FLOATING - 1} ? flower() : bowl(); color = vec4(develop(c.rgb) * c.a, c.a); }`,

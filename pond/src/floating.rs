@@ -11,8 +11,8 @@ const FILM: f32 = 0.02;
 const DENSITY: f32 = 0.45;
 /// 1/s, how fast something appears, vanishes or changes size
 const GROWTH: f32 = 0.9;
-/// m, under which something is not there
-pub const GONE: f32 = 0.004;
+/// m, under which something is not there, and stays where it was
+const GONE: f32 = 0.004;
 
 pub struct Floating {
     pub discs: Vec<Disc>,
@@ -28,36 +28,35 @@ pub struct Blow {
 }
 
 impl Floating {
-    /// Laid out like the seeds of a sunflower: evenly, whatever their number.
-    pub fn new(count: usize) -> Self {
+    /// Everything at its full size, laid out like the seeds of a sunflower, evenly, then pushed apart until nothing
+    /// overlaps.
+    pub fn new(sizes: Vec<f32>) -> Self {
         let golden = std::f32::consts::PI * (3.0 - 5f32.sqrt());
-        let discs = (0..count).map(|i| {
+        let count = sizes.len();
+        let discs = sizes.iter().enumerate().map(|(i, &radius)| {
             let r = 0.8 * ((i as f32 + 0.5) / count as f32).sqrt();
             let (s, c) = (golden * i as f32).sin_cos();
             Disc {
                 centre: [r * c, r * s],
                 velocity: [0.0; 2],
                 spin: 0.0,
-                radius: 0.0,
+                radius,
                 density: DENSITY,
             }
         });
-        Self {
+        let mut floating = Self {
             discs: discs.collect(),
-            sizes: vec![0.0; count],
             angles: vec![0.0; count],
+            sizes,
+        };
+        for _ in 0..500 {
+            floating.meet(|_| ());
         }
+        floating
     }
 
     pub fn is_there(&self, i: usize) -> bool {
         self.discs[i].radius > GONE
-    }
-
-    /// Everything at its full size at once.
-    pub fn settle(&mut self) {
-        for (disc, &size) in self.discs.iter_mut().zip(&self.sizes) {
-            disc.radius = size;
-        }
     }
 
     pub fn follow(&mut self, water: &mut Water) {
@@ -66,14 +65,24 @@ impl Floating {
         }
     }
 
-    pub fn advance(&mut self, dt: f32, mut struck: impl FnMut(Blow)) {
+    /// struck: told of each blow.
+    pub fn advance(&mut self, dt: f32, struck: impl FnMut(Blow)) {
         let blend = 1.0 - (-GROWTH * dt).exp();
-        for ((disc, &size), angle) in self.discs.iter_mut().zip(&self.sizes).zip(&mut self.angles) {
+        for (disc, &size) in self.discs.iter_mut().zip(&self.sizes) {
             disc.radius += blend * (size - disc.radius);
-            let velocity = disc.velocity;
-            add(&mut disc.centre, dt, velocity);
-            *angle += dt * disc.spin;
         }
+        for (disc, angle) in self.discs.iter_mut().zip(&mut self.angles) {
+            if disc.radius > GONE {
+                let velocity = disc.velocity;
+                add(&mut disc.centre, dt, velocity);
+                *angle += dt * disc.spin;
+            }
+        }
+        self.meet(struck);
+    }
+
+    /// What overlaps moves apart, and what closes in bounces.
+    fn meet(&mut self, mut struck: impl FnMut(Blow)) {
         for i in 0..self.discs.len() {
             if !self.is_there(i) {
                 continue;
@@ -95,7 +104,7 @@ impl Floating {
 
     /// Pushes everything away from a point, as the wave of a falling drop does. speed: m/s, close to it.
     pub fn push_from(&mut self, [x, y]: Vector, speed: f32) {
-        for disc in &mut self.discs {
+        for disc in self.discs.iter_mut().filter(|d| d.radius > GONE) {
             let away = [disc.centre[0] - x, disc.centre[1] - y];
             let distance = away[0].hypot(away[1]).max(1e-6);
             let gain = speed * (-(distance / 0.35).powi(2)).exp() / distance;

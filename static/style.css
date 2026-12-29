@@ -147,6 +147,7 @@ html:not(.js) .gong,body:not(.sonne.entamee) .flottant .gong{display:none}
 /* Une fois le gong frappé, un passage s'ouvre vers le bassin. */
 .vers-bassin{position:absolute;top:calc(100% + 1rem);white-space:nowrap;color:inherit;opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s}
 .sonne .vers-bassin{opacity:1;visibility:visible}
+@media (max-height:26rem){.sonne .descendre{opacity:0}} /* sur un téléphone couché, il n'y a de place que pour l'un des deux */
 .descendre{position:absolute;bottom:2.2rem;display:grid;justify-items:center;gap:.7rem;text-decoration:none;transition:opacity .4s}
 body.entamee .descendre{opacity:0}
 .descendre i{width:1px;height:3.2rem;background:linear-gradient(currentColor 50%,transparent 0) 0 0/100% 200%}

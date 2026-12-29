@@ -5,7 +5,7 @@ use std::f32::consts::TAU;
 
 const POINTS: usize = 2048;
 /// Of one voice among eighteen.
-const LEVEL: f32 = 0.022;
+const LEVEL: f32 = 0.032;
 /// Hz, D2
 const ROOT: f32 = 73.42;
 
@@ -97,8 +97,11 @@ impl Chord {
             for (left, right) in left.iter_mut().zip(right.iter_mut()) {
                 voice.phase += step;
                 voice.phase -= voice.phase.floor();
-                let i = (voice.phase * POINTS as f32) as usize;
-                let x = self.dull[i] + flow * (self.bright[i] - self.dull[i]);
+                let at = voice.phase * POINTS as f32;
+                let (i, f) = (at as usize, at.fract());
+                let read = |turn: &[f32]| turn[i] + f * (turn[i + 1] - turn[i]);
+                let dull = read(&self.dull);
+                let x = dull + flow * (read(&self.bright) - dull);
                 *left += l * x;
                 *right += r * x;
             }
