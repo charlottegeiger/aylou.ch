@@ -50,6 +50,12 @@ title = "Contact et rendez-vous | Espace Aylou à Vevey"
 description = "Contactez Espace Aylou à Vevey pour prendre rendez-vous, découvrir nos thérapies ou réserver une salle pour vos cours et ateliers de bien-être."
 
 [[page]]
+template = "bassin"
+path = "/bassin/"
+title = "Le bassin – Une musique douce qui ne se répète jamais | Espace Aylou"
+description = "Des bols flottent sur l'eau et chantent quand ils se frôlent. Une musique douce et sans fin, à régler du bout du doigt, pour un massage, une sieste ou une méditation."
+
+[[page]]
 template = "404"
 path = "/404.html"
 title = "Page introuvable – Espace Aylou"

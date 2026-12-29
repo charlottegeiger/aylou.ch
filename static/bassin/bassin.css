@@ -1,0 +1,27 @@
+/* Le bassin : le jardin remplit l'écran, les mots sont écrits dans le sable. */
+.page-bassin{background:#2c1c10}
+.page-bassin main{color:var(--creme)}
+.page-bassin main>section{margin:0}
+.page-bassin .flottant{display:flex}
+html.js .page-bassin .flottant .gong{display:grid}
+.bassin{position:relative;height:100svh;min-height:20rem;overflow:clip;background:#8d7352;user-select:none;-webkit-user-select:none}
+.bassin canvas{position:absolute;inset:0;width:100%;height:100%}
+.bassin .retour{position:absolute;top:var(--bouton-haut);left:var(--marge);z-index:2;display:grid;align-items:center;height:3rem;color:#2f1f12}
+.bassin .retour .mot{width:6.5rem}
+.surface{position:absolute;inset:0;margin:auto;width:calc(2.62*var(--metre));height:calc(2.62*var(--metre));border-radius:50%;touch-action:none;cursor:pointer}
+.inscriptions{position:absolute;inset:0;margin:auto;width:calc(2.86*var(--metre));height:calc(2.86*var(--metre));overflow:visible;pointer-events:none;color:#2f1f12;transition:opacity 1.6s,color 1.2s}
+.inscriptions text{font:var(--texte);font-size:calc(1rem/var(--metre)*1px);fill:currentColor;text-anchor:middle}
+.inscriptions .signe{fill:none;stroke:currentColor;stroke-width:.011;stroke-linecap:round}
+.sombre :is(.inscriptions,.retour){color:#d9c3a0}
+.invite{position:absolute;inset:0;display:grid;place-content:center;gap:.4rem;margin:0;text-align:center;pointer-events:none;text-shadow:0 0 1.2rem rgb(20 12 6/.9),0 0 .3rem rgb(20 12 6/.7);transition:opacity 1.2s}
+.invite h1{color:inherit}
+.sonne .invite{opacity:0}
+.repos .inscriptions,.repos .bassin .retour,.repos .flottant{opacity:0}
+.repos .bassin{cursor:none}
+.flottant,.bassin .retour{transition:opacity 1.6s,color 1.2s}
+.reglages{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);border:0;margin:0;padding:0}
+.page-bassin .secrets{margin:0;padding-block:var(--vide);background:var(--creme);color:var(--encre)}
+.secrets .large{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:2rem clamp(2rem,5vw,4rem)}
+.secrets h2{grid-column:1/-1;margin-bottom:0}
+.secrets h3,.secrets p{margin:0}
+.secrets h3{margin-bottom:.6rem}

@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{# Un jardin et son bassin, à la place du lin. Tout s'y joue : pond/ simule l'eau, les bols et leur son. #}
+{% block tete %}
+<link rel="stylesheet" href="{{ url('/bassin/bassin.css') }}">
+{% endblock %}
+{% block fond %}{% endblock %}
+{% block toile %}
+<script type="module" src="{{ url('/bassin/bassin.js') }}"></script>
+{% endblock %}
+{% block barre %}{% endblock %}
+{% block gong %}{{ o.gong() }}{% endblock %}
+{% block page %}
+<section class="bassin">
+  <canvas></canvas>
+  <a class="retour" href="{{ url('/') }}" aria-label="Aylou, accueil">{{ o.mot() }}</a>
+  <div class="surface"></div>
+  {# Les mots le long du sentier, et à chaque bout un signe de ce que le galet y fait. L'unité est le mètre du bassin. #}
+  <svg class="inscriptions" viewBox="-1.43 -1.43 2.86 2.86" aria-hidden="true">
+    <path id="arc-haut" d="M-1.3 0A1.3 1.3 0 0 1 1.3 0" fill="none"/>
+    <path id="arc-bas" d="M-1.4 0A1.4 1.4 0 0 0 1.4 0" fill="none"/>
+    <text><textPath href="#arc-haut" startOffset="25%">Courant</textPath></text>
+    <text><textPath href="#arc-haut" startOffset="75%">Bols</textPath></text>
+    <text><textPath href="#arc-bas" startOffset="25%">Voix</textPath></text>
+    <text><textPath href="#arc-bas" startOffset="75%">Lumière</textPath></text>
+    <g class="signe">
+      <path d="M-1.18-.335q.025-.018.05 0t.05 0"/>
+      <path d="M-.31-1.125c.03-.045.09-.01.06.03s-.09-.005-.055-.055.12-.03.105.04"/>
+      <circle cx=".27" cy="-1.12" r=".026"/>
+      <g><circle cx="1.1" cy="-.36" r=".02"/><circle cx="1.145" cy="-.33" r=".02"/><circle cx="1.1" cy="-.305" r=".02"/><circle cx="1.15" cy="-.275" r=".02"/></g>
+      <circle cx="-1.115" cy=".335" r=".05"/>
+      <circle cx="-.27" cy="1.12" r=".02"/>
+      <path d="M.225 1.13h.09M.24 1.13a.03.03 0 0 1 .06 0M.27 1.08v-.012M.235 1.095l-.008-.008M.305 1.095l.008-.008"/>
+      <path d="M1.135.295a.045.045 0 1 0 .03.072.05.05 0 0 1-.03-.072z"/>
+    </g>
+  </svg>
+  <fieldset class="reglages">
+    <legend>Régler le bassin</legend>
+    <label>Courant, de calme à vif <input type="range" min="0" max="1" step="0.01" value="0.45"></label>
+    <label>Bols, de quelques-uns à beaucoup <input type="range" min="0" max="1" step="0.01" value="0.5"></label>
+    <label>Voix, de grands bols graves à petits bols clairs <input type="range" min="0" max="1" step="0.01" value="0.35"></label>
+    <label>Lumière, de l’aube à la nuit <input type="range" min="0" max="1" step="0.01" value="0.62"></label>
+  </fieldset>
+  <div class="invite"><h1>Le bassin</h1><p>Touchez l’eau</p></div>
+</section>
+<section class="secrets">
+  <div class="large">
+    <h2>Une musique que personne n’a&nbsp;écrite</h2>
+    <div><h3>L’eau joue</h3><p>Des bols flottent sur le bassin. Le courant les porte, ils se frôlent, et chaque rencontre les fait chanter. La fleur tourne avec l’eau : elle prête sa flûte au bol qu’elle regarde.</p></div>
+    <div><h3>Votre geste décide</h3><p>Rien n’est tiré au hasard. L’endroit où vous touchez l’eau pour la première fois décide de tout ce qui suit : un cheveu plus loin, et c’est une autre musique.</p></div>
+    <div><h3>Pour une séance</h3><p>Faites glisser les galets jusqu’à l’ambiance qui vous plaît, touchez la fleur pour faire taire la flûte, puis laissez jouer. L’écran reste allumé tant que la page est ouverte ; gardez l’appareil branché.</p></div>
+  </div>
+</section>
+{% endblock %}

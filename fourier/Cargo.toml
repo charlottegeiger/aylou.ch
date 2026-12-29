@@ -1,0 +1,6 @@
+[package]
+name = "fourier"
+version = "0.1.0"
+edition = "2024"
+description = "Fast Fourier transform of a periodic box, for the air of the linen and the water of the pond"
+publish = false

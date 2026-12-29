@@ -33,6 +33,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826"
 
 [[package]]
+name = "fourier"
+version = "0.1.0"
+
+[[package]]
 name = "hashbrown"
 version = "0.17.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -57,6 +61,9 @@ dependencies = [
 [[package]]
 name = "linen"
 version = "0.1.0"
+dependencies = [
+ "fourier",
+]
 
 [[package]]
 name = "memchr"
@@ -78,6 +85,13 @@ checksum = "86886cf6dbf4e614b19c9a1eec9775f021869d7eadde0fc73921a81b90c9b4c9"
 dependencies = [
  "memo-map",
  "serde",
+]
+
+[[package]]
+name = "pond"
+version = "0.1.0"
+dependencies = [
+ "fourier",
 ]
 
 [[package]]

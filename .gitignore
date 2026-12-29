@@ -1,4 +1,4 @@
 /target
 /dist
-/static/lin/linen.wasm
+/static/*/*.wasm
 __pycache__

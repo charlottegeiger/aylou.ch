@@ -25,7 +25,7 @@ jobs:
           path: |
             ~/.cargo/registry
             target
-          key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'src/**', 'linen/**') }}
+          key: rust-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'src/**', 'fourier/**', 'linen/**', 'pond/**') }}
           restore-keys: rust-${{ runner.os }}-
       # Tant que GitHub Pages n'est pas activé, on vérifie seulement la construction.
       - id: pages

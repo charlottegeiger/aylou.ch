@@ -25,6 +25,7 @@
 <link rel="preload" href="{{ url('/fonts/cormorant-garamond-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ url('/fonts/lora-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url('/style.css') }}">
+{% block tete %}{% endblock %}
 <script>document.documentElement.classList.add('js',...(matchMedia('(prefers-reduced-motion:reduce)').matches?[]:['anime']))</script>
 <script src="{{ url('/site.js') }}" defer></script>
 <script type="application/ld+json">
@@ -33,10 +34,12 @@
 </head>
 <body class="page-{{ page.template }}">
 <a class="evitement" href="#contenu">Aller au contenu</a>
+{% block fond %}
 {# Un lin qui bouge dans la lumière est tendu derrière toute la page (static/toile.js) ; sans animation, une image fixe reste à sa place.
    L'accueil est posé dessus. Ailleurs, le papier le couvre, sauf derrière l'en-tête et le pied de page.
    Le soleil baisse quand un élément [data-lecture] passe devant. #}
 <div class="fond" aria-hidden="true"><div><div class="toile"><canvas></canvas></div></div></div>
+{% endblock %}
 {% block barre %}
 <header class="barre">
   <a href="{{ url('/') }}" aria-label="Aylou, accueil">{{ o.mot() }}</a>
@@ -86,6 +89,7 @@
     {% for p in pages if p.menu %}
       <li><a href="{{ url(p.path) }}">{{ p.menu }}</a></li>
     {% endfor %}
+      <li><a href="{{ url('/bassin/') }}">Le bassin</a></li>
     </ul>
     <div class="newsletter">
       <h2>Newsletter</h2>
@@ -99,6 +103,8 @@
   <p class="droits">Espace Aylou © {{ site.annee }}. Tous droits réservés</p>
 </footer>
 {{ modules() }}
+{% block toile %}
 <script type="module" src="{{ url('/toile.js') }}"></script>
+{% endblock %}
 </body>
 </html>
