@@ -48,7 +48,7 @@ void main(){
   for (int k = 0; k < ${FLOATING}; k++) {
     vec4 f = uFloating[k]; float R = f.z, d = length(p - f.xy) - R; if (R < .01 || d > .03) continue;
     float edge = exp(-d * d / .00018);
-    now += k < ${FLOATING - 1} ? edge * (1. - exp(-2. * f.w)) * .0028 * sin(34. * uTime) : 0.;
+    now += k < ${FLOATING - 1} ? edge * (1. - exp(-2. * f.w)) * .0008 * sin(34. * uTime) : 0.;
     if (d < -.012) now *= .9;
   }
   float d = length(p - uDrop.xy); now -= uDrop.z * exp(-d * d / .0011);
@@ -94,7 +94,7 @@ vec3 water(vec2 p){
   vec3 c3 = bed * tint * (uSunColor * focus * shadow * uSun.z + uSky) + bed * tint * candles(q) * 1.6;
   // The sky on the surface, and the sun where a wave faces it.
   vec3 view = reflect(vec3(0, 0, -1), n); float glint = pow(max(dot(view, normalize(uSun + vec3(0, 0, 1.6))), 0.), 420.);
-  return c3 + uSky * vec3(.10, .17, .19) * (1. + .9 * cloud(p * 2.2 + slope * 3.)) + uSky * 1.6 * dot(slope, slope) + uSunColor * (1.6 * glint + .9 * max(dot(slope, -uSun.xy), 0.)) + candles(p) * .10;
+  return c3 + uSky * vec3(.10, .17, .19) * (1. + .9 * cloud(p * 2.2 + slope * 3.)) + uSky * 1.6 * dot(slope, slope) + uSunColor * (.5 * glint + .9 * max(dot(slope, -uSun.xy), 0.)) + candles(p) * .10;
 }
 /** The shore: a ring of dark, worn stone. */
 vec3 shore(vec2 p, float r){

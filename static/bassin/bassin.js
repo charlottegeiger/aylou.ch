@@ -184,7 +184,7 @@ surface.addEventListener('pointermove', (e) => {
       chemin = p.map((x, k) => x - doigt.p[k]);
     if (Math.hypot(...p) < 1) {
       dire('stir', ...p, ...chemin.map((x) => x / s));
-      image?.splash(...p, Math.min(0.004, 0.03 * Math.hypot(...chemin)));
+      image?.splash(...p, Math.min(0.0015, 0.012 * Math.hypot(...chemin)));
     }
     Object.assign(doigt, { p, t: e.timeStamp });
   }

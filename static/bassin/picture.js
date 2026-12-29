@@ -120,7 +120,7 @@ export class Picture {
   }
 
   /** A drop falls: the water moves away from it. */
-  splash(x, y, size = 0.012) {
+  splash(x, y, size = 0.005) {
     this.drop = [x, y, size];
   }
 
