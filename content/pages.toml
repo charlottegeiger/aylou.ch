@@ -2,7 +2,7 @@
 # `title` et `description` sont ce que Google affiche.
 
 [[page]]
-template = "accueil"
+template = "maison"
 path = "/"
 title = "Espace Aylou – Thérapies, Yoga & Bien-être à Vevey"
 description = "Espace Aylou est un espace de thérapies et de bien-être à Vevey. Massages, yoga, Pilates, ateliers, pratiques corporelles et accompagnements individuels à quelques pas de la gare."

@@ -1,0 +1,198 @@
+/* Le mélange : l'allure de l'ancien site (bandeau de lin beige, menu en capitales, titres centrés, encadrés fins,
+   boutons rectangulaires aux coins adoucis), posée par-dessus les pages et les fonctions du nouveau (style.css). */
+@font-face{font-family:Cormorant;font-weight:400;font-style:italic;src:url(fonts/cormorant-garamond-latin-400-italic.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Lora;font-weight:400;font-style:italic;src:url(fonts/lora-latin-400-italic.woff2) format("woff2");font-display:swap}
+:root{
+  --grand-titre:400 clamp(2.3rem,4vw,3.3rem)/1.15 Cormorant,"Cormorant Garamond",Georgia,serif;
+  --moyen-titre:400 clamp(2rem,3.4vw,2.5rem)/1.2 Cormorant,"Cormorant Garamond",Georgia,serif;
+  --capitales:400 .8rem/1.6 Lora,Georgia,serif;
+  --rayon:.9rem; --coin:.6rem; --doux:#6e6257; --bandeau:clamp(9rem,24vw,19rem);
+}
+body,body:not(.page-accueil,.page-a-propos){--vide:clamp(3.2rem,6.5vw,5.5rem);background:var(--creme)}
+h1,h2,h3{letter-spacing:.02em}
+h2{font:var(--moyen-titre)}
+section>.large>h2,section.large>h2{text-align:center}
+main em{font-style:italic}
+.surtitre,.salle h3,.formulaire label,.choix legend,.choix-salle legend{font:var(--capitales);letter-spacing:.14em;text-transform:uppercase}
+.chapo{color:var(--doux);letter-spacing:.03em;text-wrap:balance}
+
+/* Bandeau : la photo de l'ancien site, sous le même voile brun ; bandeau.js la fait onduler à peine */
+.bandeau{position:relative;display:grid;place-items:center;height:var(--bandeau);overflow:clip;background:#a08b75}
+.bandeau>a{position:relative;width:clamp(11rem,24vw,18rem)}
+.tissu{position:absolute;inset:0;background:url(img/fond.webp) center 40%/cover}
+.tissu canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity 1.6s}
+.tissu canvas.vivant{opacity:1}
+.tissu::after{content:"";position:absolute;inset:0;background:rgb(112 84 52/.5)}
+.bandeau .gestes{position:absolute;right:max(1rem,(100% - 76rem)/2);bottom:.8rem;color:var(--creme);filter:drop-shadow(0 0 .5rem rgb(76 52 28/.6))}
+
+/* Menu : sous le bandeau, il reste en haut pendant la lecture */
+.papier>.menu{position:sticky;top:0;z-index:15;background:rgb(251 246 238/.96)}
+.menu ul{flex-wrap:wrap;justify-content:center;gap:.4rem 2.2rem;padding:1.2rem 1rem}
+.menu a{color:var(--brun);font:var(--capitales);font-size:.88rem;letter-spacing:.12em;text-transform:uppercase}
+.entamee .papier>.menu{box-shadow:0 1px 0 var(--trait)}
+.flottant{color:var(--creme)}
+.flottant button{border:0;border-radius:var(--coin);background:var(--brun)}
+.burger{gap:6px}
+.menu-plein{background:var(--creme);color:var(--brun)}
+.menu-plein ul{display:grid;align-content:center;text-align:center;padding-top:4rem}
+.menu-plein a{padding:min(.2em,1dvh) 0}
+body:has(.menu-plein:popover-open){background:var(--creme)}
+
+/* Boutons de l'ancien site, aux coins adoucis */
+.bouton,.coeur{border-radius:var(--coin);letter-spacing:.07em;box-shadow:none}
+.ligne{background:none;color:var(--brun)}
+.ligne:hover{background:var(--brun);border-color:var(--brun);color:var(--blanc)}
+.petit{border-radius:9rem}
+.coeur{border:1px solid var(--brun);background:var(--brun);color:var(--blanc);gap:.4rem;padding:.1rem .3rem .1rem 1.6rem}
+.coeur::before{content:none}
+
+/* En-tête des pages : centré, sur le papier */
+.entete{color:var(--encre);text-align:center;text-shadow:none;padding:clamp(2.2rem,5vw,4rem) 0 0}
+.entete h1{max-width:none}
+.entete :is(h1,.surtitre){color:var(--brun)}
+.entete .chapo{max-width:36rem;margin:1rem auto 0}
+.chevauche{margin-top:clamp(2rem,4vw,3rem)!important}
+
+/* Accueil */
+.hero{display:grid;grid-template-columns:1fr minmax(0,24rem);gap:clamp(2rem,6vw,6rem);align-items:center;text-align:center;margin-top:clamp(1.5rem,4vw,3rem)!important}
+.hero h1{margin-bottom:.45em}
+.hero .chapo{margin-bottom:2em}
+.hero img{margin-inline:auto;width:min(100%,23rem)}
+.hebdo-jours{display:grid;grid-template-columns:repeat(5,1fr);text-align:center;margin-bottom:2.5rem}
+.hebdo-jours>div{display:flex;flex-direction:column}
+.hebdo h3{font-style:italic;padding-bottom:.6rem;border-bottom:1px solid var(--trait)}
+.hebdo .aujourdhui h3{border-color:var(--brun);box-shadow:0 1px 0 var(--brun)}
+.hebdo .aujourdhui h3::after{content:none}
+.hebdo ul{flex:1;display:grid;align-content:start;gap:.4rem;padding:1rem .4rem .4rem}
+.hebdo-jours>div+div ul{border-left:1px solid var(--trait)}
+.hebdo li a{display:block;padding:.45rem .3rem;border-radius:.5rem;color:inherit;text-decoration:none;line-height:1.5;transition:background .3s}
+.hebdo li a:hover{background:var(--sable)}
+.hebdo li a>*{display:block}
+.hebdo em{color:var(--doux)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+.trio h2,.lieux h2{grid-column:1/-1;margin-bottom:.6em!important}
+.carte{display:flex;flex-direction:column;align-items:center;text-align:center;padding:1.8rem 1.5rem;background:var(--blanc);border:1px solid var(--trait);color:inherit;text-decoration:none;transition:border-color .3s,translate .3s}
+.carte:hover{border-color:var(--brun);translate:0 -3px}
+.carte h3{margin:1.2rem 0 .5rem}
+.carte .suite{margin-top:auto}
+.suite{font:var(--capitales);letter-spacing:.1em;text-transform:uppercase}
+.ovale{display:block;width:9.5rem;height:13rem;border-radius:9rem;overflow:hidden}
+.ovale img{width:100%;height:100%;object-fit:cover}
+.sable{background:var(--sable);padding-block:clamp(2.5rem,6vw,5rem)}
+.nid .large{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.nid h2{text-align:left!important;margin-bottom:.7em!important}
+.nid p:last-child{margin:1.8em 0 0}
+.lieux{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;text-align:center}
+.lieux a{color:inherit;text-decoration:none}
+.lieux img{width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:1rem;transition:filter .4s}
+.lieux a:hover img{filter:brightness(1.07)}
+.lieux p{margin:.2rem 0 0}
+.joindre-nous .coordonnees{display:flex;flex-wrap:wrap;justify-content:center;gap:1.5rem clamp(2rem,6vw,6rem);text-align:center;margin-bottom:2.2rem}
+
+/* Thérapies : les portraits ovales, dans leurs encadrés */
+.js .filtre,.raccourcis{justify-content:center}
+.therapeutes{display:flex;flex-wrap:wrap;justify-content:center;gap:1.5rem;max-width:none}
+.therapeute{flex:0 1 calc((100% - 3rem)/3);display:flex;flex-direction:column;align-items:center;gap:1.2rem;text-align:center;padding:1.8rem 1.5rem;background:var(--blanc);border:1px solid var(--trait)}
+.therapeute>div:last-child{flex:1;display:flex;flex-direction:column;align-items:center}
+.portrait{flex:none;width:9.5rem;height:13rem;aspect-ratio:auto}
+.therapeute .bouton{margin-top:auto;border-radius:var(--coin);font-size:.88rem;text-transform:uppercase}
+
+/* Cours */
+.planning{gap:.8rem;padding:0;background:none;box-shadow:none}
+.jour,.jour+.jour{background:var(--blanc);border:1px solid var(--trait);border-radius:var(--rayon);padding:.9rem .7rem}
+.jour h2{margin:0 0 .8rem;padding-bottom:.6rem;text-align:center}
+.jour.aujourdhui{border-color:var(--brun)}
+.jour.aujourdhui h2{display:block}
+.jour.aujourdhui h2::after{content:none}
+.creneau{margin-bottom:.6rem;background:var(--creme);border:1px solid var(--trait);border-radius:.7rem;transition:background .3s,border-color .3s}
+.creneau:hover{border-color:var(--brun)}
+.creneau strong{color:var(--encre)}
+.creneau .suite{background-size:0;border:1px solid var(--brun);border-radius:9rem;padding:.25em .9em;margin-top:.6rem;font:var(--texte);font-size:.85rem;line-height:1.4;letter-spacing:.03em;text-transform:none}
+.creneau:hover .suite{background:var(--brun);color:var(--blanc)}
+.tuile{padding:.9rem .9rem 1.2rem;background:var(--blanc);border:1px solid var(--trait);border-radius:var(--rayon);transition:border-color .3s}
+.tuile:hover{border-color:var(--brun)}
+.tuile :is(img,.sans-affiche){border-radius:.6rem}
+.galerie,.affiches{gap:1.2rem}
+/* Le dimanche soir et la citation : sable clair, comme avant, au lieu du brun plein */
+.brun{background:var(--sable);color:var(--encre)}
+.brun :is(h2,h3,.suite,strong,blockquote){color:var(--brun)}
+.brun .chapo{text-align:center}
+.dates{justify-content:center;gap:.7rem}
+.dates button{width:auto;min-width:11rem;padding:.7rem 1.3rem;text-align:center;background:var(--blanc);border:1px solid var(--trait);border-radius:.7rem}
+.brun .sans-date,.brun .note{text-align:center}
+.brun .clair{background:var(--brun);border-color:var(--brun);color:var(--blanc)}
+.page-ateliers .brun{text-align:center}
+
+/* Salles */
+.atouts{justify-content:center;gap:.7rem;margin:1.8rem 0 0!important}
+.atouts li{border:1px solid var(--brun);border-radius:9rem;padding:.4rem 1.4rem;color:var(--brun)}
+.entete .actions{margin-top:1.8rem}
+.raccourcis{margin:clamp(2rem,4vw,3rem) auto 0!important}
+/* Les photos rectangulaires ont les coins à peine arrondis */
+:is(.salle-photos,.nid,.lieux) img{border-radius:var(--coin)}
+.duo img:nth-child(2){border-radius:calc(var(--coin) + .7rem)}
+.salle .qui{letter-spacing:.03em}
+.tarifs,.carte,.therapeute{border-radius:var(--rayon)}
+.tarifs{background:var(--blanc);border:1px solid var(--trait);padding:.6rem 1.3rem}
+.tarifs div:first-child{border-top:0}
+.tarifs div:last-child{border-bottom:0}
+
+/* À propos, contact et formulaires */
+blockquote{text-align:center;font:italic 400 clamp(1.5rem,3.5vw,2.1rem)/1.4 Cormorant,"Cormorant Garamond",Georgia,serif}
+.page-a-propos .chevauche{margin-top:clamp(2rem,4vw,3rem)!important}
+.joindre{box-shadow:none;border:1px solid var(--trait)}
+.formulaire :is(input,textarea){font:var(--texte);font-size:1rem;letter-spacing:0;text-transform:none;background:var(--blanc);border:1px solid #c9b596;border-radius:var(--coin);padding:.7rem .9rem;margin-top:.35rem}
+.formulaire .choix label,.formulaire .choix-salle label{font:var(--texte);letter-spacing:0;text-transform:none}
+.sable .choix span{background:var(--blanc)}
+.sable .choix :checked+span{background:var(--brun)}
+
+/* Pied de page */
+.pied{text-align:center;text-shadow:none;background:var(--sable);color:var(--encre);border-top:1px solid var(--trait);padding:3rem 1.25rem 2.2rem}
+main:has(>.sable:last-child)+.pied{background:var(--creme)}
+.pied a{color:var(--brun)}
+.newsletter{max-width:30rem;margin:0 auto 3rem}
+.newsletter h2{color:var(--brun);margin-bottom:1rem}
+.newsletter .formulaire{grid-template-columns:1fr auto;gap:.8rem;align-items:end;text-align:left}
+.newsletter .formulaire :is(input,label){color:var(--brun)}
+.newsletter .bouton{margin:0;padding-block:.75em;background:var(--brun);color:var(--blanc);border-color:var(--brun)}
+.newsletter ::placeholder{color:#7a6c58}
+.pied-nom{font:var(--petit-titre);color:var(--brun);margin-bottom:.3rem}
+.reseaux{display:flex;justify-content:center;gap:.4rem;margin:0 0 1.2rem!important}
+.reseaux a{display:grid;place-items:center;width:2.75rem;height:2.75rem;border-radius:50%}
+.reseaux a:hover{background:var(--brun);color:var(--blanc)}
+.droits{color:var(--doux);font-style:italic;margin:0}
+
+@media (min-width:56.01rem){
+  .sonne.entamee .flottant{display:flex}
+  .sonne.entamee .flottant .burger{display:none}
+}
+@media (max-width:68rem){
+  .planning{grid-template-columns:repeat(auto-fit,minmax(16rem,1fr));padding:0}
+  .jour,.jour+.jour{display:block;padding:.9rem .8rem}
+  .jour h2{margin:0 0 .8rem;padding-bottom:.6rem;border-bottom:1px solid var(--trait)}
+  .creneau{padding:.6rem .8rem .7rem}
+  .creneau .suite{margin:.1rem 0 0 .5rem}
+  .therapeute{flex-basis:calc((100% - 1.5rem)/2)}
+}
+@media (max-width:56rem){
+  .bandeau{--bandeau:8rem}
+  .bandeau>a{justify-self:start;margin-left:1.25rem;width:9.5rem}
+  .bandeau .gestes{right:4.8rem;bottom:auto;top:1rem}
+  .papier>.menu{display:none}
+  .trio,.lieux,.nid .large{grid-template-columns:minmax(0,1fr)}
+  .trio{max-width:28rem}
+  .nid,.nid h2{text-align:center!important}
+  .hebdo-jours{grid-template-columns:1fr;max-width:32rem;margin-inline:auto;text-align:left}
+  .hebdo-jours>div{flex-direction:row;border-bottom:1px solid var(--trait);padding-block:.8rem}
+  .hebdo h3,.hebdo .aujourdhui h3{flex:0 0 8rem;border:0;padding:.4rem 0 0;box-shadow:none}
+  .hebdo .aujourdhui h3{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.25em}
+  .hebdo ul,.hebdo-jours>div+div ul{border:0;padding:0}
+}
+@media (max-width:44rem){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .hero img{width:min(75%,20rem)}
+  .therapeute{flex-basis:100%}
+  .galerie,.affiches{gap:.8rem}
+  .tuile{padding:.6rem .6rem .9rem}
+}
+@media (max-width:30rem){a.creneau .suite{margin:.5rem 0 .1rem}}

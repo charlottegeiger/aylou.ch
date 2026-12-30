@@ -7,11 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ page.title }}</title>
 <meta name="description" content="{{ page.description }}">
-{% if page.hidden %}
-<meta name="robots" content="noindex">
-{% else %}
-<link rel="canonical" href="{{ absolute(page.path) }}">
-{% endif %}
+<meta name="robots" content="noindex">{# un site d'essai : Google ne doit connaître que aylou.ch #}
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_CH">
 <meta property="og:site_name" content="Espace Aylou">
@@ -25,6 +21,7 @@
 <link rel="preload" href="{{ url('/fonts/cormorant-garamond-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ url('/fonts/lora-latin-400-normal.woff2') }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ url('/style.css') }}">
+<link rel="stylesheet" href="{{ url('/mix.css') }}">
 <script>document.documentElement.classList.add('js',...(matchMedia('(prefers-reduced-motion:reduce)').matches?[]:['anime']))</script>
 <script src="{{ url('/site.js') }}" defer></script>
 <script type="application/ld+json">
@@ -33,24 +30,14 @@
 </head>
 <body class="page-{{ page.template }}">
 <a class="evitement" href="#contenu">Aller au contenu</a>
-{# Un lin qui bouge dans la lumière est tendu derrière toute la page (static/toile.js) ; sans animation, une image fixe reste à sa place.
-   L'accueil est posé dessus. Ailleurs, le papier le couvre, sauf derrière l'en-tête et le pied de page.
-   Le soleil baisse quand un élément [data-lecture] passe devant. #}
-<div class="fond" aria-hidden="true"><div><div class="toile"><canvas></canvas></div></div></div>
-{% block barre %}
-<header class="barre">
-  <a href="{{ url('/') }}" aria-label="Aylou, accueil">{{ o.mot() }}</a>
-  <nav class="menu" aria-label="Menu principal">
-    <ul>
-    {% for p in pages if p.menu %}
-      <li><a href="{{ url(p.path) }}"{% if p.path == page.path %} aria-current="page"{% endif %}>{{ p.menu }}</a></li>
-    {% endfor %}
-    </ul>
-  </nav>
+{# Le bandeau de l'ancien site, mais son tissu ondule à peine (static/bandeau.js). Tout le reste est posé sur le papier crème. #}
+<header class="bandeau">
+  <div class="tissu" aria-hidden="true"><canvas data-photo="{{ url('/img/fond.webp') }}"></canvas></div>
+  <a href="{{ url('/') }}"><img src="{{ url('/img/logo.svg') }}" alt="Aylou, thérapies et bien-être" width="1668" height="480"></a>
+  {% block gestes %}{% endblock %}
 </header>
-{% endblock %}
 <div class="flottant">{% block gong %}{% endblock %}
-  <button class="burger" type="button" popovertarget="menu-plein" aria-label="Ouvrir le menu"><i></i><i></i></button>
+  <button class="burger" type="button" popovertarget="menu-plein" aria-label="Ouvrir le menu"><i></i><i></i><i></i></button>
 </div>
 <nav class="menu-plein" id="menu-plein" popover aria-label="Menu">
   <button class="fermer" type="button" popovertarget="menu-plein" popovertargetaction="hide" aria-label="Fermer le menu">{{ o.icone('fermer') }}</button>
@@ -61,43 +48,39 @@
   {% endfor %}
   </ul>
 </nav>
-<main id="contenu">
-{% block page %}
-{% block entete %}{% endblock %}
 <div class="papier">
+<nav class="menu" aria-label="Menu principal">
+  <ul>
+  {% for p in pages if p.menu %}
+    <li><a href="{{ url(p.path) }}"{% if p.path == page.path %} aria-current="page"{% endif %}>{{ p.menu }}</a></li>
+  {% endfor %}
+  </ul>
+</nav>
+<main id="contenu">
+{% block entete %}{% endblock %}
 {% block contenu %}{% endblock %}
-</div>
-{% endblock %}
 </main>
-<footer class="pied" data-lecture>
-  <div class="large pied-grille">
-    <div>
-      <img class="pied-logo" src="{{ url('/img/logo.svg') }}" alt="Aylou, thérapies et bien-être" width="1668" height="480" loading="lazy">
-      <p>{{ site.adresse }}<br>{{ site.ville }}</p>
-      <ul class="reseaux">
-        <li><a href="{{ site.carte }}" aria-label="Voir sur la carte">{{ o.icone('lieu') }}</a></li>
-        <li><a href="{{ site.instagram }}" aria-label="Instagram">{{ o.icone('instagram') }}</a></li>
-        <li><a href="{{ site.facebook }}" aria-label="Facebook">{{ o.icone('facebook') }}</a></li>
-        <li><a href="mailto:{{ site.email }}" aria-label="Écrire un e-mail">{{ o.icone('mail') }}</a></li>
-        <li><a href="tel:{{ site.telephone|tel }}" aria-label="Téléphoner">{{ o.icone('tel') }}</a></li>
-      </ul>
-    </div>
-    <ul class="pied-menu">
-    {% for p in pages if p.menu %}
-      <li><a href="{{ url(p.path) }}">{{ p.menu }}</a></li>
-    {% endfor %}
-    </ul>
-    <div class="newsletter">
-      <h2>Newsletter</h2>
-      {{ o.form_debut(site.email, "Nouvelle inscription à la newsletter Aylou", "newsletter") }}
-      {{ o.champ("Email", "Adresse mail", type="email", exemple="vous@email.ch", requis=true, auto="email") }}
-      <button class="bouton clair" type="submit">Je m’inscris à la newsletter</button>
-      </form>
-    </div>
+<footer class="pied">
+  <div class="newsletter">
+    <h2>Newsletter</h2>
+    {{ o.form_debut(site.email, "Nouvelle inscription à la newsletter Aylou", "newsletter") }}
+    {{ o.champ("Email", "Adresse mail", type="email", exemple="vous@email.ch", requis=true, auto="email") }}
+    <button class="bouton" type="submit">Je m’inscris</button>
+    </form>
   </div>
-  <p class="droits">Espace Aylou © {{ site.annee }}. Tous droits réservés</p>
+  <p class="pied-nom">Espace Aylou</p>
+  <p><a href="{{ site.carte }}">{{ site.adresse }}, {{ site.ville }}</a></p>
+  <ul class="reseaux">
+    <li><a href="{{ site.carte }}" aria-label="Voir sur la carte">{{ o.icone('lieu') }}</a></li>
+    <li><a href="{{ site.instagram }}" aria-label="Instagram">{{ o.icone('instagram') }}</a></li>
+    <li><a href="{{ site.facebook }}" aria-label="Facebook">{{ o.icone('facebook') }}</a></li>
+    <li><a href="mailto:{{ site.email }}" aria-label="Écrire un e-mail">{{ o.icone('mail') }}</a></li>
+    <li><a href="tel:{{ site.telephone|tel }}" aria-label="Téléphoner">{{ o.icone('tel') }}</a></li>
+  </ul>
+  <p class="droits">Espace Aylou © {{ site.annee }}. Tous droits réservés<br>Version d’essai. Le site officiel est <a href="https://aylou.ch/">aylou.ch</a>.</p>
 </footer>
+</div>
 {{ modules() }}
-<script type="module" src="{{ url('/toile.js') }}"></script>
+<script type="module" src="{{ url('/bandeau.js') }}"></script>
 </body>
 </html>

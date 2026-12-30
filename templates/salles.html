@@ -1,21 +1,19 @@
 {% extends "base.html" %}
 {% block entete %}
-<section class="entete" data-lecture>
-  <div class="large vitrine">
-    <div>
-      <h1>Location de salles pour thérapeutes, ateliers et cours</h1>
-      <p class="chapo">Trois espaces thérapeutiques entièrement aménagés, dans une ambiance chaleureuse, pensés pour les praticien·ne·s.</p>
-      <ul class="atouts">
-      {% for a in data.salles.atouts %}
-        <li>{{ a|markdown }}</li>
-      {% endfor %}
-      </ul>
-      <p class="actions">
-        <a class="bouton clair" href="#reserver" data-demande="Visiter">Demander une visite</a>
-        <a class="bouton contour" href="tel:{{ data.site.telephone|tel }}">Appeler</a>
-      </p>
-    </div>
-    {{ o.photo("salle-therapie-1.webp", "La salle de thérapie : table ronde, fauteuils et grandes plantes devant la fenêtre", lazy=false, largeur="(max-width:56rem) 100vw, 36rem") }}
+<section class="entete">
+  <div class="large">
+    <p class="surtitre">Location de salles à Vevey</p>
+    <h1>Pour thérapeutes, ateliers et cours</h1>
+    <p class="chapo">Trois espaces thérapeutiques entièrement aménagés, dans une ambiance chaleureuse, pensés pour les praticien·ne·s.</p>
+    <ul class="atouts">
+    {% for a in data.salles.atouts %}
+      <li>{{ a|markdown }}</li>
+    {% endfor %}
+    </ul>
+    <p class="actions">
+      <a class="bouton" href="#reserver" data-demande="Visiter">Demander une visite</a>
+      <a class="bouton ligne" href="tel:{{ data.site.telephone|tel }}">Appeler</a>
+    </p>
   </div>
 </section>
 {% endblock %}

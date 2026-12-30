@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{# L'accueil de l'ancien site, dans le même ordre, avec les photos, les liens et le gong du nouveau. #}
+{% block gestes %}<div class="gestes">{{ o.gong() }}</div>{% endblock %}
+{% block gong %}{{ o.gong() }}{% endblock %}
+{% block contenu %}
+<section class="large hero">
+  <div>
+    <h1>Un espace pour prendre soin de&nbsp;soi</h1>
+    <p class="chapo">Thérapies, ateliers, cours hebdomadaires à Vevey</p>
+    <p class="actions">
+      <a class="bouton" href="{{ url('/cours/') }}">Réserver un cours</a>
+      <a class="bouton ligne" href="{{ url('/salles/') }}">Découvrir le lieu</a>
+    </p>
+  </div>
+  {{ o.photo("accueil.webp", "Une table ronde, des plantes et une lanterne de papier dans une pièce de l’Espace Aylou", lazy=false, largeur="24rem") }}
+</section>
+
+<section class="large hebdo">
+  <h2>Cours hebdomadaires</h2>
+  <div class="hebdo-jours">
+  {% for jour in data.cours.jour %}
+    <div data-jour="{{ jour.nom|lower }}">
+      <h3>{{ jour.nom }}</h3>
+      <ul>
+      {% for c in jour.cours %}
+        <li><a href="{{ url('/cours/') }}{% if not c.fiche %}#pratiques-dimanche{% endif %}"><strong>{{ c.heure }}</strong><span>{{ c.nom }}</span>{% if c.fiche %}<em>{{ c.prof }}{% if c.ponctuel %} · ponctuel{% endif %}</em>{% endif %}</a></li>
+      {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+  </div>
+  <p class="centre"><a class="bouton" href="{{ url('/cours/') }}">Horaires et inscriptions</a></p>
+</section>
+
+<section class="large trio">
+  <h2>Trois façons de prendre soin de&nbsp;vous</h2>
+  <a class="carte" href="{{ url('/therapies/') }}">
+    <span class="ovale">{{ o.photo("t-lucie.webp", "", largeur="12rem") }}</span>
+    <h3>Thérapies</h3>
+    <p>Massages, technique TBT, suivi psychologique, etc. sur rendez-vous</p>
+    <span class="suite">En savoir plus</span>
+  </a>
+  <a class="carte" href="{{ url('/cours/') }}">
+    <span class="ovale">{{ o.photo("c-megan.webp", "", cadrage="68% center", largeur="12rem") }}</span>
+    <h3>Cours réguliers</h3>
+    <p>Pilates, yoga, respiration, danse-thérapie… Inscription directe auprès de l’enseignant·e</p>
+    <span class="suite">Voir le planning</span>
+  </a>
+  <a class="carte" href="{{ url('/ateliers/') }}">
+    <span class="ovale">{{ o.photo("salle-mouvement.webp", "", cadrage="80% center", largeur="12rem") }}</span>
+    <h3>Ateliers</h3>
+    <p>Breathwork, cercle de femmes, huiles essentielles, danse…</p>
+    <span class="suite">Prochains ateliers</span>
+  </a>
+</section>
+
+<section class="sable nid">
+  <div class="large">
+    {{ o.photo("cocon.webp", "Lucie et Charlotte assises parmi des bougies et des plantes à l’Espace Aylou", largeur="(max-width:56rem) 92vw, 38rem") }}
+    <div>
+      <h2>Un lieu pensé comme un&nbsp;cocon</h2>
+      <p>Deux amies d’enfance réunies par leur passion de l’Ayurvéda et du Yoga ont imaginé un espace de partage et de bien-être, ouvert à toutes celles et ceux qui souhaitent prendre soin d’eux.</p>
+      <p>Situé à quelques pas de la gare de Vevey, Espace Aylou accueille les personnes de Vevey et de la Riviera vaudoise pour des séances individuelles, des cours et des ateliers autour du corps, du mouvement et du bien-être.</p>
+      <p><a class="bouton" href="{{ url('/a-propos/') }}">Notre vision</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="large lieux">
+  <h2>Trois espaces à&nbsp;louer</h2>
+  {% for s in data.salles.salle %}
+  <a href="{{ url('/salles/') }}#{{ s.id }}">
+    {{ o.photo(s.images[0], "", largeur="(max-width:56rem) 92vw, 24rem") }}
+    <h3>{{ s.nom }}</h3>
+    <p>{{ s.surface }} · {{ s.usage }}</p>
+  </a>
+  {% endfor %}
+</section>
+
+<section class="large joindre-nous">
+  <h2>Contactez-nous</h2>
+  {{ o.coordonnees(data.site) }}
+  <p class="centre"><a class="bouton" href="{{ url('/contact/') }}">Écrire un message</a></p>
+</section>
+<script type="module" src="{{ url('/gong.js') }}"></script>
+{% endblock %}

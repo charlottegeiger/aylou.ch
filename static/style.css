@@ -116,8 +116,7 @@ main>.entete{margin:0}
   /* Tout en haut, Safari ne met derrière l'heure que la couleur de la page : le lin en sort peu à peu, sans bord. */
   .fond::after{content:"";position:absolute;inset:0 0 auto;height:7rem;background:linear-gradient(#3f2616,rgb(63 38 22/.74) 25%,rgb(63 38 22/.35) 55%,rgb(63 38 22/.09) 82%,rgb(63 38 22/0))}
 }
-.toile{position:sticky;top:calc(-1*var(--debord));height:calc(100lvh + 2*var(--debord));background:#5a3520 url(img/lin-large.webp) center/cover}
-@media (max-aspect-ratio:4/5){.toile{background-image:url(img/lin-haut.webp)}}
+.toile{position:sticky;top:calc(-1*var(--debord));height:calc(100lvh + 2*var(--debord));background:#5a3520}
 .toile::after{content:"";position:absolute;inset:0;background:rgb(46 26 12/.5)} /* immobile, l'image reste sombre : le soleil n'y baisse pas */
 .toile canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity 1.6s}
 .toile.vivante canvas{opacity:1}
